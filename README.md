@@ -22,7 +22,7 @@ Navegadores tradicionais expõem pessoas com **TEA (Transtorno do Espectro Autis
   - Botão **Personalizar** para ligar/desligar cada bloco (*Relógio, Foto/Banner, Âncora do Mês, Missões, Contas, Pensamento Rápido e Citações*), além do **Modo Minimalista**.
   - **4 modos de Âncora/Almanaque do Mês:** *Calma & Foco* (padrão), *Cristão & Clássicos*, *Personalizado* (editável por mês) e *Oculto*.
   - **Banner editável por mês:** escolha qualquer imagem local e ajuste o enquadramento vertical com slider ao vivo (salvo em `%APPDATA%\grace-browser\custom-banners\`).
-- **Janela Privada em Processo Isolado (`--grace-private-only`):** roda em processo filho dedicado com `--user-data-dir` temporário descartado ao fechar, partíção em RAM e Conforto Sensorial independente da janela principal.
+- **Janela Privada em Processo Isolado (`--grace-private-only`):** roda em processo filho dedicado com `--user-data-dir` temporário descartado ao fechar, partição em RAM e Conforto Sensorial independente da janela principal.
 - **Apoio à Função Executiva:** Âncora de Intenção (TDAH), Modo Dividir Tela (Split View), Modo Leitura, Timer de Foco, Cofre de Sessão e Cofre de Credenciais criptografado via DPAPI (`safeStorage`).
 - **Manual Interativo TEA/TDAH:** abra [`docs/Manual-Interativo-TEA-Grace-Browser.html`](docs/Manual-Interativo-TEA-Grace-Browser.html) no navegador para fazer o tour visual interativo com controles sensoriais ao vivo.
 
@@ -37,7 +37,7 @@ Navegadores tradicionais expõem pessoas com **TEA (Transtorno do Espectro Autis
 
 ### Como Rodar Localmente (Desenvolvimento)
 ```bash
-git clone [https://github.com/cjbrcosta15/grace-browser.git](https://github.com/cjbrcosta15/grace-browser.git)
+git clone https://github.com/cjbrcosta15/grace-browser.git
 cd grace-browser
 npm install
 npm run audit
@@ -64,7 +64,7 @@ Os executáveis disponibilizados em **GitHub Releases** são compilados de forma
 
 ### Quick Start
 ```bash
-git clone [https://github.com/cjbrcosta15/grace-browser.git](https://github.com/cjbrcosta15/grace-browser.git)
+git clone https://github.com/cjbrcosta15/grace-browser.git
 cd grace-browser
 npm install
 npm run audit
