@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grace Browser — Página indisponível</title>
+  <link rel="stylesheet" href="../assets/theme-apple-kjv.css">
+  <style>
+    body {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100vh; margin: 0; text-align: center; padding: var(--space-lg);
+    }
+    .error-icon {
+      width: 64px; height: 64px; color: var(--accent); margin-bottom: var(--space-md);
+    }
+    h1 { font-size: var(--font-size-xl); color: var(--text-primary); margin: 0 0 var(--space-sm) 0; }
+    p { color: var(--text-secondary); margin: 0 0 var(--space-md) 0; max-width: 400px; line-height: 1.5; }
+    .retry-btn {
+      padding: var(--space-sm) var(--space-lg); background: var(--accent); color: #fff;
+      border: none; border-radius: var(--radius-sm); cursor: pointer; font-size: var(--font-size-sm);
+    }
+    .retry-btn:hover { opacity: 0.9; }
+    .url-display {
+      margin-top: var(--space-md); padding: var(--space-xs) var(--space-sm);
+      background: var(--bg-surface); border-radius: var(--radius-sm);
+      font-family: monospace; font-size: var(--font-size-xs); color: var(--text-disabled);
+      word-break: break-all; max-width: 90%;
+    }
+  </style>
+</head>
+<body>
+  <svg class="error-icon" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+  </svg>
+  <h1>Não foi possível conectar</h1>
+  <p>A conexão com este site não pôde ser estabelecida. Verifique sua conexão com a internet ou tente novamente.</p>
+  <button class="retry-btn" onclick="location.reload()">Tentar novamente</button>
+  <div class="url-display" id="urlDisplay"></div>
+
+  <script>
+    // Exibir URL que falhou (passada via query string ?url=...)
+    const params = new URLSearchParams(window.location.search);
+    const failedUrl = params.get('url') || '';
+    if (failedUrl) {
+      document.getElementById('urlDisplay').textContent = failedUrl;
+    }
+  </script>
+</body>
+</html>

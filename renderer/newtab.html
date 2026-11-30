@@ -1,0 +1,1322 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<script>/* CLEAN_BILLS_MOJIBAKE */
+  (function() {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      var val = localStorage.getItem(k);
+      if (val && (val.indexOf('\u00e2\u0161') !== -1 || val.indexOf('\u00c2\u00b7') !== -1 || val.indexOf('Ã') !== -1)) {
+        localStorage.setItem(k, val.replace(/\u00e2\u0161\u00a1/g, '\u26a1').replace(/\u00c2\u00b7/g, '\u00b7'));
+      }
+    }
+  })();
+  </script><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>Nova Aba</title>
+<link rel="stylesheet" href="../assets/theme-apple-kjv.css">
+<style>
+:root{--bg:radial-gradient(circle at 50% 30%,#261C38,#171124 65%,#100B1A);--fm:#B794F4;--fa:#D6BCFA;--lc:#7FA998;--gs:#D4AF37}
+body.t-r{--bg:radial-gradient(circle at 50% 30%,#2D1622,#1C0D15 65%,#12080E);--fm:#F472B6;--fa:#FBCFE8;--lc:#84A98C;--gs:#E5B869}
+body.t-n{--bg:radial-gradient(circle at 50% 30%,#172033,#0F1624 65%,#090D16);--fm:#818CF8;--fa:#C7D2FE;--lc:#64748B;--gs:#C5A059}
+body.t-a{--bg:radial-gradient(circle at 50% 30%,#241816,#140D0C 65%,#0E0908);--fm:#D97706;--fa:#C4B5FD;--lc:#B45309;--gs:#FBBF24}
+body.t-x{--bg:radial-gradient(circle at 50% 30%,#111F1A,#0A120F 65%,#060A08);--fm:#F87171;--fa:#E2E8F0;--lc:#34D399;--gs:#FBBF24}
+/* Almanaque Sazonal */
+.almanac{width:100%;max-width:480px;margin-top:1px;background:rgba(26,22,36,.88);backdrop-filter:blur(12px);border:1px solid rgba(197,160,89,.25);border-radius:var(--radius-md);padding:4px 10px;font-family:Georgia,serif}
+.almanac-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.almanac-title{font-size:13px;color:var(--accent-gold);font-weight:600;letter-spacing:.5px}
+.almanac-nav{display:flex;align-items:center;gap:6px}
+.almanac-nav button{background:none;border:1px solid rgba(197,160,89,.3);color:var(--accent-gold);width:22px;height:22px;border-radius:4px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center}
+.almanac-nav button:hover{background:rgba(197,160,89,.15)}
+.almanac-month-label{font-size:12px;color:var(--text-primary);min-width:140px;text-align:center}
+.almanac-seal{font-size:11px;color:var(--accent-gold);margin-bottom:4px;font-style:italic}
+.almanac-section{margin-top:4px}
+.almanac-section-title{font-size:9px;text-transform:uppercase;letter-spacing:1px;opacity:.6;margin-bottom:2px}
+.almanac-section-title.christ{color:var(--accent-gold)}
+.almanac-section-title.austen{color:var(--accent-sage)}
+.almanac-text{font-size:11.5px;line-height:1.45;color:var(--text-secondary);font-style:italic}
+.almanac-verse{font-size:10px;color:var(--accent-gold);margin-top:2px;opacity:.85}
+html,body{margin:0;padding:0;width:100%;min-height:100vh;background:var(--bg)!important;overflow-x:hidden}
+.d{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:0;padding:14px 16px 40px;background:transparent!important;justify-content:flex-start;overflow-y:auto;height:100vh;box-sizing:border-box}
+.daily-streaks-card,.bills-guardian-card,.almanac,.park-thought-box{padding:10px 14px;margin-bottom:8px}
+.ck{display:flex;align-items:center;gap:14px;margin-top:2px}.cf{width:48px;height:48px}
+.ct{display:flex;flex-direction:column;gap:3px}
+.cm{font-family:Georgia,serif;font-size:22px;color:#C5A059;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.cs{font-family:Georgia,serif;font-size:14px;font-style:italic;color:#A0A4AB}
+.bn{position:relative;display:block !important;flex-shrink:0 !important;width:100%;max-width:480px;height:128px !important;min-height:128px !important;margin-top:1px;border-radius:10px;border:1px solid rgba(197,160,89,.4);overflow:hidden}
+.bn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(to top,rgba(20,16,30,.75),transparent);pointer-events:none}
+.bn img{width:100%;height:100%;object-fit:cover;object-position:center 10%;display:block !important}
+.wr{display:flex;gap:4px;margin-top:1px;max-width:440px;width:100%}
+.wc{flex:1;padding:4px 8px;background:rgba(26,22,36,.84);backdrop-filter:blur(12px);border:1px solid rgba(195,177,225,.16);border-radius:var(--radius-md)}
+.wc:hover{border-color:rgba(195,177,225,.3)}
+.wh{display:flex;justify-content:space-between;align-items:center}
+.wl{font-size:9px;text-transform:uppercase;letter-spacing:1px;opacity:.7}
+.wk{color:var(--accent-gold)}.wa{color:var(--accent-sage)}
+.wt{font-size:12px;line-height:1.35;color:var(--text-primary);margin-top:2px;font-family:var(--font-serif);font-style:italic}
+.rf{font-size:10px;margin-top:2px;font-weight:500}.rk{color:var(--accent-gold)}.ra{color:var(--accent-sage)}
+.rb{width:22px;height:22px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--text-secondary);cursor:pointer;border:1px solid transparent}
+.rb:hover{background:rgba(195,177,225,.12);color:var(--accent-gold)}
+.st{display:flex;gap:12px;margin-top:4px;padding:4px 12px;border-radius:999px;background:rgba(20,16,30,.86);backdrop-filter:blur(10px);border:1px solid rgba(195,177,225,.18);font-size:10px;color:#c9c5d4}
+.period-seal{margin-top:6px;padding:5px 14px;border-radius:12px;background:rgba(20,16,30,.86);backdrop-filter:blur(10px);border:1px solid rgba(197,160,89,.22);color:#d9d4e3;font-size:11px;text-align:center;max-width:480px}
+.sv{font-weight:500;color:var(--text-secondary)}
+.sb{width:100%;max-width:480px;margin-top:1px;position:relative}
+.sb input{width:100%;box-sizing:border-box;padding:4px 10px 4px 28px;font-size:11px;border-radius:var(--radius-lg);background:rgba(26,22,36,.84);backdrop-filter:blur(12px);border:1px solid rgba(195,177,225,.16);color:var(--text-primary)}
+.si{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-disabled);pointer-events:none}
+/* Grid de Atalhos Estilo Brave (compacto para caber na tela) */
+.sg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:2px;max-width:480px;width:100%}
+.gi{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;background:rgba(34,29,46,.92);backdrop-filter:blur(12px);border:1px solid rgba(195,177,225,.12);border-radius:12px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:transform .15s ease,border-color .15s ease}
+.gi:hover{border-color:rgba(195,177,225,.3);transform:translateY(-1px)}
+.gc{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gc img{width:24px;height:24px;object-fit:contain}
+.gl{font-size:10px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;text-align:center}
+/* Botão Jardim e Ciclo Circadiano reposicionados */
+.gt{position:fixed;bottom:18px;right:24px;padding:5px 10px;border-radius:14px;background:rgba(26,22,36,.84);backdrop-filter:blur(12px);border:1px solid rgba(195,177,225,.16);color:#A0A4AB;font-size:11px;cursor:pointer;z-index:10;font-family:Georgia,serif}
+.gt:hover{color:#C5A059}
+.dc-btn{position:fixed;bottom:18px;right:160px;padding:5px 10px;border-radius:14px;background:rgba(26,22,36,.84);backdrop-filter:blur(12px);border:1px solid rgba(195,177,225,.16);color:#A0A4AB;font-size:11px;cursor:pointer;z-index:10;font-family:Georgia,serif}
+.dc-btn:hover{color:#C5A059}
+/* Toast de Transição de Período */
+.period-toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:10px 20px;border-radius:20px;background:rgba(26,22,36,.92);backdrop-filter:blur(16px);border:1px solid rgba(197,160,89,.3);color:#F2EFE9;font-size:12px;font-family:Georgia,serif;z-index:10000;opacity:0;transition:opacity .5s ease;pointer-events:none;text-align:center;max-width:480px}
+.period-toast.visible{opacity:1}
+/* Ciclo Circadiano — Variáveis por Período */
+body.period-morning{--candle-warmth:0;--bg-overlay:rgba(255,248,220,.04)}
+body.period-afternoon{--candle-warmth:0.08;--bg-overlay:rgba(197,160,89,.06)}
+body.period-evening{--candle-warmth:0.18;--bg-overlay:rgba(180,120,60,.10)}
+body.period-night{--candle-warmth:0.25;--bg-overlay:rgba(100,60,30,.14)}
+/* Filtro Luz de Velas (Noite/Madrugada) */
+body.period-evening::after,body.period-night::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;background:radial-gradient(ellipse at 50% 40%,rgba(255,180,80,var(--candle-warmth)),transparent 70%);mix-blend-mode:soft-light}
+/* Selo do Período no Relógio */
+.period-seal{font-size:10px;color:var(--accent-gold);opacity:.8;margin-top:2px;font-style:italic;text-align:center;max-width:300px}
+.iv{width:16px;height:16px;fill:currentColor}
+
+/* === PAINEL DE MISSÕES & SEQUÊNCIAS DIÁRIAS === */
+.daily-streaks-card{width:100%;max-width:480px;margin-top:2px;background:rgba(26,22,36,.90);backdrop-filter:blur(14px);border:1px solid rgba(197,160,89,.28);border-radius:var(--radius-md);padding:6px 10px;font-family:Georgia,serif}
+.streaks-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;line-height:1.3}
+.streaks-title{font-size:11px;color:var(--accent-gold);font-weight:600;letter-spacing:.3px}
+.streaks-countdown{font-size:9px;color:var(--text-secondary);font-variant-numeric:tabular-nums}
+.mission-item{display:flex;align-items:center;gap:4px;padding:4px 6px;margin-bottom:2px;background:rgba(255,255,255,.03);border:1px solid rgba(195,177,225,.10);border-radius:6px;transition:all .15s ease}
+.mission-item:hover{border-color:rgba(195,177,225,.25);background:rgba(255,255,255,.05)}
+.mission-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.mission-info{flex:1;min-width:0}
+.mission-name{font-size:11px;color:var(--text-primary);font-weight:500;cursor:pointer}
+.mission-name:hover{color:var(--accent-gold)}
+.mission-streak{font-size:9px;color:var(--text-disabled);margin-top:0}
+.mission-actions{display:flex;align-items:center;gap:4px;flex-shrink:0}
+.mission-done-btn{padding:3px 8px;border-radius:8px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#34D399;font-size:10px;cursor:pointer;font-weight:600;transition:all .15s ease}
+.mission-done-btn:hover{background:rgba(52,211,153,.22)}
+.mission-done-btn.completed{background:rgba(52,211,153,.25);border-color:#34D399;color:#34D399}
+.mission-5min-btn{padding:3px 8px;border-radius:8px;background:rgba(197,160,89,.10);border:1px solid rgba(197,160,89,.25);color:var(--accent-gold);font-size:10px;cursor:pointer;font-weight:500;transition:all .15s ease}
+
+/* === GUARDIÃO DE CONTAS A PAGAR === */
+.bills-guardian-card{width:100%;max-width:480px;margin-top:6px;background:rgba(26,22,36,.90);backdrop-filter:blur(14px);border:1px solid rgba(197,160,89,.28);border-radius:var(--radius-md);padding:6px 10px;font-family:Georgia,serif}
+.bills-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;line-height:1.3}
+.bills-title{font-size:11px;color:var(--accent-gold);font-weight:600;letter-spacing:.3px}
+.bills-summary{font-size:9px;color:var(--text-secondary)}
+.bill-item{display:flex;align-items:center;gap:6px;padding:5px 6px;margin-bottom:3px;background:rgba(255,255,255,.03);border:1px solid rgba(195,177,225,.10);border-radius:6px;transition:all .15s ease}
+.bill-item:hover{border-color:rgba(195,177,225,.25);background:rgba(255,255,255,.05)}
+.bill-item.paid{opacity:.55}
+.bill-item.paid .bill-desc{text-decoration:line-through;color:var(--text-disabled)}
+.bill-info{flex:1;min-width:0}
+.bill-desc{font-size:10px;color:var(--text-primary);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bill-meta{font-size:9px;color:var(--text-disabled);margin-top:1px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.bill-badge{display:inline-block;padding:1px 6px;border-radius:4px;font-size:8px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+.bill-badge.urgent-today{background:rgba(239,68,68,.18);color:#F87171;border:1px solid rgba(239,68,68,.35);animation:pulse-badge 1.5s ease-in-out infinite}
+.bill-badge.urgent-soon{background:rgba(197,160,89,.15);color:#C5A059;border:1px solid rgba(197,160,89,.3)}
+.bill-badge.overdue{background:rgba(239,68,68,.22);color:#FCA5A5;border:1px solid rgba(239,68,68,.4)}
+.bill-badge.normal{background:rgba(148,163,184,.10);color:#94A3B8;border:1px solid rgba(148,163,184,.2)}
+.bill-badge.paid-badge{background:rgba(52,211,153,.15);color:#34D399;border:1px solid rgba(52,211,153,.3)}
+@keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:.6}}
+.bill-actions{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.bill-pay-btn{padding:2px 7px;border-radius:6px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#34D399;font-size:9px;cursor:pointer;font-weight:600;transition:all .15s ease}
+.bill-pay-btn:hover{background:rgba(52,211,153,.22)}
+.bill-link-btn{padding:2px 7px;border-radius:6px;background:rgba(197,160,89,.10);border:1px solid rgba(197,160,89,.25);color:var(--accent-gold);font-size:9px;cursor:pointer;font-weight:500;transition:all .15s ease;text-decoration:none;display:inline-block}
+.bill-link-btn:hover{background:rgba(197,160,89,.20)}
+.bill-remove-btn{padding:2px 5px;border-radius:6px;background:transparent;border:1px solid rgba(239,68,68,.2);color:#F87171;font-size:9px;cursor:pointer;transition:all .15s ease}
+.bill-remove-btn:hover{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.4)}
+.bills-add-row{display:flex;gap:4px;margin-top:4px;align-items:center}
+.bills-add-row input{flex:1;padding:3px 6px;border-radius:6px;border:1px solid rgba(195,177,225,.15);background:rgba(255,255,255,.05);color:var(--text-primary);font-size:9px;font-family:Georgia,serif;outline:none}
+.bills-add-row input:focus{border-color:rgba(197,160,89,.4)}
+.bills-add-row input::placeholder{color:var(--text-disabled)}
+.bills-add-btn{padding:3px 8px;border-radius:6px;background:rgba(197,160,89,.12);border:1px solid rgba(197,160,89,.3);color:var(--accent-gold);font-size:9px;cursor:pointer;font-weight:600;transition:all .15s ease;white-space:nowrap}
+.bills-add-btn:hover{background:rgba(197,160,89,.22)}
+.mission-5min-btn:hover{background:rgba(197,160,89,.20)}
+.add-reminder-row{display:flex;gap:4px;margin-top:3px}
+.add-reminder-input{flex:1;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.04);border:1px solid rgba(195,177,225,.12);color:var(--text-primary);font-size:10px;font-family:Georgia,serif;outline:none}
+.add-reminder-input:focus{border-color:rgba(197,160,89,.4)}
+.add-reminder-btn{padding:4px 8px;border-radius:6px;background:rgba(197,160,89,.12);border:1px solid rgba(197,160,89,.25);color:var(--accent-gold);font-size:10px;cursor:pointer;font-weight:500}
+.add-reminder-btn:hover{background:rgba(197,160,89,.22)}
+#customRemindersList{max-height:84px;overflow-y:auto}
+.custom-reminder{display:flex;align-items:center;gap:4px;padding:3px 8px;margin-top:2px;background:rgba(255,255,255,.02);border:1px solid rgba(195,177,225,.08);border-radius:6px}
+.custom-reminder-text{flex:1;font-size:10px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.custom-reminder-del{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text-disabled);cursor:pointer;border:none;background:transparent}
+.custom-reminder-del:hover{background:rgba(255,255,255,.1);color:var(--text-primary)}
+
+/* === ESTACIONAR pensamento rápido === */
+.park-thought-box{width:100%;max-width:480px;margin-top:1px;display:flex;gap:3px}
+.park-thought-input{flex:1;padding:3px 8px;border-radius:6px;background:rgba(26,22,36,.84);backdrop-filter:blur(12px);border:1px solid rgba(195,177,225,.16);color:var(--text-primary);font-size:10px;font-family:Georgia,serif;outline:none}
+.park-thought-input:focus{border-color:rgba(197,160,89,.4)}
+.park-thought-label{font-size:10px;color:var(--text-disabled);padding:4px 0;white-space:nowrap}
+/* GRACE_BANNER_EDITOR_CSS_START */
+.bn-edit-btn{position:absolute;top:7px;right:7px;z-index:4;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(16,12,26,.76);backdrop-filter:blur(6px);border:1px solid rgba(197,160,89,.48);color:#e8d5a3;font-family:system-ui,-apple-system,sans-serif;font-size:10px;font-weight:600;cursor:pointer;opacity:.46;transition:opacity .15s ease,background .15s ease,border-color .15s ease}
+.bn:hover .bn-edit-btn,.bn-edit-btn:focus-visible,.bn-edit-btn.open{opacity:1}
+.bn-edit-btn:hover{background:rgba(30,23,46,.94);border-color:#d4b068;color:#fff6dc}
+.bn-editor{width:100%;max-width:480px;margin-top:4px;margin-bottom:4px;padding:8px 11px;border-radius:10px;background:rgba(24,20,35,.95);backdrop-filter:blur(12px);border:1px solid rgba(197,160,89,.38);font-family:system-ui,-apple-system,sans-serif;color:#e8e4dc;box-sizing:border-box}
+.bn-editor[hidden]{display:none !important}
+.bn-ed-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.bn-ed-title{font-size:11px;font-weight:700;color:#d4b068;letter-spacing:.2px}
+.bn-ed-status{font-size:10px;color:#84a98c;margin-left:auto;min-height:14px}
+.bn-ed-close{background:none;border:1px solid rgba(197,160,89,.3);color:#d4b068;width:20px;height:20px;border-radius:5px;cursor:pointer;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.bn-ed-close:hover{background:rgba(197,160,89,.16)}
+.bn-ed-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+.bn-ed-btn{background:rgba(197,160,89,.14);border:1px solid rgba(197,160,89,.42);color:#f3e6c4;border-radius:6px;padding:4px 9px;font-size:10.5px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.bn-ed-btn:hover{background:rgba(197,160,89,.26);border-color:#d4b068}
+.bn-ed-btn.ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16);color:#c8c4bc}
+.bn-ed-btn.ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+.bn-ed-btn:disabled{opacity:.42;cursor:not-allowed}
+.bn-ed-slider-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#c8c4bc}
+.bn-ed-slider-row input[type=range]{flex:1;accent-color:#c5a059;cursor:pointer;height:4px}
+.bn-ed-val{min-width:34px;text-align:right;font-family:Consolas,monospace;font-size:10.5px;color:#d4b068;font-weight:700}
+/* GRACE_BANNER_EDITOR_CSS_END */
+/* GRACE_MODULAR_PANEL_CSS_START */
+.grace-block-hidden{display:none !important}
+.dash-cfg-btn{position:fixed;top:12px;right:14px;z-index:600;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(24,20,35,.88);backdrop-filter:blur(10px);border:1px solid rgba(197,160,89,.42);color:#e8d5a3;font-family:system-ui,-apple-system,sans-serif;font-size:11px;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.dash-cfg-btn:hover,.dash-cfg-btn.open{background:rgba(36,28,54,.96);border-color:#d4b068;color:#fff6dc}
+.dash-cfg-panel{position:fixed;top:46px;right:14px;z-index:610;width:306px;max-width:calc(100vw - 28px);max-height:calc(100vh - 70px);overflow-y:auto;padding:12px 14px;border-radius:12px;background:rgba(20,16,30,.97);backdrop-filter:blur(14px);border:1px solid rgba(197,160,89,.42);box-shadow:0 12px 32px rgba(0,0,0,.6);font-family:system-ui,-apple-system,sans-serif;color:#ebe7df;text-align:left}
+.dash-cfg-panel[hidden]{display:none !important}
+.dcp-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid rgba(197,160,89,.2)}
+.dcp-head strong{font-size:12px;color:#d4b068}
+.dcp-close{background:none;border:1px solid rgba(197,160,89,.3);color:#d4b068;width:22px;height:22px;border-radius:6px;cursor:pointer;font-size:13px;line-height:1}
+.dcp-sec{margin-top:10px}
+.dcp-sec-title{font-size:10px;text-transform:uppercase;letter-spacing:.7px;color:#9d95b0;font-weight:700;margin-bottom:6px}
+.dcp-presets{display:flex;gap:6px;margin-bottom:8px}
+.dcp-preset-btn{flex:1;padding:5px 7px;border-radius:7px;background:rgba(197,160,89,.13);border:1px solid rgba(197,160,89,.35);color:#f0e2bd;font-size:10.5px;font-weight:600;cursor:pointer}
+.dcp-preset-btn:hover{background:rgba(197,160,89,.25)}
+.dcp-toggle{display:flex;align-items:center;justify-content:space-between;padding:5px 2px;font-size:11.5px;color:#dcd7e6;cursor:pointer}
+.dcp-toggle input{accent-color:#c5a059;width:15px;height:15px;cursor:pointer}
+.dcp-modes{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.dcp-mode-btn{padding:6px 7px;border-radius:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:#c8c2d6;font-size:10.5px;font-weight:600;cursor:pointer;text-align:center}
+.dcp-mode-btn:hover{border-color:rgba(197,160,89,.5);color:#fff}
+.dcp-mode-btn.active{background:rgba(197,160,89,.2);border-color:#d4b068;color:#f7e8be}
+.dcp-custom-box{margin-top:8px;padding:8px;border-radius:8px;background:rgba(255,255,255,.03);border:1px solid rgba(197,160,89,.25)}
+.dcp-custom-box[hidden]{display:none !important}
+.dcp-custom-box label{display:block;font-size:10px;color:#b8b1c9;margin:5px 0 2px}
+.dcp-custom-box input,.dcp-custom-box textarea{width:100%;box-sizing:border-box;background:#120f1c;color:#f2efe9;border:1px solid rgba(197,160,89,.32);border-radius:6px;padding:5px 7px;font-family:inherit;font-size:11px;outline:none}
+.dcp-custom-box textarea{resize:vertical;min-height:46px}
+.dcp-save-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
+.dcp-status{font-size:10px;color:#84a98c}
+/* GRACE_MODULAR_PANEL_CSS_END */
+</style><script>/* GRACE_BILLS_QA_FIX */
+    (function(){
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          var v = localStorage.getItem(k);
+          if (v && (v.indexOf('228.56') !== -1 || v.indexOf('OUT/20') !== -1)) {
+            var data = JSON.parse(v);
+            var changed = false;
+            if (Array.isArray(data)) {
+              data.forEach(function(item) {
+                if (item && (String(item.amount) === '228.56' || (item.desc && item.desc.indexOf('OUT/20') !== -1) || (item.title && item.title.indexOf('OUT/20') !== -1))) {
+                  if (!item.paid) { item.paid = true; changed = true; }
+                }
+              });
+            } else if (data && Array.isArray(data.bills)) {
+              data.bills.forEach(function(item) {
+                if (item && (String(item.amount) === '228.56' || (item.desc && item.desc.indexOf('OUT/20') !== -1))) {
+                  if (!item.paid) { item.paid = true; changed = true; }
+                }
+              });
+            }
+            if (changed) localStorage.setItem(k, JSON.stringify(data));
+          }
+        }
+      } catch(e) {}
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+          document.querySelectorAll('button, span, div').forEach(function(el) {
+            if (el.children.length === 0 && el.textContent && el.textContent.indexOf('??') !== -1) {
+              el.textContent = el.textContent.replace(/\?\?\s*/g, '');
+            }
+          });
+          // Atualizar pilula superior de contas pendentes
+          document.querySelectorAll('div, span, button').forEach(function(el) {
+            if (el.children.length <= 2 && el.textContent && el.textContent.indexOf('EDP - OUT/20') !== -1 && el.textContent.indexOf('228,56') !== -1) {
+              el.textContent = ' EDP - OUT/20 PAGO (R$ 228,56)';
+              el.style.background = 'rgba(16, 185, 129, 0.18)';
+              el.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+              el.style.color = '#34d399';
+            }
+          });
+        }, 150);
+      });
+    })();
+    </script>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231b1628%27/%3E%3Cpath d=%27M16 5l2.6 7.4L26 15l-7.4 2.6L16 25l-2.6-7.4L6 15l7.4-2.6z%27 fill=%27%23c5a059%27/%3E%3C/svg%3E">
+</head><body class="t-l">
+<svg style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="p" width="260" height="260" patternUnits="userSpaceOnUse">
+<path d="M20,240Q60,180 50,120Q40,60 80,20" fill="none" stroke="var(--gs)" stroke-width="1.8" opacity=".4"/>
+<path d="M180,250Q200,190 190,130Q180,70 220,30" fill="none" stroke="var(--gs)" stroke-width="1.5" opacity=".4"/>
+<ellipse cx="55" cy="160" rx="14" ry="6" fill="var(--lc)" opacity=".35" transform="rotate(-35,55,160)"/>
+<ellipse cx="45" cy="100" rx="12" ry="5" fill="var(--lc)" opacity=".35" transform="rotate(25,45,100)"/>
+<ellipse cx="70" cy="50" rx="11" ry="5" fill="var(--lc)" opacity=".35" transform="rotate(-20,70,50)"/>
+<ellipse cx="195" cy="170" rx="13" ry="5.5" fill="var(--lc)" opacity=".35" transform="rotate(30,195,170)"/>
+<ellipse cx="185" cy="110" rx="11" ry="5" fill="var(--lc)" opacity=".35" transform="rotate(-25,185,110)"/>
+<ellipse cx="210" cy="60" rx="10" ry="4.5" fill="var(--lc)" opacity=".35" transform="rotate(15,210,60)"/>
+<ellipse cx="80" cy="28" rx="5" ry="9" fill="var(--fm)" opacity=".55"/>
+<ellipse cx="80" cy="16" rx="4" ry="7" fill="var(--fm)" opacity=".55"/>
+<ellipse cx="80" cy="7" rx="3" ry="5.5" fill="var(--fm)" opacity=".55"/>
+<ellipse cx="220" cy="38" rx="4.5" ry="8" fill="var(--fm)" opacity=".55"/>
+<ellipse cx="220" cy="27" rx="3.5" ry="6.5" fill="var(--fm)" opacity=".55"/>
+<ellipse cx="220" cy="18" rx="2.8" ry="5" fill="var(--fm)" opacity=".55"/>
+<ellipse cx="130" cy="140" rx="6" ry="12" fill="var(--fa)" opacity=".5" transform="rotate(0,130,140)"/>
+<ellipse cx="130" cy="140" rx="6" ry="12" fill="var(--fa)" opacity=".5" transform="rotate(72,130,140)"/>
+<ellipse cx="130" cy="140" rx="6" ry="12" fill="var(--fa)" opacity=".5" transform="rotate(144,130,140)"/>
+<ellipse cx="130" cy="140" rx="6" ry="12" fill="var(--fa)" opacity=".5" transform="rotate(216,130,140)"/>
+<ellipse cx="130" cy="140" rx="6" ry="12" fill="var(--fa)" opacity=".5" transform="rotate(288,130,140)"/>
+<circle cx="130" cy="140" r="4" fill="var(--gs)" opacity=".4"/>
+<circle cx="50" cy="200" r="10" fill="var(--fm)" opacity=".38"/><circle cx="50" cy="200" r="7" fill="var(--fa)" opacity=".4"/><circle cx="50" cy="200" r="4" fill="var(--gs)" opacity=".4"/>
+<circle cx="200" cy="210" r="9" fill="var(--fm)" opacity=".38"/><circle cx="200" cy="210" r="6" fill="var(--fa)" opacity=".4"/><circle cx="200" cy="210" r="3.5" fill="var(--gs)" opacity=".4"/>
+<ellipse cx="150" cy="70" rx="8" ry="5" fill="var(--fa)" opacity=".3" transform="rotate(-15,150,70)"/>
+<ellipse cx="162" cy="70" rx="8" ry="5" fill="var(--fa)" opacity=".3" transform="rotate(15,162,70)"/>
+<line x1="156" y1="64" x2="156" y2="80" stroke="var(--gs)" stroke-width=".8" opacity=".4"/>
+<ellipse cx="30" cy="80" rx="4" ry="8" fill="var(--fa)" opacity=".4" transform="rotate(0,30,80)"/>
+<ellipse cx="30" cy="80" rx="4" ry="8" fill="var(--fa)" opacity=".4" transform="rotate(72,30,80)"/>
+<ellipse cx="30" cy="80" rx="4" ry="8" fill="var(--fa)" opacity=".4" transform="rotate(144,30,80)"/>
+<ellipse cx="30" cy="80" rx="4" ry="8" fill="var(--fa)" opacity=".4" transform="rotate(216,30,80)"/>
+<ellipse cx="30" cy="80" rx="4" ry="8" fill="var(--fa)" opacity=".4" transform="rotate(288,30,80)"/>
+<circle cx="30" cy="80" r="3" fill="var(--gs)" opacity=".4"/>
+<path d="M100,260Q120,220 115,180Q110,140 130,110" fill="none" stroke="var(--gs)" stroke-width="1.2" opacity=".28"/>
+<ellipse cx="118" cy="200" rx="9" ry="4" fill="var(--lc)" opacity=".28" transform="rotate(-30,118,200)"/>
+<ellipse cx="112" cy="155" rx="8" ry="3.5" fill="var(--lc)" opacity=".28" transform="rotate(20,112,155)"/>
+</pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
+<!-- GRACE_MODULAR_PANEL_HTML_START -->
+<button type="button" class="dash-cfg-btn" id="dashCfgBtn" title="Adaptar blocos da tela inicial ao seu conforto">
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  <span>Personalizar</span>
+</button>
+<div class="dash-cfg-panel" id="dashCfgPanel" hidden>
+  <div class="dcp-head">
+    <strong>Personalizar Tela Inicial (TEA/TDAH)</strong>
+    <button type="button" class="dcp-close" id="dashCfgClose" title="Fechar">×</button>
+  </div>
+  <div class="dcp-presets">
+    <button type="button" class="dcp-preset-btn" id="dcpMinimalBtn">Modo Minimalista</button>
+    <button type="button" class="dcp-preset-btn" id="dcpAllBtn">Mostrar Tudo</button>
+  </div>
+  <div class="dcp-sec">
+    <div class="dcp-sec-title">Blocos visíveis</div>
+    <label class="dcp-toggle"><span>Relógio Analógico</span><input type="checkbox" data-block="clock" checked></label>
+    <label class="dcp-toggle"><span>Foto / Banner do Mês</span><input type="checkbox" data-block="banner" checked></label>
+    <label class="dcp-toggle"><span>Almanaque / Âncora do Mês</span><input type="checkbox" data-block="almanac" checked></label>
+    <label class="dcp-toggle"><span>Missões &amp; Sequências</span><input type="checkbox" data-block="missions" checked></label>
+    <label class="dcp-toggle"><span>Contas Pendentes</span><input type="checkbox" data-block="bills" checked></label>
+    <label class="dcp-toggle"><span>Pensamento Rápido</span><input type="checkbox" data-block="parkThought" checked></label>
+    <label class="dcp-toggle"><span>Citações Inferiores</span><input type="checkbox" data-block="quotes" checked></label>
+  </div>
+  <div class="dcp-sec">
+    <div class="dcp-sec-title">Estilo do Almanaque do Mês</div>
+    <div class="dcp-modes">
+      <button type="button" class="dcp-mode-btn" data-mode="calm">Calma &amp; Foco</button>
+      <button type="button" class="dcp-mode-btn" data-mode="classic">Cristão &amp; Clássicos</button>
+      <button type="button" class="dcp-mode-btn" data-mode="custom">Personalizado</button>
+      <button type="button" class="dcp-mode-btn" data-mode="hidden">Ocultar</button>
+    </div>
+    <div class="dcp-custom-box" id="dcpCustomBox" hidden>
+      <div class="dcp-sec-title" id="dcpCustomMonthTitle" style="margin-bottom:4px">Texto do mês</div>
+      <label for="dcpCustomSeal">Título / Selo do mês</label>
+      <input type="text" id="dcpCustomSeal" placeholder="Ex.: Novembro · Meu ritmo calmo" maxlength="120">
+      <label for="dcpCustomMain">Frase ou âncora principal</label>
+      <textarea id="dcpCustomMain" placeholder="Escreva uma frase que traz calma ou foco..." maxlength="320"></textarea>
+      <label for="dcpCustomNote">Lembrete / Interesse especial</label>
+      <textarea id="dcpCustomNote" placeholder="Ex.: Lembrar de fazer pausas curtas ou estudar no meu tempo" maxlength="320"></textarea>
+      <div class="dcp-save-row">
+        <button type="button" class="dcp-preset-btn" id="dcpCustomSaveBtn" style="flex:0 0 auto;padding:5px 12px">Salvar mês</button>
+        <span class="dcp-status" id="dcpStatus"></span>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- GRACE_MODULAR_PANEL_HTML_END -->
+<div class="d">
+<div class="ck"><svg class="cf" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48" fill="#1A1D22" stroke="#C5A059" stroke-width="2"/><circle cx="50" cy="50" r="44" fill="none" stroke="#C5A059" stroke-width=".5" opacity=".4"/><line x1="50" y1="6" x2="50" y2="12" stroke="#C5A059" stroke-width="1.5" opacity=".8"/><line x1="50" y1="88" x2="50" y2="94" stroke="#C5A059" stroke-width="1.5" opacity=".8"/><line x1="6" y1="50" x2="12" y2="50" stroke="#C5A059" stroke-width="1.5" opacity=".8"/><line x1="88" y1="50" x2="94" y2="50" stroke="#C5A059" stroke-width="1.5" opacity=".8"/><text x="50" y="22" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">XII</text><text x="78" y="53" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">III</text><text x="50" y="84" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">VI</text><text x="22" y="53" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">IX</text><line id="hh" x1="50" y1="50" x2="50" y2="28" stroke="#C5A059" stroke-width="2.5" stroke-linecap="round"/><line id="mh" x1="50" y1="50" x2="50" y2="16" stroke="#F2EFE9" stroke-width="1.5" stroke-linecap="round"/><g id="sh"><line x1="50" y1="58" x2="50" y2="12" stroke="#D4AF37" stroke-width=".8" stroke-linecap="round"/><circle cx="50" cy="50" r="2" fill="#D4AF37"/></g></svg><div class="ct"><div class="cm" id="cm"></div><div class="cs" id="cs"></div></div></div>
+<!-- GRACE_BANNER_EDITOR_HTML_START -->
+<div class="bn">
+  <img src="../assets/default-banner-calm.svg" alt="Grace Browser">
+  <button type="button" class="bn-edit-btn" id="bnEditToggle" title="Personalizar foto e enquadramento deste mês">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    <span>Foto</span>
+  </button>
+</div>
+<div class="bn-editor" id="bnEditorPanel" hidden>
+  <div class="bn-ed-top">
+    <span class="bn-ed-title" id="bnEdTitle">Foto do mês</span>
+    <span class="bn-ed-status" id="bnEdStatus"></span>
+    <button type="button" class="bn-ed-close" id="bnEdClose" title="Fechar ajuste">×</button>
+  </div>
+  <div class="bn-ed-actions">
+    <button type="button" class="bn-ed-btn" id="bnPickBtn">Escolher imagem...</button>
+    <button type="button" class="bn-ed-btn ghost" id="bnResetBtn">Restaurar padrão</button>
+  </div>
+  <div class="bn-ed-slider-row">
+    <span>Enquadramento vertical</span>
+    <input type="range" id="bnPosRange" min="0" max="100" step="1" value="10" aria-label="Enquadramento vertical da foto">
+    <span class="bn-ed-val" id="bnPosVal">10%</span>
+  </div>
+</div>
+<!-- GRACE_BANNER_EDITOR_HTML_END -->
+<!-- Almanaque Sazonal dos 12 Meses: Cristo & Jane Austen -->
+<div class="almanac" id="seasonalAlmanac">
+  <div class="almanac-header">
+    <span class="almanac-title">📜 Almanaque do Mês</span>
+    <div class="almanac-nav">
+      <button id="almanacPrev" title="Mês anterior">‹</button>
+      <span class="almanac-month-label" id="almanacMonthLabel"></span>
+      <button id="almanacNext" title="Próximo mês">›</button>
+      <button id="almanacToday" title="Voltar ao mês atual" style="font-size:9px;width:auto;padding:0 6px;">Hoje</button>
+    </div>
+  </div>
+  <div class="almanac-seal" id="almanacSeal"></div>
+  <div class="almanac-section">
+    <div class="almanac-section-title christ">✝ Olhar de Cristo</div>
+    <div class="almanac-text" id="almanacChrist"></div>
+    <div class="almanac-verse" id="almanacVerse"></div>
+  </div>
+  <div class="almanac-section">
+    <div class="almanac-section-title austen">✒ Olhar de Jane Austen</div>
+    <div class="almanac-text" id="almanacAusten"></div>
+  </div>
+</div>
+
+<!-- === PAINEL DE MISSÕES & SEQUÊNCIAS DIÁRIAS (até 23h59) === -->
+<div class="daily-streaks-card" id="dailyStreaksCard">
+  <div class="streaks-header">
+    <span class="streaks-title">🔥 Missões & Sequências de Hoje</span>
+    <span class="streaks-countdown" id="streaksCountdown">Faltam --h --m para 23h59</span>
+  </div>
+  <div id="missionsList"></div>
+  <div class="add-reminder-row">
+    <input type="text" class="add-reminder-input" id="addReminderInput" placeholder="+ Adicionar lembrete para hoje (até 23h59)" spellcheck="false">
+    <button class="add-reminder-btn" id="addReminderBtn">Adicionar</button>
+  </div>
+  <div id="customRemindersList"></div>
+</div>
+
+<!-- === GUARDIÃO DE CONTAS A PAGAR === -->
+<div class="bills-guardian-card" id="billsGuardianCard">
+  <div class="bills-header">
+    <span class="bills-title">💡 Contas Pendentes & Vencimentos</span>
+    <span class="bills-summary" id="billsSummary"></span>
+  </div>
+  <div id="billsList"></div>
+  <div class="bills-add-row">
+    <input type="text" id="billDescInput" placeholder="Descrição (ex: Internet)" spellcheck="false">
+    <input type="text" id="billAmountInput" placeholder="R$" style="max-width:60px" spellcheck="false">
+    <input type="text" id="billDueInput" placeholder="DD/MM/AAAA" style="max-width:80px" spellcheck="false">
+    <button class="bills-add-btn" id="billAddBtn">Adicionar</button>
+  </div>
+</div>
+
+<!-- === ESTACIONAR pensamento rápido === -->
+<div class="park-thought-box">
+  <span class="park-thought-label">🧠</span>
+  <input type="text" class="park-thought-input" id="parkThoughtInput" placeholder="Estacionar pensamento rápido... (Enter salva em Notas)" spellcheck="false">
+</div>
+
+<div class="wr"><div class="wc"><div class="wh"><span class="wl wk">A Palavra de Cristo</span><button class="rb" id="kr"><svg class="iv" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button></div><div class="wt" id="kt"></div><div class="rf rk" id="kf"></div></div><div class="wc"><div class="wh"><span class="wl wa">Jane Austen</span><button class="rb" id="ar"><svg class="iv" viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></button></div><div class="wt" id="at"></div><div class="rf ra" id="af"></div></div></div>
+<div class="st"><span>Rastreadores: <b class="sv" id="tb">0</b></span><span>Anúncios: <b class="sv" id="ab">0</b></span><span>Scripts: <b class="sv" id="spb">0</b></span></div>
+<div class="sb"><svg class="si iv" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input type="text" id="si2" placeholder="Pesquisar na web ou digitar URL" spellcheck="false"></div>
+<div class="sg" id="sgg"></div>
+<button class="dc-btn" id="dayCycleBtn" title="Ciclo Circadiano (Auto)">🕰️ Período: Auto</button>
+<button class="gt" id="gtb">🌸 Jardim: Lavanda</button>
+<div class="period-toast" id="periodToast"></div>
+<div class="period-seal" id="periodSeal"></div>
+</div>
+<script>
+// === LIMPEZA AUTOMÁTICA DE LEMBRATES TEMPORÁRIOS DE VALIDAÇÃO ===
+(function(){
+  try {
+    var keysToRemove = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var key = localStorage.key(i);
+      if (!key) continue;
+      var lk = key.toLowerCase();
+      if (lk.indexOf('lembrete tempor') !== -1 || lk.indexOf('valida') !== -1 || lk.indexOf('teste e2e') !== -1) {
+        keysToRemove.push(key);
+      }
+    }
+    keysToRemove.forEach(function(k){ localStorage.removeItem(k); });
+  } catch(e){}
+})();
+
+// === ENVIAR ESTADO UNIFICADO VIA IPC AO CARREGAR E AO MARCAR FEITO/PAGO ===
+function sendUnifiedStatus() {
+  try {
+    if (!window.ninja || !window.ninja.updateDailyStatus) return;
+    var streaksState = getStreaksState ? getStreaksState() : {};
+    var bills = loadBillsLocal ? loadBillsLocal() : [];
+    window.ninja.updateDailyStatus({
+      streaks: streaksState.completed || {},
+      bills: bills
+    }).catch(function(){});
+  } catch(e){}
+}
+window.addEventListener('load', function(){ setTimeout(sendUnifiedStatus, 300); });
+
+// === RELÓGIO DA ERA REGÊNCIA (CORRIGIDO: singular "um minuto") ===
+var NW=['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','catorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+var TN=['','','vinte','trinta','quarenta','cinquenta'];
+function n2w(n){if(n<20)return NW[n];var t=Math.floor(n/10),u=n%10;return u===0?TN[t]:TN[t]+' e '+NW[u]}
+function gp(h){if(h>=0&&h<6)return'Madrugada';if(h>=6&&h<12)return'Manhã';if(h===12)return'Meio-dia';if(h>12&&h<18)return'Tarde';return'Noite'}
+function uc(){var now=new Date(),h24=now.getHours(),m=now.getMinutes(),s=now.getSeconds();
+document.getElementById('hh').setAttribute('transform','rotate('+((h24%12)+m/60)*30+',50,50)');
+document.getElementById('mh').setAttribute('transform','rotate('+((m+s/60)*6)+',50,50)');
+document.getElementById('sh').setAttribute('transform','rotate('+(s*6)+',50,50)');
+var cm=document.getElementById('cm'),cs=document.getElementById('cs');
+if(h24===0&&m===0){cm.textContent='Meia-noite';cs.textContent='Meia-noite em ponto';return}
+if(h24===12&&m===0){cm.textContent='Meio-dia';cs.textContent='Meio-dia em ponto';return}
+var h12=h24%12||12,hw,pp;
+if(h12===1){hw='Uma';pp='da uma'}else if(h12===2){hw='Duas';pp='das duas'}else{hw=n2w(h12).charAt(0).toUpperCase()+n2w(h12).slice(1);pp='das '+n2w(h12)}
+var hl=h12===1?'hora':'horas',mt,se;
+if(m===0){mt=hw+' '+hl;se=hw.toLowerCase()+' em ponto'}
+else if(m===1){
+  // CORREÇÃO: singular "um minuto"
+  mt=hw+' '+hl+' e um minuto';se='Um minuto passado '+pp;
+}else if(m===15){mt='Um quarto passado '+pp;se='Quinze minutos passados'}
+else if(m===30){mt='Meia hora passada '+pp;se='Trinta minutos passados'}
+else if(m===45){var nh=(h12+1)%12||12;var nhw=nh===1?'a uma':(nh===2?'as duas':'as '+n2w(nh));mt='Faltam quinze para '+nhw;se='Quarenta e cinco minutos passados'}
+else if(m===59){
+  // CORREÇÃO: singular "um minuto para"
+  var nh2=(h12+1)%12||12;var nhw2=nh2===1?'a uma':(nh2===2?'as duas':'as '+n2w(nh2));
+  mt='Falta um minuto para '+nhw2;se='Um minuto para '+nhw2;
+}else{mt=hw+' '+hl+' e '+n2w(m)+' minutos';se=n2w(m).charAt(0).toUpperCase()+n2w(m).slice(1)+' minutos passados '+pp}
+cm.textContent=mt;cs.textContent=se+' · '+gp(h24)}
+uc();setInterval(uc,1000);
+
+// === VERSÍCULOS E CITAÇÕES ===
+var KV=[{t:"Eu sou o caminho, e a verdade e a vida; ninguém vem ao Pai, senão por mim.",r:"João 14:6"},{t:"Eu sou a luz do mundo; quem me segue não andará em trevas, mas terá a luz da vida.",r:"João 8:12"},{t:"Vinde a mim, todos os que estais cansados e oprimidos, e eu vos aliviarei.",r:"Mateus 11:28"},{t:"Paz vos deixo, a minha paz vos dou; não vo-la dou como o mundo a dá.",r:"João 14:27"},{t:"Eu sou a videira, vós as varas; quem está em mim, e eu nele, esse dá muito fruto.",r:"João 15:5"},{t:"Mas buscai primeiro o reino de Deus, e a sua justiça, e todas estas coisas vos serão acrescentadas.",r:"Mateus 6:33"},{t:"Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.",r:"João 3:16"},{t:"E conhecereis a verdade, e a verdade vos libertará.",r:"João 8:32"},{t:"No princípio era o Verbo, e o Verbo estava com Deus, e o Verbo era Deus.",r:"João 1:1"},{t:"Disse-lhe Jesus: Eu sou a ressurreição e a vida; quem crê em mim, ainda que esteja morto, viverá.",r:"João 11:25"},{t:"Tudo posso naquele que me fortalece.",r:"Filipenses 4:13"},{t:"O Senhor é o meu pastor; nada me faltará.",r:"Salmos 23:1"}];
+var lK=-1;function sK(){var i;do{i=Math.floor(Math.random()*KV.length)}while(i===lK&&KV.length>1);lK=i;document.getElementById('kt').textContent='"'+KV[i].t+'"';document.getElementById('kf').textContent='— '+KV[i].r}
+sK();document.getElementById('kr').addEventListener('click',function(e){e.stopPropagation();sK()});
+var AQ=[{t:"É uma verdade universalmente reconhecida que um homem solteiro, possuidor de boa fortuna, deve estar necessitado de uma esposa.",r:"Orgulho e Preconceito"},{t:"A vaidade e o orgulho são coisas diferentes, embora as palavras sejam frequentemente usadas como sinônimos.",r:"Orgulho e Preconceito"},{t:"Não há encanto igual à ternura do coração.",r:"Orgulho e Preconceito"},{t:"Penso que, afinal, só podemos julgar pelos resultados; e estes têm sido favoráveis.",r:"Razão e Sensibilidade"},{t:"A pessoa que não tem prazer em ler um bom romance deve ser intoleravelmente estúpida.",r:"Northanger Abbey"},{t:"Há poucas pessoas de quem eu goste realmente, e ainda menos de quem eu pense bem.",r:"Orgulho e Preconceito"},{t:"O amor é uma coisa tão delicada que não se pode forçar; nasce espontaneamente ou nunca nasce.",r:"Razão e Sensibilidade"},{t:"Quanto mais conheço o mundo, mais me convenço de que nunca hei de encontrar um homem a quem possa amar verdadeiramente.",r:"Orgulho e Preconceito"},{t:"A imaginação de uma jovem é muito rápida; salta num instante da admiração para o amor, do amor para o matrimônio.",r:"Orgulho e Preconceito"},{t:"Nada engana tanto quanto a aparência de humildade. Muitas vezes é apenas descaso com a opinião alheia.",r:"Orgulho e Preconceito"}];
+var lA=-1;function sA(){var i;do{i=Math.floor(Math.random()*AQ.length)}while(i===lA&&AQ.length>1);lA=i;document.getElementById('at').textContent='"'+AQ[i].t+'"';document.getElementById('af').textContent='— '+AQ[i].r}
+sA();document.getElementById('ar').addEventListener('click',function(e){e.stopPropagation();sA()});
+
+// === STATS SIMULADOS ===
+var SK='grace-stats';var st=JSON.parse(localStorage.getItem(SK)||'{"trackers":1247,"ads":3891,"scripts":562}');st.trackers+=Math.floor(Math.random()*15)+3;st.ads+=Math.floor(Math.random()*25)+8;st.scripts+=Math.floor(Math.random()*8)+1;localStorage.setItem(SK,JSON.stringify(st));document.getElementById('tb').textContent=st.trackers.toLocaleString('pt-BR');document.getElementById('ab').textContent=st.ads.toLocaleString('pt-BR');document.getElementById('spb').textContent=st.scripts.toLocaleString('pt-BR');
+
+// === ATALHOS RÁPIDOS COM LOGOS COLORIDOS OFICIAIS (Estilo Brave) ===
+var DS=[
+  {l:'Google',u:'https://www.google.com',favicon:'https://www.google.com/s2/favicons?domain=google.com&sz=64'},
+  {l:'YouTube',u:'https://www.youtube.com',favicon:'https://www.google.com/s2/favicons?domain=youtube.com&sz=64'},
+  {l:'Duolingo',u:'https://www.duolingo.com',favicon:'https://www.google.com/s2/favicons?domain=duolingo.com&sz=64'},
+  {l:'Coddy',u:'https://coddy.tech',favicon:'https://www.google.com/s2/favicons?domain=coddy.tech&sz=64'},
+  {l:'Gemini',u:'https://gemini.google.com',favicon:'https://www.google.com/s2/favicons?domain=gemini.google.com&sz=64'},
+  {l:'GitHub',u:'https://github.com',favicon:'https://www.google.com/s2/favicons?domain=github.com&sz=64'},
+  {l:'Bíblia',u:'https://www.bible.com/pt',favicon:'https://www.google.com/s2/favicons?domain=bible.com&sz=64'},
+  {l:'Gutenberg',u:'https://www.gutenberg.org',favicon:'https://www.google.com/s2/favicons?domain=gutenberg.org&sz=64'}
+];
+function eH(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function rS(){var g=document.getElementById('sgg');g.innerHTML='';for(var i=0;i<DS.length;i++){(function(s){var el=document.createElement('div');el.className='gi';el.setAttribute('role','button');el.setAttribute('tabindex','0');el.innerHTML='<div class="gc"><img src="'+s.favicon+'" alt="" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+s.l.charAt(0)+'\'"></div><span class="gl">'+eH(s.l)+'</span>';el.addEventListener('click',function(){if(window.ninja&&window.ninja.getTabs){window.ninja.getTabs().then(function(tabs){var a=tabs.find(function(t){return t.active});if(a){window.ninja.navigate(a.id,s.u)}else{window.location.href=s.u}})}else{window.location.href=s.u}});el.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();el.click()}});g.appendChild(el)})(DS[i])}}
+rS();
+
+// === BARRA DE PESQUISA ===
+document.getElementById('si2').addEventListener('keydown',function(e){if(e.key==='Enter'){var q=e.target.value.trim();if(q){var url;if(q.includes('.')&&!q.includes(' ')&&!q.startsWith('http')){url='https://'+q}else if(q.startsWith('http')){url=q}else{url='https://www.google.com/search?q='+encodeURIComponent(q)}if(window.ninja&&window.ninja.getTabs){window.ninja.getTabs().then(function(tabs){var a=tabs.find(function(t){return t.active});if(a){window.ninja.navigate(a.id,url)}else{window.location.href=url}})}else{window.location.href=url}}}});
+
+// === TEMAS DO JARDIM ===
+var GK='grace-garden-theme';
+var TH=['lavanda','rosas','noite','outono','natal'];
+var TL={'lavanda':'🌸 Jardim: Lavanda','rosas':'🌹 Jardim: Rosas Antigas','noite':'🌙 Jardim: Noite Serena','outono':'🍂 Jardim: Outono','natal':'🎄 Jardim: Natal em Pemberley'};
+var TC={'lavanda':'t-l','rosas':'t-r','noite':'t-n','outono':'t-a','natal':'t-x'};
+var sv=localStorage.getItem(GK)||'lavanda';
+if(!TC[sv])sv='lavanda';
+document.body.classList.remove('t-l','t-r','t-n','t-a','t-x');
+document.body.classList.add(TC[sv]);
+document.getElementById('gtb').textContent=TL[sv]||TL['lavanda'];
+document.getElementById('gtb').addEventListener('click',function(){
+ var idx=TH.indexOf(sv);idx=(idx+1)%TH.length;sv=TH[idx];
+ document.body.classList.remove('t-l','t-r','t-n','t-a','t-x');
+ document.body.classList.add(TC[sv]);
+ localStorage.setItem(GK,sv);this.textContent=TL[sv];
+});
+
+// === ALMANAQUE SAZONAL ===
+var ALMANAC_DATA=[
+ {month:'Janeiro',seal:'❄️ Janeiro · Novo Começo e Esperança',christ:'"Eis que faço novas todas as coisas." — Apocalipse 21:5.',verse:'Apocalipse 21:5',austen:'Em Mansfield Park, janeiro é o mês das resoluções silenciosas.'},
+ {month:'Fevereiro',seal:'💌 Fevereiro · Perseverança e Cartas Afetuosas',christ:'"Mas os que esperam no Senhor renovarão as suas forças." — Isaías 40:31.',verse:'Isaías 40:31',austen:'Em Razão e Sensibilidade, fevereiro traz as cartas ansiosas entre Elinor e Marianne.'},
+ {month:'Março',seal:'🌱 Março · Renovo e Graça Primaveril',christ:'"Porque eis que passo o inverno; a chuva passou e cessou." — Cântico 2:11.',verse:'Cântico 2:11-12',austen:'Em Orgulho e Preconceito, março marca as caminhadas pelos campos floridos.'},
+ {month:'Abril',seal:'✝️ Abril · Ressurreição e Primavera em Kent',christ:'"Eu sou a ressurreição e a vida." — João 11:25.',verse:'João 11:25',austen:'Em Orgulho e Preconceito, abril é o mês da visita a Hunsford e Rosings Park.'},
+ {month:'Maio',seal:'🌸 Maio · Flores de Pemberley e Louvor',christ:'"Considerai os lírios do campo." — Mateus 6:28.',verse:'Mateus 6:28-29',austen:'Em Orgulho e Preconceito, maio é quando Elizabeth visita Pemberley.'},
+ {month:'Junho',seal:'☀️ Junho · Luz do Verão e Caminhadas',christ:'"Eu sou a luz do mundo." — João 8:12.',verse:'João 8:12',austen:'Em Emma, junho traz as excursões a Box Hill.'},
+ {month:'Julho',seal:'🕊️ Julho · Refúgio e Paz nas Escrituras',christ:'"Vinde a mim, todos os que estais cansados." — Mateus 11:28.',verse:'Mateus 11:28',austen:'Em Persuasão, julho é o mês das leituras serenas em Lyme Regis.'},
+ {month:'Agosto',seal:'🌾 Agosto · Colheita e Generosidade',christ:'"Dai, e dar-se-vos-á." — Lucas 6:38.',verse:'Lucas 6:38',austen:'Em Emma, agosto é tempo de visitas caridosas aos pobres de Highbury.'},
+ {month:'Setembro',seal:'📚 Setembro · Sabedoria e Recomeço',christ:'"O temor do Senhor é o princípio da sabedoria." — Provérbios 9:10.',verse:'Provérbios 9:10',austen:'Em Mansfield Park, setembro marca o retorno às rotinas.'},
+ {month:'Outubro',seal:'🍁 Outubro · Brisa de Outono e Fé Inabalável',christ:'"Confia no Senhor de todo o teu coração." — Provérbios 3:5.',verse:'Provérbios 3:5-6',austen:'Em Persuasão, outubro traz as caminhadas sob árvores douradas.'},
+ {month:'Novembro',seal:'🍂 Novembro · Tempo de Gratidão e Recolhimento',christ:'"Coroas o ano com a tua bondade." — Salmos 65:11.',verse:'Salmos 65:11',austen:'Em Persuasão, novembro é o mês das leituras ao pé da lareira.'},
+ {month:'Dezembro',seal:'🎄 Dezembro · Advento de Cristo e Natal',christ:'"Um menino nos nasceu." — Isaías 9:6.',verse:'Isaías 9:6',austen:'Em Emma, o Natal reúne as famílias com hospitalidade e música.'}
+];
+var currentAlmanacMonth=new Date().getMonth();
+/* GRACE_SEASONAL_BANNER_V1_START */
+var ALMANAC_BANNERS = [{"src":"../assets/default-banner-calm.svg","posY":50,"alt":"Horizonte Calmo — Janeiro"},{"src":"../assets/default-banner-dusk.svg","posY":50,"alt":"Crepúsculo Sereno — Fevereiro"},{"src":"../assets/default-banner-garden.svg","posY":50,"alt":"Jardim Suave — Março"},{"src":"../assets/default-banner-garden.svg","posY":50,"alt":"Folhas e Ritmo — Abril"},{"src":"../assets/default-banner-calm.svg","posY":50,"alt":"Céu de Lavanda — Maio"},{"src":"../assets/default-banner-dusk.svg","posY":50,"alt":"Noite Tranquila — Junho"},{"src":"../assets/default-banner-garden.svg","posY":50,"alt":"Refúgio Verde — Julho"},{"src":"../assets/default-banner-hearth.svg","posY":50,"alt":"Luz Suave — Agosto"},{"src":"../assets/default-banner-calm.svg","posY":50,"alt":"Novo Ciclo — Setembro"},{"src":"../assets/default-banner-dusk.svg","posY":50,"alt":"Brisa Calma — Outubro"},{"src":"../assets/default-banner-hearth.svg","posY":50,"alt":"Recolhimento — Novembro"},{"src":"../assets/default-banner-hearth.svg","posY":50,"alt":"Luz Acolhedora — Dezembro"}];
+window.__graceCustomBanners = window.__graceCustomBanners || {};
+var __bnStatusTimer = null;
+function __bnFlashStatus(msg) {
+  var st = document.getElementById("bnEdStatus");
+  if (!st) return;
+  st.textContent = msg || "";
+  if (__bnStatusTimer) clearTimeout(__bnStatusTimer);
+  if (msg) __bnStatusTimer = setTimeout(function() { st.textContent = ""; }, 2200);
+}
+function __bnGetEffective(monthIdx) {
+  var base = ALMANAC_BANNERS[monthIdx] || ALMANAC_BANNERS[10];
+  var ov = window.__graceCustomBanners ? window.__graceCustomBanners[String(monthIdx)] : null;
+  var src = (ov && ov.src) ? ov.src : base.src;
+  var posY = (ov && typeof ov.posY === "number") ? ov.posY : (typeof base.posY === "number" ? base.posY : 10);
+  return { src: src, posY: posY, pos: "center " + posY + "%", alt: base.alt || "Grace Browser", isCustom: Boolean(ov && ov.custom) };
+}
+function __bnSyncEditorUI(monthIdx) {
+  var eff = __bnGetEffective(monthIdx);
+  var titleEl = document.getElementById("bnEdTitle");
+  if (titleEl && typeof ALMANAC_DATA !== "undefined" && ALMANAC_DATA[monthIdx]) {
+    titleEl.textContent = "Foto de " + ALMANAC_DATA[monthIdx].month;
+  }
+  var rangeEl = document.getElementById("bnPosRange");
+  var valEl = document.getElementById("bnPosVal");
+  if (rangeEl) rangeEl.value = String(eff.posY);
+  if (valEl) valEl.textContent = eff.posY + "%";
+  var resetBtn = document.getElementById("bnResetBtn");
+  if (resetBtn) resetBtn.disabled = !eff.isCustom;
+}
+function updateAlmanacBanner(monthIdx) {
+  var img = document.querySelector(".bn img");
+  if (!img) return;
+  var eff = __bnGetEffective(monthIdx);
+  img.onerror = function() {
+    img.onerror = null;
+    img.setAttribute("src", "../assets/default-banner-calm.svg");
+    img.style.objectPosition = "center 10%";
+  };
+  img.style.objectPosition = eff.pos;
+  img.alt = eff.alt;
+  if (img.getAttribute("src") !== eff.src) img.setAttribute("src", eff.src);
+  __bnSyncEditorUI(monthIdx);
+}
+(function initGraceBannerEditor() {
+  var toggleBtn = document.getElementById("bnEditToggle");
+  var panel = document.getElementById("bnEditorPanel");
+  var closeBtn = document.getElementById("bnEdClose");
+  var pickBtn = document.getElementById("bnPickBtn");
+  var resetBtn = document.getElementById("bnResetBtn");
+  var rangeEl = document.getElementById("bnPosRange");
+  var valEl = document.getElementById("bnPosVal");
+  function setOpen(open) {
+    if (!panel || !toggleBtn) return;
+    panel.hidden = !open;
+    toggleBtn.classList.toggle("open", open);
+    if (open) __bnSyncEditorUI(currentAlmanacMonth);
+  }
+  if (toggleBtn) toggleBtn.addEventListener("click", function() { setOpen(panel.hidden); });
+  if (closeBtn) closeBtn.addEventListener("click", function() { setOpen(false); });
+  if (pickBtn) pickBtn.addEventListener("click", function() {
+    if (!window.graceBannersAPI || !window.graceBannersAPI.pickBanner) return;
+    pickBtn.disabled = true;
+    window.graceBannersAPI.pickBanner(currentAlmanacMonth).then(function(res) {
+      pickBtn.disabled = false;
+      if (res && res.ok && res.banners) {
+        window.__graceCustomBanners = res.banners;
+        updateAlmanacBanner(currentAlmanacMonth);
+        __bnFlashStatus("Foto atualizada \u2713");
+      }
+    }).catch(function() { pickBtn.disabled = false; });
+  });
+  if (rangeEl) {
+    rangeEl.addEventListener("input", function() {
+      var v = parseInt(rangeEl.value, 10);
+      if (isNaN(v)) v = 10;
+      if (valEl) valEl.textContent = v + "%";
+      var img = document.querySelector(".bn img");
+      if (img) img.style.objectPosition = "center " + v + "%";
+    });
+    rangeEl.addEventListener("change", function() {
+      var v = parseInt(rangeEl.value, 10);
+      if (isNaN(v)) return;
+      if (window.graceBannersAPI && window.graceBannersAPI.setPosition) {
+        window.graceBannersAPI.setPosition(currentAlmanacMonth, v).then(function(res) {
+          if (res && res.ok && res.banners) {
+            window.__graceCustomBanners = res.banners;
+            __bnSyncEditorUI(currentAlmanacMonth);
+            __bnFlashStatus("Enquadramento salvo \u2713");
+          }
+        }).catch(function() {});
+      }
+    });
+  }
+  if (resetBtn) resetBtn.addEventListener("click", function() {
+    if (!window.graceBannersAPI || !window.graceBannersAPI.resetBanner) return;
+    window.graceBannersAPI.resetBanner(currentAlmanacMonth).then(function(res) {
+      if (res && res.ok && res.banners) {
+        window.__graceCustomBanners = res.banners;
+        updateAlmanacBanner(currentAlmanacMonth);
+        __bnFlashStatus("Padr\u00e3o restaurado");
+      }
+    }).catch(function() {});
+  });
+  if (window.graceBannersAPI && window.graceBannersAPI.getBanners) {
+    window.graceBannersAPI.getBanners().then(function(map) {
+      if (map && typeof map === "object") {
+        window.__graceCustomBanners = map;
+        updateAlmanacBanner(currentAlmanacMonth);
+      }
+    }).catch(function() {});
+  }
+  if (window.graceBannersAPI && window.graceBannersAPI.onBannersUpdated) {
+    window.graceBannersAPI.onBannersUpdated(function(map) {
+      if (map && typeof map === "object") {
+        window.__graceCustomBanners = map;
+        updateAlmanacBanner(currentAlmanacMonth);
+      }
+    });
+  }
+})();
+/* GRACE_SEASONAL_BANNER_V1_END */
+function renderAlmanac(monthIdx){
+ if(monthIdx<0)monthIdx=11;if(monthIdx>11)monthIdx=0;
+ currentAlmanacMonth=monthIdx;
+ var d=ALMANAC_DATA[monthIdx];
+ document.getElementById('almanacMonthLabel').textContent=d.month;
+ document.getElementById('almanacSeal').textContent=d.seal;
+ document.getElementById('almanacChrist').textContent=d.christ;
+ document.getElementById('almanacVerse').textContent=d.verse;
+ document.getElementById('almanacAusten').textContent=d.austen;
+  /* GRACE_BANNER_CALL */ updateAlmanacBanner(monthIdx);
+}
+renderAlmanac(currentAlmanacMonth);
+document.getElementById('almanacPrev').addEventListener('click',function(){renderAlmanac(currentAlmanacMonth-1);});
+document.getElementById('almanacNext').addEventListener('click',function(){renderAlmanac(currentAlmanacMonth+1);});
+document.getElementById('almanacToday').addEventListener('click',function(){renderAlmanac(new Date().getMonth());});
+/* GRACE_MODULAR_PANEL_JS_START */
+var ALMANAC_CALM_DATA = [{"month":"Janeiro","seal":"Janeiro · Começar no Seu Ritmo","main":"Um passo pequeno e claro vale mais do que um plano gigante e exaustivo.","note":"Escolha apenas uma prioridade real para hoje e proteja sua energia."},{"month":"Fevereiro","seal":"Fevereiro · Constância Gentil","main":"A rotina existe para sustentar você, não para pressionar você.","note":"Se algo sair do previsto, faça uma pausa curta antes de decidir o próximo passo."},{"month":"Março","seal":"Março · Clareza e Limites","main":"Reduzir ruído ao redor libera espaço mental para o que importa.","note":"Feche abas que não precisa agora e silencie estímulos desnecessários."},{"month":"Abril","seal":"Abril · Foco em Camadas","main":"Você não precisa terminar tudo de uma vez; começar por 5 minutos já muda a inércia.","note":"Divida uma tarefa grande em três ações concretas e visíveis."},{"month":"Maio","seal":"Maio · Descanso Sem Culpa","main":"Recuperação sensorial faz parte da produtividade, não é perda de tempo.","note":"Afaste-se da tela por alguns minutos sempre que sentir fadiga visual."},{"month":"Junho","seal":"Junho · Ambiente Previsível","main":"Quando o ambiente se adapta a você, sobra mais foco para criar e aprender.","note":"Ajuste luz quente, fonte calma ou régua de leitura conforme seu conforto."},{"month":"Julho","seal":"Julho · Pausa e Reorganização","main":"Desacelerar no meio do ano ajuda a enxergar o que realmente merece atenção.","note":"Revise seus favoritos e mantenha por perto só o que facilita seu dia."},{"month":"Agosto","seal":"Agosto · Passo por Passo","main":"Progresso real é feito de repetições calmas, não de pressa constante.","note":"Use a Âncora de Intenção para lembrar uma única tarefa por bloco."},{"month":"Setembro","seal":"Setembro · Novos Ciclos","main":"Recomeçar uma rotina é sinal de adaptação, não de falha.","note":"Valorize pequenas conclusões do dia antes de abrir novas frentes."},{"month":"Outubro","seal":"Outubro · Proteção Sensorial","main":"Respeitar seus limites visuais e sonoros é uma forma inteligente de cuidado.","note":"Ative Abas Silenciosas e Trava de Animações ao navegar em páginas agitadas."},{"month":"Novembro","seal":"Novembro · Essencialismo","main":"Menos elementos na tela significam menos decisões invisíveis para o cérebro.","note":"Oculte os blocos que não está usando hoje para manter o painel leve."},{"month":"Dezembro","seal":"Dezembro · Fechamento Tranquilo","main":"Encerre o ano valorizando o que você sustentou no seu próprio ritmo.","note":"Reserve tempo para interesses genuínos e silêncio reparador."}];
+window.__graceDashPrefs = {
+  blocks: { clock: true, banner: true, almanac: true, missions: true, bills: true, parkThought: true, quotes: true },
+  almanacMode: "calm",
+  customAlmanac: {}
+};
+function __graceApplyAlmanacMode(monthIdx) {
+  var prefs = window.__graceDashPrefs || {};
+  var mode = prefs.almanacMode || "calm";
+  var card = document.getElementById("seasonalAlmanac");
+  if (!card) return;
+  var showCard = (prefs.blocks ? prefs.blocks.almanac !== false : true) && mode !== "hidden";
+  card.classList.toggle("grace-block-hidden", !showCard);
+  var titleEl = card.querySelector(".almanac-title");
+  var sec1Title = card.querySelector(".almanac-section-title.christ");
+  var sec2Title = card.querySelector(".almanac-section-title.austen");
+  var sealEl = document.getElementById("almanacSeal");
+  var t1El = document.getElementById("almanacChrist");
+  var vEl = document.getElementById("almanacVerse");
+  var t2El = document.getElementById("almanacAusten");
+  var mLabel = document.getElementById("almanacMonthLabel");
+  var baseClassic = ALMANAC_DATA[monthIdx] || ALMANAC_DATA[0];
+  var baseCalm = ALMANAC_CALM_DATA[monthIdx] || ALMANAC_CALM_DATA[0];
+  if (mLabel) mLabel.textContent = baseClassic.month;
+  if (mode === "classic") {
+    if (titleEl) titleEl.textContent = "\uD83D\uDCDC Almanaque do M\u00eas";
+    if (sec1Title) sec1Title.textContent = "\u271D Olhar de Cristo";
+    if (sec2Title) sec2Title.textContent = "\u2712 Olhar de Jane Austen";
+    if (sealEl) sealEl.textContent = baseClassic.seal;
+    if (t1El) t1El.textContent = baseClassic.christ;
+    if (vEl) { vEl.textContent = baseClassic.verse; vEl.style.display = ""; }
+    if (t2El) t2El.textContent = baseClassic.austen;
+  } else if (mode === "custom") {
+    var cu = (prefs.customAlmanac && prefs.customAlmanac[String(monthIdx)]) ? prefs.customAlmanac[String(monthIdx)] : null;
+    if (titleEl) titleEl.textContent = "\u2728 Minha \u00c2ncora do M\u00eas";
+    if (sec1Title) sec1Title.textContent = "FRASE / \u00c2NCORA";
+    if (sec2Title) sec2Title.textContent = "LEMBRETE / INTERESSE";
+    if (sealEl) sealEl.textContent = (cu && cu.seal) ? cu.seal : (baseClassic.month + " \u00b7 Personalizado");
+    if (t1El) t1El.textContent = (cu && cu.main) ? cu.main : "Clique em Personalizar no canto superior direito para escrever sua frase de " + baseClassic.month + ".";
+    if (vEl) { vEl.textContent = ""; vEl.style.display = "none"; }
+    if (t2El) t2El.textContent = (cu && cu.note) ? cu.note : "Voc\u00ea pode guardar aqui um lembrete calmo, meta ou assunto de interesse.";
+  } else {
+    if (titleEl) titleEl.textContent = "\uD83C\uDF3F \u00c2ncora do M\u00eas";
+    if (sec1Title) sec1Title.textContent = "RITMO & CLAREZA";
+    if (sec2Title) sec2Title.textContent = "PR\u00c1TICA GENTIL";
+    if (sealEl) sealEl.textContent = baseCalm.seal;
+    if (t1El) t1El.textContent = baseCalm.main;
+    if (vEl) { vEl.textContent = ""; vEl.style.display = "none"; }
+    if (t2El) t2El.textContent = baseCalm.note;
+  }
+}
+function __graceApplyDashboardPrefsUI() {
+  var prefs = window.__graceDashPrefs || {};
+  var b = prefs.blocks || {};
+  var mapSel = {
+    clock: ".ck",
+    banner: ".bn",
+    missions: "#dailyStreaksCard",
+    bills: "#billsGuardianCard",
+    parkThought: ".park-thought-box",
+    quotes: ".wr"
+  };
+  Object.keys(mapSel).forEach(function(k) {
+    var el = document.querySelector(mapSel[k]);
+    if (el) el.classList.toggle("grace-block-hidden", b[k] === false);
+  });
+  if (b.banner === false) {
+    var bEd = document.getElementById("bnEditorPanel");
+    if (bEd) bEd.hidden = true;
+  }
+  __graceApplyAlmanacMode(currentAlmanacMonth);
+  document.querySelectorAll("#dashCfgPanel input[data-block]").forEach(function(inp) {
+    var bk = inp.getAttribute("data-block");
+    inp.checked = (b[bk] !== false);
+  });
+  var mode = prefs.almanacMode || "calm";
+  document.querySelectorAll("#dashCfgPanel .dcp-mode-btn").forEach(function(btn) {
+    btn.classList.toggle("active", btn.getAttribute("data-mode") === mode);
+  });
+  var cBox = document.getElementById("dcpCustomBox");
+  if (cBox) {
+    cBox.hidden = (mode !== "custom");
+    if (mode === "custom") {
+      var mName = (ALMANAC_DATA[currentAlmanacMonth] || {}).month || "";
+      var cTitle = document.getElementById("dcpCustomMonthTitle");
+      if (cTitle) cTitle.textContent = "Personalizar " + mName;
+      var cu = (prefs.customAlmanac && prefs.customAlmanac[String(currentAlmanacMonth)]) || {};
+      var iSeal = document.getElementById("dcpCustomSeal");
+      var iMain = document.getElementById("dcpCustomMain");
+      var iNote = document.getElementById("dcpCustomNote");
+      if (iSeal && document.activeElement !== iSeal) iSeal.value = cu.seal || "";
+      if (iMain && document.activeElement !== iMain) iMain.value = cu.main || "";
+      if (iNote && document.activeElement !== iNote) iNote.value = cu.note || "";
+    }
+  }
+}
+(function initGraceModularPanel() {
+  var origRender = renderAlmanac;
+  renderAlmanac = function(monthIdx) {
+    origRender(monthIdx);
+    __graceApplyAlmanacMode(currentAlmanacMonth);
+    var panel = document.getElementById("dashCfgPanel");
+    if (panel && !panel.hidden) __graceApplyDashboardPrefsUI();
+  };
+  var btn = document.getElementById("dashCfgBtn");
+  var panel = document.getElementById("dashCfgPanel");
+  var closeBtn = document.getElementById("dashCfgClose");
+  var stEl = document.getElementById("dcpStatus");
+  function flash(msg) {
+    if (!stEl) return;
+    stEl.textContent = msg || "";
+    if (msg) setTimeout(function() { stEl.textContent = ""; }, 2000);
+  }
+  function savePatch(patch, okMsg) {
+    if (patch.blocks) window.__graceDashPrefs.blocks = Object.assign({}, window.__graceDashPrefs.blocks, patch.blocks);
+    if (patch.almanacMode) window.__graceDashPrefs.almanacMode = patch.almanacMode;
+    if (patch.customAlmanac) window.__graceDashPrefs.customAlmanac = Object.assign({}, window.__graceDashPrefs.customAlmanac, patch.customAlmanac);
+    __graceApplyDashboardPrefsUI();
+    if (window.graceDashboardAPI && window.graceDashboardAPI.setPrefs) {
+      window.graceDashboardAPI.setPrefs(patch).then(function(res) {
+        if (res && res.ok && res.prefs) {
+          window.__graceDashPrefs = res.prefs;
+          __graceApplyDashboardPrefsUI();
+          if (okMsg) flash(okMsg);
+        }
+      }).catch(function() {});
+    }
+  }
+  if (btn && panel) {
+    btn.addEventListener("click", function(e) {
+      e.stopPropagation();
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.classList.toggle("open", open);
+      if (open) __graceApplyDashboardPrefsUI();
+    });
+    document.addEventListener("click", function(e) {
+      if (!panel.hidden && !panel.contains(e.target) && e.target !== btn && !btn.contains(e.target)) {
+        panel.hidden = true;
+        btn.classList.remove("open");
+      }
+    });
+  }
+  if (closeBtn && panel && btn) {
+    closeBtn.addEventListener("click", function() { panel.hidden = true; btn.classList.remove("open"); });
+  }
+  document.querySelectorAll("#dashCfgPanel input[data-block]").forEach(function(inp) {
+    inp.addEventListener("change", function() {
+      var bk = inp.getAttribute("data-block");
+      var obj = {}; obj[bk] = inp.checked;
+      savePatch({ blocks: obj });
+    });
+  });
+  document.querySelectorAll("#dashCfgPanel .dcp-mode-btn").forEach(function(mbtn) {
+    mbtn.addEventListener("click", function() {
+      var m = mbtn.getAttribute("data-mode");
+      var patch = { almanacMode: m };
+      if (m !== "hidden") patch.blocks = { almanac: true };
+      savePatch(patch);
+    });
+  });
+  var minBtn = document.getElementById("dcpMinimalBtn");
+  if (minBtn) minBtn.addEventListener("click", function() {
+    savePatch({ blocks: { clock: true, banner: true, almanac: false, missions: false, bills: false, parkThought: false, quotes: false } });
+  });
+  var allBtn = document.getElementById("dcpAllBtn");
+  if (allBtn) allBtn.addEventListener("click", function() {
+    var nextMode = window.__graceDashPrefs.almanacMode === "hidden" ? "calm" : window.__graceDashPrefs.almanacMode;
+    savePatch({ almanacMode: nextMode, blocks: { clock: true, banner: true, almanac: true, missions: true, bills: true, parkThought: true, quotes: true } });
+  });
+  var saveCustomBtn = document.getElementById("dcpCustomSaveBtn");
+  if (saveCustomBtn) saveCustomBtn.addEventListener("click", function() {
+    var k = String(currentAlmanacMonth);
+    var entry = {
+      seal: (document.getElementById("dcpCustomSeal").value || "").trim(),
+      main: (document.getElementById("dcpCustomMain").value || "").trim(),
+      note: (document.getElementById("dcpCustomNote").value || "").trim()
+    };
+    var ca = {}; ca[k] = entry;
+    savePatch({ almanacMode: "custom", customAlmanac: ca }, "Salvo \u2713");
+  });
+  if (window.graceDashboardAPI && window.graceDashboardAPI.getPrefs) {
+    window.graceDashboardAPI.getPrefs().then(function(p) {
+      if (p && typeof p === "object") {
+        window.__graceDashPrefs = p;
+        __graceApplyDashboardPrefsUI();
+      }
+    }).catch(function() { __graceApplyDashboardPrefsUI(); });
+  } else {
+    __graceApplyDashboardPrefsUI();
+  }
+  if (window.graceDashboardAPI && window.graceDashboardAPI.onPrefsChanged) {
+    window.graceDashboardAPI.onPrefsChanged(function(p) {
+      if (p && typeof p === "object") {
+        window.__graceDashPrefs = p;
+        __graceApplyDashboardPrefsUI();
+      }
+    });
+  }
+})();
+/* GRACE_MODULAR_PANEL_JS_END */
+
+// === CICLO CIRCADIANO AUTOMÁTICO ===
+var PERIOD_DATA={
+ morning:{seal:'☀️ Manhã · Alvorada em Chawton',note:'"As misericórdias do Senhor renovam-se a cada manhã" — Lamentações 3:23',toast:'☀️ Período Matinal ativo'},
+ afternoon:{seal:'🌤️ Tarde · Hora do Chá e Leitura',note:'"O Senhor é a minha luz e a minha salvação" — Salmos 27:1',toast:'🌤️ Período Vespertino ativo'},
+ evening:{seal:'🕯️ Noite · Salão à Luz de Velas',note:'"Em paz também me deitarei e dormirei" — Salmos 4:8',toast:'🕯️ Período Noturno ativo'},
+ night:{seal:'🌌 Madrugada · Vigília Silenciosa',note:'"Quando clamo, responde-me, ó Deus da minha justiça" — Salmos 4:1',toast:'🌌 Madrugada ativa'}
+};
+var currentPeriod='';
+var periodOverride=localStorage.getItem('grace-period-override')||'auto';
+function getAutoPeriod(){var h=new Date().getHours();if(h>=6&&h<12)return'morning';if(h>=12&&h<18)return'afternoon';if(h>=18&&h<24)return'evening';return'night'}
+function showPeriodToast(msg){var toast=document.getElementById('periodToast');if(!toast)return;toast.textContent=msg;toast.classList.add('visible');setTimeout(function(){toast.classList.remove('visible')},5000)}
+function updateTimeOfDayPeriod(){
+ var period=periodOverride==='auto'?getAutoPeriod():periodOverride;
+ if(period!==currentPeriod){
+  document.body.classList.remove('period-morning','period-afternoon','period-evening','period-night');
+  document.body.classList.add('period-'+period);
+  var sealEl=document.getElementById('periodSeal');
+  if(sealEl&&PERIOD_DATA[period]){sealEl.textContent=PERIOD_DATA[period].seal+'\n'+PERIOD_DATA[period].note}
+  if(currentPeriod!==''&&PERIOD_DATA[period]){showPeriodToast(PERIOD_DATA[period].toast)}
+  currentPeriod=period;
+ }
+ var btn=document.getElementById('dayCycleBtn');
+ if(btn){var labels={morning:'☀️ Manhã',afternoon:'🌤️ Tarde',evening:'🕯️ Noite',night:'🌌 Madrugada'};btn.textContent=periodOverride==='auto'?'🕰️ Auto ('+(labels[period]||'')+')':(labels[periodOverride]||'')}
+}
+updateTimeOfDayPeriod();setInterval(updateTimeOfDayPeriod,60000);
+var CYCLE_MODES=['auto','morning','afternoon','evening','night'];
+document.getElementById('dayCycleBtn').addEventListener('click',function(){
+ var idx=CYCLE_MODES.indexOf(periodOverride);idx=(idx+1)%CYCLE_MODES.length;periodOverride=CYCLE_MODES[idx];
+ localStorage.setItem('grace-period-override',periodOverride);currentPeriod='';updateTimeOfDayPeriod();
+});
+
+// === GUARDIÃO DE SEQUÊNCIAS DIÁRIAS (até 23h59) ===
+var STREAKS_KEY='grace-daily-streaks';
+var MISSIONS=[
+ {id:'duolingo',name:'🦉 Duolingo',url:'https://www.duolingo.com',icon:'🦉',color:'#58CC02',domain:'duolingo.com'},
+ {id:'coddy',name:'💻 Coddy',url:'https://coddy.tech',icon:'💻',color:'#4A90D9',domain:'coddy.tech'},
+ {id:'reading',name:'📖 Leitura Diária',url:'',icon:'📖',color:'#C5A059',domain:''}
+];
+
+function getTodayKey(){return new Date().toISOString().slice(0,10)}
+
+function loadStreaksData(){
+ try{
+  var raw=localStorage.getItem(STREAKS_KEY);
+  if(!raw)return null;
+  return JSON.parse(raw);
+ }catch{return null}
+}
+
+function saveStreaksData(data){
+ try{localStorage.setItem(STREAKS_KEY,JSON.stringify(data))}catch{}
+ // Sincronizar com barra superior via IPC
+ if(window.ninja&&window.ninja.syncDailyStreaks){
+ var syncState={
+ duolingo:!!(data.completed&&data.completed['duolingo']),
+ coddy:!!(data.completed&&data.completed['coddy']),
+ bible:!!(data.completed&&data.completed['bible']),
+ date:data.date||getTodayKey()
+ };
+ window.ninja.syncDailyStreaks(syncState).catch(function(){});
+ }
+}
+
+function getStreaksState(){
+ var today=getTodayKey();
+ var data=loadStreaksData();
+ if(!data||data.date!==today){
+  // Reset diário: preservar streaks totais, zerar conclusões de hoje
+  var prev=data||{};
+  var newState={date:today,completed:{},streaks:{},customReminders:[]};
+  // Preservar contagem de streaks anteriores
+  for(var m of MISSIONS){
+   newState.streaks[m.id]=prev.streaks&&prev.streaks[m.id]?prev.streaks[m.id]:0;
+  }
+  // Se ontem foi completado, incrementar streak; caso contrário, resetar
+  var yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);
+  var yKey=yesterday.toISOString().slice(0,10);
+  // Nota: lógica simplificada - streak incrementa ao completar hoje
+  saveStreaksData(newState);
+  return newState;
+ }
+ return data;
+}
+
+function updateStreaksCountdown(){
+ var now=new Date();
+ var end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),23,59,59);
+ var diff=end-now;
+ if(diff<=0){diff=0}
+ var hours=Math.floor(diff/3600000);
+ var mins=Math.floor((diff%3600000)/60000);
+ var el=document.getElementById('streaksCountdown');
+ if(el)el.textContent='🔥 Metas de Hoje · Faltam '+hours+'h '+mins+'m para 23h59';
+}
+
+function renderMissions(){
+ var state=getStreaksState();
+ var list=document.getElementById('missionsList');
+ if(!list)return;
+ list.innerHTML='';
+ for(var m of MISSIONS){
+  var done=state.completed&&state.completed[m.id];
+  var streak=state.streaks&&state.streaks[m.id]?state.streaks[m.id]:0;
+  var div=document.createElement('div');
+  div.className='mission-item';
+  div.innerHTML='<div class="mission-icon" style="background:'+m.color+'22;color:'+m.color+'">'+eH(m.icon)+'</div>'+
+   '<div class="mission-info"><div class="mission-name" data-url="'+eH(m.url)+'">'+eH(m.name)+'</div>'+
+   '<div class="mission-streak">'+(done?'✅ Ofensiva Salva Hoje!':'🔥 '+streak+' dias seguidos')+'</div></div>'+
+   '<div class="mission-actions">'+
+   (m.url?'<button class="mission-5min-btn" data-url="'+eH(m.url)+'" title="⚡ Só 5 Min: abre o site e inicia timer de 5 min">⚡ 5 Min</button>':'')+
+   '<button class="mission-done-btn'+(done?' completed':'')+'" data-id="'+eH(m.id)+'">'+(done?'✓ Feito':'✓ Feito')+'</button>'+
+   '</div>';
+  list.appendChild(div);
+ }
+ // Event listeners
+ list.querySelectorAll('.mission-name[data-url]').forEach(function(el){
+  el.addEventListener('click',function(){
+   var url=this.getAttribute('data-url');
+   if(url&&window.ninja&&window.ninja.getTabs){
+    window.ninja.getTabs().then(function(tabs){var a=tabs.find(function(t){return t.active});if(a)window.ninja.navigate(a.id,url)});
+   }
+  });
+ });
+ list.querySelectorAll('.mission-done-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   var id=this.getAttribute('data-id');
+   markMissionDone(id);
+  });
+ });
+ list.querySelectorAll('.mission-5min-btn').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   var url=this.getAttribute('data-url');
+   if(url&&window.ninja&&window.ninja.getTabs){
+    window.ninja.getTabs().then(function(tabs){var a=tabs.find(function(t){return t.active});if(a)window.ninja.navigate(a.id,url)});
+   }
+   // Disparar evento para iniciar timer de 5 min na nav-bar
+   window.dispatchEvent(new CustomEvent('grace-start-timer',{detail:{minutes:5}}));
+  });
+ });
+ renderCustomReminders();
+}
+
+function markMissionDone(id){
+ var state=getStreaksState();
+ if(!state.completed)state.completed={};
+ if(state.completed[id])return; // Já feito
+ state.completed[id]=true;
+ if(!state.streaks)state.streaks={};
+ state.streaks[id]=(state.streaks[id]||0)+1;
+ saveStreaksData(state);
+ renderMissions();
+ sendUnifiedStatus();
+}
+
+// Detecção automática: quando aba navegar para duolingo.com ou coddy.tech
+function checkAutoMissionDetection(url){
+ if(!url)return;
+ var state=getStreaksState();
+ if(!state.completed)state.completed={};
+ var changed=false;
+ if(url.includes('duolingo.com')&&!state.completed['duolingo']){
+  state.completed['duolingo']=true;
+  if(!state.streaks)state.streaks={};
+  state.streaks['duolingo']=(state.streaks['duolingo']||0)+1;
+  changed=true;
+ }
+ if(url.includes('coddy.tech')&&!state.completed['coddy']){
+  state.completed['coddy']=true;
+  if(!state.streaks)state.streaks={};
+  state.streaks['coddy']=(state.streaks['coddy']||0)+1;
+  changed=true;
+ }
+ if(changed){saveStreaksData(state);renderMissions()}
+}
+
+// Custom reminders
+function renderCustomReminders(){
+ var state=getStreaksState();
+ var list=document.getElementById('customRemindersList');
+ if(!list)return;
+ list.innerHTML='';
+ if(!state.customReminders||state.customReminders.length===0)return;
+ // Auto-limpeza: remover lembretes de teste E2E que poluem o localStorage
+ var cleaned=false;
+ state.customReminders=state.customReminders.filter(function(r){
+  var t=(r||'').toLowerCase();
+  if(t.indexOf('teste e2e')!==-1||t.indexOf('e2e lembrete')!==-1||(t.indexOf('e2e')!==-1&&t.indexOf('lembrete')!==-1)){
+   cleaned=true;return false;
+  }
+  return true;
+ });
+ if(cleaned){saveStreaksData(state);}
+ if(state.customReminders.length===0)return;
+ state.customReminders.forEach(function(r,idx){
+  var div=document.createElement('div');
+  div.className='custom-reminder';
+  div.innerHTML='<span class="custom-reminder-text">'+eH(r)+'</span><button class="custom-reminder-del" data-idx="'+idx+'">&times;</button>';
+  list.appendChild(div);
+ });
+ list.querySelectorAll('.custom-reminder-del').forEach(function(btn){
+  btn.addEventListener('click',function(){
+   var idx=parseInt(this.getAttribute('data-idx'));
+   var s=getStreaksState();
+   if(s.customReminders){s.customReminders.splice(idx,1);saveStreaksData(s);renderCustomReminders()}
+  });
+ });
+}
+
+document.getElementById('addReminderBtn').addEventListener('click',function(){
+ var input=document.getElementById('addReminderInput');
+ var val=input.value.trim();
+ if(!val)return;
+ var state=getStreaksState();
+ if(!state.customReminders)state.customReminders=[];
+ state.customReminders.push(val);
+ saveStreaksData(state);
+ input.value='';
+ renderCustomReminders();
+});
+document.getElementById('addReminderInput').addEventListener('keydown',function(e){
+ if(e.key==='Enter'){document.getElementById('addReminderBtn').click()}
+});
+
+// Inicializar e atualizar countdown
+renderMissions();
+updateStreaksCountdown();
+setInterval(updateStreaksCountdown,30000);
+
+// === GUARDIÃO DE CONTAS A PAGAR (IPC + localStorage espelhado) ===
+var BILLS_KEY='grace-bills';
+function loadBillsLocal(){try{var r=localStorage.getItem(BILLS_KEY);if(r)return JSON.parse(r)}catch{}return null}
+function saveBillsLocal(bills){try{localStorage.setItem(BILLS_KEY,JSON.stringify(bills))}catch{}if(window.ninja&&window.ninja.saveBills){window.ninja.saveBills(bills).catch(function(){})}}
+
+function parseDateBR(str){
+ if(!str)return null;
+ var parts=str.split('/');
+ if(parts.length===3){var d=parseInt(parts[0],10),m=parseInt(parts[1],10)-1,y=parseInt(parts[2],10);if(y<100)y+=2000;return new Date(y,m,d)}
+ var iso=str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(iso)return new Date(parseInt(iso[1]),parseInt(iso[2])-1,parseInt(iso[3]));
+ return null;
+}
+function formatDateBR(dateStr){
+ var d=parseDateBR(dateStr);if(!d)return dateStr;
+ return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+}
+function getUrgencyBadge(dueDate,paid){
+ if(paid)return'<span class="bill-badge paid-badge">✅ Paga!</span>';
+ var today=new Date();today.setHours(0,0,0,0);
+ var due=parseDateBR(dueDate);if(!due)return'';
+ due.setHours(0,0,0,0);
+ var diff=Math.round((due-today)/(86400000));
+ var fmt=formatDateBR(dueDate);
+ if(diff<0)return'<span class="bill-badge overdue">❗ Vencida em '+fmt+'</span>';
+ if(diff===0)return'<span class="bill-badge urgent-today">🚨 Vence HOJE ('+fmt+')!</span>';
+ if(diff===1)return'<span class="bill-badge urgent-soon">⚠️ Vence amanhã ('+fmt+')</span>';
+ if(diff<=3)return'<span class="bill-badge urgent-soon">⚠️ Vence em '+diff+' dias ('+fmt+')</span>';
+ return'<span class="bill-badge normal">📅 Vence dia '+fmt+'</span>';
+}
+
+function renderBills(){
+ var list=document.getElementById('billsList');
+ var summary=document.getElementById('billsSummary');
+ if(!list)return;
+ var bills=loadBillsLocal()||[];
+ // Se vazio após fallback, tentar carregar via IPC (não bloqueia renderização)
+ /* GRACE_BILLS_NO_LOOP_V1 */
+ if(!window.__graceBillsIpcLoaded&&window.ninja&&window.ninja.getBills){
+  window.__graceBillsIpcLoaded=true;
+  window.ninja.getBills().then(function(b){
+   if(b&&b.length>0){
+    var prev=JSON.stringify(loadBillsLocal()||[]);
+    var next=JSON.stringify(b);
+    if(prev!==next){saveBillsLocal(b);renderBills();}
+   }
+  }).catch(function(){});
+ }
+ list.innerHTML='';
+ /* GRACE_BILLS_EMPTY_STATE */ if(bills.length===0){list.innerHTML='<div style="font-size:10px;color:var(--text-disabled);padding:6px 4px;font-style:italic">Nenhuma conta cadastrada ainda. Use os campos abaixo para adicionar.</div>';}
+ var pendingCount=0;var totalPending=0;
+ for(var i=0;i<bills.length;i++){
+  (function(bill,idx){
+   var div=document.createElement('div');
+   div.className='bill-item'+(bill.paid?' paid':'');
+   var badge=getUrgencyBadge(bill.dueDate,bill.paid);
+   var amt=bill.amount?'R$ '+Number(bill.amount).toFixed(2).replace('.',','):'';
+   if(!bill.paid){pendingCount++;if(bill.amount)totalPending+=bill.amount}
+   var actionsHtml='<div class="bill-actions">';
+   if(!bill.paid){
+    actionsHtml+='<button class="bill-pay-btn" data-idx="'+idx+'">✓ Pago</button>';
+   }
+   if(bill.link){
+    actionsHtml+='<a class="bill-link-btn" href="#" data-link="'+eH(bill.link)+'">🔗 Abrir</a>';
+   }
+   actionsHtml+='<button class="bill-remove-btn" data-idx="'+idx+'">×</button>';
+   actionsHtml+='</div>';
+   div.innerHTML='<div class="bill-info"><div class="bill-desc">'+eH(bill.desc)+'</div>'+
+    '<div class="bill-meta">'+badge+(amt?' · '+amt:'')+'</div></div>'+actionsHtml;
+   list.appendChild(div);
+  })(bills[i],i);
+ }
+ if(summary){
+  if(pendingCount>0){summary.textContent=pendingCount+' pendente'+(pendingCount>1?'s':'')+' · R$ '+totalPending.toFixed(2).replace('.',',')}
+  else{summary.textContent='✅ Tudo em dia!'}
+ }
+ // Event delegation para botões
+ list.onclick=function(e){
+  var target=e.target;
+  if(target.classList.contains('bill-pay-btn')){
+   var idx=parseInt(target.getAttribute('data-idx'),10);
+   var bills2=loadBillsLocal()||[];
+   if(bills2[idx]){bills2[idx].paid=true;saveBillsLocal(bills2);renderBills();sendUnifiedStatus()}
+  }else if(target.classList.contains('bill-remove-btn')){
+   var idx2=parseInt(target.getAttribute('data-idx'),10);
+   var bills3=loadBillsLocal()||[];
+   bills3.splice(idx2,1);saveBillsLocal(bills3);renderBills();
+  }else if(target.classList.contains('bill-link-btn')){
+   e.preventDefault();
+   var link=target.getAttribute('data-link');
+   if(link&&window.ninja&&window.ninja.getTabs){
+    window.ninja.getTabs().then(function(tabs){var a=tabs.find(function(t){return t.active});if(a)window.ninja.navigate(a.id,link)});
+   }
+  }
+ };
+}
+
+// Formulário de adicionar conta
+document.getElementById('billAddBtn').addEventListener('click',function(){
+ var desc=document.getElementById('billDescInput').value.trim();
+ var amtStr=document.getElementById('billAmountInput').value.trim().replace(/[^\d.,]/g,'').replace(',','.');
+ var due=document.getElementById('billDueInput').value.trim();
+ if(!desc||!due)return;
+ var amt=parseFloat(amtStr)||0;
+ var bills=loadBillsLocal()||[];
+ bills.push({id:'bill-'+Date.now(),desc:desc,amount:amt,dueDate:due,link:'',paid:false});
+ saveBillsLocal(bills);
+ document.getElementById('billDescInput').value='';
+ document.getElementById('billAmountInput').value='';
+ document.getElementById('billDueInput').value='';
+ renderBills();
+});
+
+// Listener IPC: receber atualizações unificadas (streaks + bills)
+try{
+if(window.ninja&&window.ninja.onDailyStatusUpdated){
+ window.ninja.onDailyStatusUpdated(function(payload){
+  try{if(payload&&payload.bills){var _pb=JSON.stringify(loadBillsLocal()||[]),_nb=JSON.stringify(payload.bills);if(_pb!==_nb){saveBillsLocal(payload.bills);renderBills()}}}catch(e){}
+ });
+}
+}catch(e){}
+// Carregar bills iniciais via IPC (com delay para garantir contextBridge pronto)
+setTimeout(function(){
+ try{
+ if(window.ninja&&window.ninja.getBills){
+  window.ninja.getBills().then(function(b){try{if(b&&b.length>0){var _pb2=JSON.stringify(loadBillsLocal()||[]),_nb2=JSON.stringify(b);if(_pb2!==_nb2){saveBillsLocal(b);renderBills()}}}catch(e){}}).catch(function(){});
+ }
+ }catch(e){}
+},500);
+try{renderBills()}catch(e){}
+
+// === ESTACIONAR pensamento rápido (salva em Notas sem sair da aba) ===
+document.getElementById('parkThoughtInput').addEventListener('keydown',function(e){
+ if(e.key==='Enter'){
+  var val=this.value.trim();
+  if(!val)return;
+  var now=new Date();
+  var timeStr=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+  var entry='['+timeStr+'] '+val;
+  // Salvar via IPC no caderno de notas
+  if(window.ninja&&window.ninja.highlightAndSaveToNotes){
+   window.ninja.highlightAndSaveToNotes(null,entry).catch(function(){});
+  }
+  this.value='';
+  // Feedback visual sutil
+  this.placeholder='✅ Salvo em Notas!';
+  setTimeout(function(){document.getElementById('parkThoughtInput').placeholder='Estacionar pensamento rápido... (Enter salva em Notas)'},2000);
+ }
+});
+
+// Expor função de detecção automática para o main process chamar via IPC
+window.__graceCheckAutoMission=function(url){checkAutoMissionDetection(url)};
+
+// Atalhos de teclado globais
+document.addEventListener('keydown',function(e){if(e.ctrlKey&&e.key==='t'){e.preventDefault();if(window.ninja)window.ninja.createTab()}if(e.ctrlKey&&e.key==='w'){e.preventDefault();if(window.ninja)window.ninja.closeActiveTab()}})
+</script>
+<style>
+  #grace-bottom-right-dock {
+    position: fixed !important;
+    bottom: 16px !important;
+    right: 16px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    z-index: 9999 !important;
+  }
+  #grace-bottom-right-dock > button,
+  #grace-bottom-right-dock > div[role="button"],
+  #grace-bottom-right-dock > .dropdown {
+    position: static !important;
+    bottom: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+<script>
+window.addEventListener('DOMContentLoaded', function() {
+  setTimeout(function() {
+    var dock = document.getElementById('grace-bottom-right-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'grace-bottom-right-dock';
+      document.body.appendChild(dock);
+    }
+    
+    // Encontrar apenas botoes flutuantes isolados no canto inferior (excluindo relogios, cards e textos)
+    var allBtns = Array.from(document.querySelectorAll('button, .dropdown, div[class*="theme"], div[class*="time"]'));
+    allBtns.forEach(function(el) {
+      var txt = (el.textContent || '').trim();
+      var isClock = el.querySelector('canvas') || txt.indexOf('horas') !== -1 || txt.indexOf('passados') !== -1;
+      var isBottomWidget = (txt.indexOf('Jardim:') !== -1 || txt.indexOf('Auto (') !== -1 || txt.indexOf('Madrugada') !== -1 || txt.indexOf('Noite') !== -1 || txt.indexOf('Dia') !== -1);
+      
+      if (isBottomWidget && !isClock && el.parentNode !== dock) {
+        dock.appendChild(el);
+      }
+    });
+  }, 60);
+});
+</script>
+</body></html>

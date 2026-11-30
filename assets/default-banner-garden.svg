@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 256" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#172422"/>
+      <stop offset="55%" stop-color="#22312e"/>
+      <stop offset="100%" stop-color="#1b1829"/>
+    </linearGradient>
+    <radialGradient id="s2" cx="28%" cy="30%" r="42%">
+      <stop offset="0%" stop-color="#84a98c" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#84a98c" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="256" fill="url(#g2)"/>
+  <rect width="960" height="256" fill="url(#s2)"/>
+  <path d="M120 256 Q160 160 140 80 Q130 40 165 14" fill="none" stroke="#c5a059" stroke-width="2" opacity="0.38"/>
+  <ellipse cx="122" cy="140" rx="22" ry="8" fill="#84a98c" opacity="0.32" transform="rotate(-32 122 140)"/>
+  <ellipse cx="164" cy="106" rx="20" ry="7.5" fill="#84a98c" opacity="0.3" transform="rotate(24 164 106)"/>
+  <ellipse cx="128" cy="68" rx="16" ry="6.5" fill="#b794f4" opacity="0.26" transform="rotate(-20 128 68)"/>
+  <path d="M810 256 Q775 168 795 92 Q806 50 778 20" fill="none" stroke="#c5a059" stroke-width="1.8" opacity="0.34"/>
+  <ellipse cx="812" cy="148" rx="22" ry="8" fill="#84a98c" opacity="0.3" transform="rotate(28 812 148)"/>
+  <ellipse cx="770" cy="110" rx="18" ry="7" fill="#84a98c" opacity="0.28" transform="rotate(-26 770 110)"/>
+  <path d="M0 196 Q240 154 490 182 T960 166 L960 256 L0 256 Z" fill="#151b1e" opacity="0.9"/>
+</svg>

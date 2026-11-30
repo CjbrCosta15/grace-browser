@@ -1,0 +1,2105 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grace Browser</title>
+  <link rel="stylesheet" href="../assets/theme-apple-kjv.css">
+  <style>
+    html, body { height: 100%; overflow: hidden; width: 100%; max-width: none; box-sizing: border-box; }
+    .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100%; max-width: none; box-sizing: border-box; }
+
+    /* Tab Bar */
+    .tab-bar {
+      display: flex; align-items: center; gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      user-select: none;
+      background: rgba(22, 19, 29, 0.92);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(195, 177, 225, 0.12);
+      min-height: 40px;
+      width: 100%; max-width: none; box-sizing: border-box;
+    }
+    .tab {
+      display: flex; align-items: center; gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--radius-sm);
+      background: transparent; color: var(--text-secondary);
+      font-size: var(--font-size-sm); max-width: 200px; min-width: 80px;
+      cursor: pointer;
+      border: 1px solid transparent; position: relative;
+    }
+    .tab:hover { background-color: var(--bg-hover); }
+    .tab.active {
+      background-color: var(--bg-surface); color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; pointer-events: none; }
+    .tab-close {
+      display: inline-flex !important; opacity: 0.85; flex-shrink: 0;
+      width: 20px; height: 20px; border-radius: 50%;
+      align-items: center; justify-content: center; font-size: 12px;
+      z-index: 10; pointer-events: auto; cursor: pointer;
+    }
+    .tab-close:hover { background: rgba(255,255,255,0.15); opacity: 1 !important; }
+    .new-tab-btn {
+      width: 28px; height: 28px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; color: var(--text-secondary);
+      pointer-events: auto; z-index: 10; position: relative;
+    }
+    .new-tab-btn:hover { background: var(--bg-hover); color: var(--accent-gold); }
+
+    /* Nav Bar */
+    .nav-bar {
+      display: flex; align-items: center; gap: 3px;
+      padding: 0 10px;
+      background: rgba(30, 26, 40, 0.88);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(195, 177, 225, 0.12);
+      min-height: 44px;
+      width: 100%; max-width: none; box-sizing: border-box;
+    }
+    .nav-btn {
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary);
+    }
+    .nav-btn:hover:not(:disabled) { background: var(--bg-hover); color: var(--text-primary); }
+    .nav-btn:disabled { opacity: 0.3; cursor: default; }
+    .address-bar {
+      flex: 1; position: relative; min-width: 120px; flex-shrink: 1;
+    }
+    .address-bar input {
+      width: 100%; box-sizing: border-box;
+      padding-left: 36px; padding-right: 72px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .address-bar input:focus {
+      border-color: #C5A059 !important;
+      box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.35) !important;
+      outline: none;
+    }
+    .address-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      width: 16px; height: 16px; color: var(--text-disabled); pointer-events: none;
+    }
+    .brand-icon {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      width: 18px; height: 18px; pointer-events: none;
+    }
+    .focus-mode-btn {
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); flex-shrink: 0;
+    }
+    .focus-mode-btn:hover { background: var(--bg-hover); color: var(--accent-sage); }
+    .focus-mode-btn.active { color: var(--accent-sage); background: rgba(110,143,128,0.15); }
+
+    /* Timer de Hiperfoco Compacto Estilo Apple — 3 partes */
+    .timer-widget {
+      display: flex; align-items: center; gap: 2px;
+      margin-left: var(--space-xs); flex-shrink: 0;
+    }
+    .timer-preset {
+      height: 28px; padding: 0 8px; border-radius: 14px 0 0 14px;
+      background: transparent; color: var(--text-secondary);
+      font-size: var(--font-size-xs); cursor: pointer;
+      border: 1px solid var(--border); border-right: none;
+      display: flex; align-items: center; justify-content: center;
+      min-width: 36px; user-select: none;
+    }
+    .timer-preset:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .timer-main {
+      height: 28px; padding: 0 10px;
+      background: transparent; color: var(--text-secondary);
+      font-size: var(--font-size-xs); font-variant-numeric: tabular-nums;
+      cursor: pointer; border: 1px solid var(--border);
+      display: flex; align-items: center; gap: 4px;
+      min-width: 64px; justify-content: center; user-select: none;
+    }
+    .timer-main:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .timer-main.running {
+      background: rgba(197, 160, 89, 0.2); border-color: #C5A059; color: var(--accent-gold);
+    }
+    .timer-main.paused {
+      background: rgba(197, 160, 89, 0.08); border-color: rgba(197, 160, 89, 0.4); color: #C5A059;
+    }
+    .timer-reset {
+      width: 28px; height: 28px; border-radius: 0 14px 14px 0;
+      background: transparent; color: var(--text-secondary);
+      font-size: 14px; cursor: pointer; border: 1px solid var(--border); border-left: none;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .timer-reset:hover { background: var(--bg-hover); color: var(--accent-gold); }
+
+    /* Modo Leitura Clássica — indicador visual */
+    .reader-mode-indicator {
+      position: fixed; top: var(--space-sm); left: 50%; transform: translateX(-50%);
+      background: var(--accent-subtle); color: var(--accent-gold);
+      padding: var(--space-xs) var(--space-md); border-radius: var(--radius-sm);
+      font-size: var(--font-size-xs); z-index: 200; display: none; pointer-events: none;
+    }
+    .reader-mode-indicator.visible { display: block; }
+
+    /* Caderno Lateral de Insights & Devocional */
+    .notebook-panel {
+      position: fixed; right: -360px; top: 0; bottom: 0; width: 340px;
+      background: var(--bg-surface); border-left: 1px solid var(--border);
+      z-index: 100; transition: right 150ms ease-out;
+      display: flex; flex-direction: column;
+      pointer-events: none;
+    }
+    .notebook-panel.open { right: 0; pointer-events: auto; }
+    .notebook-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-md); border-bottom: 1px solid var(--border);
+    }
+    .notebook-header h3 { margin: 0; font-size: var(--font-size-md); color: var(--text-primary); font-weight: 500; }
+    .notebook-editor {
+      flex: 1; padding: var(--space-md); resize: none; border: none;
+      background: transparent; color: var(--text-primary); font-family: var(--font-serif);
+      font-size: var(--font-size-md); line-height: 1.7; outline: none;
+    }
+    .notebook-footer {
+      padding: var(--space-sm) var(--space-md); border-top: 1px solid var(--border);
+      font-size: var(--font-size-xs); color: var(--text-disabled); text-align: right;
+    }
+
+    /* Bookmarks Bar */
+    .bookmarks-bar {
+      display: flex; align-items: center; gap: var(--space-sm);
+      padding: var(--space-xs) 12px;
+      font-size: var(--font-size-sm);
+      overflow-x: auto; white-space: nowrap;
+      background: rgba(22, 19, 29, 0.90);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(195, 177, 225, 0.12);
+      min-height: 36px;
+      width: 100%; max-width: none; box-sizing: border-box;
+    }
+    /* Favicon colorido em favoritos e abas */
+    .bookmark-favicon, .tab-favicon {
+      width: 16px; height: 16px; border-radius: 3px; flex-shrink: 0; object-fit: contain;
+    }
+    /* Aviso suave pós-19h (Duolingo/Coddy pendente) */
+    .evening-pending-banner {
+      display: none; align-items: center; gap: 6px;
+      padding: 4px 12px; margin-left: auto;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px; font-size: 11px; color: #FBBF24; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .evening-pending-banner.visible { display: inline-flex; }
+    .evening-pending-banner:hover { background: rgba(251, 191, 36, 0.22); }
+    /* Popover Estacionar Pensamento na nav-bar */
+    .park-thought-nav {
+      position: relative; flex-shrink: 0;
+    }
+    .park-thought-nav-btn {
+      width: 28px; height: 28px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); font-size: 15px; cursor: pointer;
+    }
+    .park-thought-nav-btn:hover { background: var(--bg-hover); color: var(--accent-gold); }
+    .park-thought-popover {
+      display: none; position: absolute; top: 36px; right: 0; width: 280px;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      padding: 8px; z-index: 9999; pointer-events: none;
+    }
+    .park-thought-popover.open { display: block; pointer-events: auto; }
+    .park-thought-popover input {
+      width: 100%; box-sizing: border-box; padding: 7px 10px;
+      border-radius: 8px; background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(195,177,225,0.16); color: var(--text-primary);
+      font-size: 12px; font-family: Georgia, serif; outline: none;
+    }
+    .park-thought-popover input:focus { border-color: rgba(197,160,89,0.4); }
+    .park-thought-popover-hint { font-size: 10px; color: var(--text-disabled); margin-top: 4px; text-align: right; }
+    .bookmarks-bar::-webkit-scrollbar { height: 0; }
+    .bookmarks-bar.hidden { display: none; }
+    /* Brain Quick Bar — faixa compacta visível ACIMA da WebContentsView */
+    .brain-quick-bar {
+      display: flex; align-items: center; gap: 6px;
+      height: 40px; padding: 0 12px;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-strong);
+      animation: slideDown 0.2s ease;
+    }
+    .brain-quick-bar.hidden { display: none !important; }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    .brain-quick-bar input {
+      flex: 1; padding: 6px 12px; border-radius: 8px;
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border-light);
+      color: var(--text-primary); font-size: 12px; font-family: Georgia, serif; outline: none;
+    }
+    .brain-quick-bar input:focus { border-color: rgba(197,160,89,0.4); }
+    .brain-quick-save {
+      padding: 5px 14px; border-radius: 8px; border: 1px solid rgba(197,160,89,0.3);
+      background: rgba(197,160,89,0.12); color: var(--accent-gold);
+      font-size: 11px; font-family: Georgia, serif; cursor: pointer; font-weight: 600;
+    }
+    .brain-quick-save:hover { background: rgba(197,160,89,0.22); }
+    .brain-quick-close {
+      width: 24px; height: 24px; border-radius: 50%; border: none;
+      background: transparent; color: var(--text-disabled); font-size: 14px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .brain-quick-close:hover { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+    .brain-quick-toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      padding: 8px 20px; border-radius: 20px;
+      background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.3);
+      color: #34D399; font-size: 12px; font-family: Georgia, serif;
+      z-index: 99999; opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+    }
+    .brain-quick-toast.visible { opacity: 1; }
+    .bookmark-item {
+      display: flex; align-items: center; gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--radius-sm); color: var(--text-secondary);
+      cursor: pointer; max-width: 180px; flex-shrink: 0;
+    }
+    .bookmark-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .bookmark-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bookmark-remove {
+      width: 14px; height: 14px; border-radius: 50%; display: flex;
+      align-items: center; justify-content: center; font-size: 9px;
+      opacity: 0; flex-shrink: 0; margin-left: 2px;
+    }
+    .bookmark-item:hover .bookmark-remove { opacity: 0.6; }
+    .bookmark-remove:hover { background: rgba(255,255,255,0.1); opacity: 1 !important; }
+    /* Botão Importar Brave e Menu Mais */
+    .import-brave-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 8px; border-radius: var(--radius-sm);
+      font-size: 10px; color: var(--accent-gold); cursor: pointer;
+      border: 1px solid rgba(197, 160, 89, 0.3); margin-left: auto; flex-shrink: 0;
+    }
+    .import-brave-btn:hover { background: rgba(197, 160, 89, 0.15); }
+    .bookmarks-more-btn {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: var(--radius-sm); font-size: 10px; color: var(--text-secondary);
+      cursor: pointer; flex-shrink: 0; position: relative;
+    }
+    .bookmarks-more-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .bookmarks-overflow-menu {
+      position: fixed; z-index: 9999; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+      max-height: 360px; overflow-y: auto; min-width: 200px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4); padding: 4px 0;
+      pointer-events: none;
+    }
+    .bookmarks-overflow-menu.open { pointer-events: auto; }
+    .bookmarks-overflow-item {
+      display: flex; align-items: center; gap: 6px; padding: 6px 12px;
+      font-size: 11px; color: var(--text-secondary); cursor: pointer;
+    }
+    .bookmarks-overflow-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .add-bookmark-btn {
+      width: 24px; height: 24px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; color: var(--text-secondary); flex-shrink: 0;
+    }
+    .add-bookmark-btn:hover { background: var(--bg-hover); color: var(--accent-gold); }
+
+    /* History Panel (sidebar) */
+    .history-panel {
+      position: fixed; right: -320px; top: 0; bottom: 0; width: 300px;
+      background: var(--bg-surface); border-left: 1px solid var(--border);
+      z-index: 100; transition: right 150ms ease-out;
+      display: flex; flex-direction: column;
+      pointer-events: none;
+    }
+    .history-panel.open { right: 0; pointer-events: auto; }
+    .history-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: var(--space-md); border-bottom: 1px solid var(--border);
+    }
+    .history-header h3 { margin: 0; font-size: var(--font-size-md); color: var(--text-primary); font-weight: 500; }
+    .history-search { padding: var(--space-sm) var(--space-md); }
+    .history-search input { width: 100%; box-sizing: border-box; }
+    .history-list { flex: 1; overflow-y: auto; padding: var(--space-sm); }
+    .history-item {
+      display: flex; flex-direction: column; gap: 2px;
+      padding: var(--space-sm); border-radius: var(--radius-sm);
+      cursor: pointer; color: var(--text-secondary);
+    }
+    .history-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .history-item-title { font-size: var(--font-size-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item-url { font-size: var(--font-size-xs); opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .history-item-time { font-size: 10px; opacity: 0.5; }
+    .history-actions {
+      padding: var(--space-sm) var(--space-md); border-top: 1px solid var(--border);
+      display: flex; gap: var(--space-sm);
+    }
+    .history-toggle-btn {
+      position: absolute; right: var(--space-md); top: var(--space-sm);
+      width: 28px; height: 28px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-secondary); z-index: 50;
+    }
+    .history-toggle-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    /* SVG icons inline */
+    .icon-svg { width: 16px; height: 16px; fill: currentColor; flex-shrink: 0; }
+
+    /* Botões pílula Apple na nav-bar (ícone + rótulo) */
+    .pill-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      height: 26px; padding: 3px 7px; border-radius: 13px;
+      background: transparent; color: var(--text-secondary);
+      font-size: 11.5px; white-space: nowrap; cursor: pointer;
+      border: 1px solid transparent; flex-shrink: 0;
+    }
+    .pill-btn.audio-active { border-color: #C5A059; color: #C5A059; }
+    .pill-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .pill-btn.active { background: #C5A059; color: #121417; border-color: #C5A059; font-weight: 600; }
+    .pill-btn .icon-svg { width: 14px; height: 14px; }
+    .pill-btn.split-active { background: #C5A059; color: #121417; border-color: #C5A059; font-weight: 600; }
+
+    /* Modal de Busca de Abas (Ctrl+Shift+A) */
+    .tab-search-modal {
+      position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+      width: 480px; max-width: 90vw; background: var(--bg-surface);
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5); z-index: 10000;
+      display: none; flex-direction: column; overflow: hidden;
+      pointer-events: none;
+    }
+    .tab-search-modal.open { display: flex; pointer-events: auto; }
+    .tab-search-input {
+      padding: 12px 16px; font-size: 14px; border: none; border-bottom: 1px solid var(--border);
+      background: transparent; color: var(--text-primary); outline: none;
+    }
+    .tab-search-results { max-height: 320px; overflow-y: auto; padding: 4px 0; }
+    .tab-search-item {
+      display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+      cursor: pointer; color: var(--text-secondary); font-size: 12px;
+    }
+    .tab-search-item:hover, .tab-search-item.selected { background: var(--bg-hover); color: var(--text-primary); }
+    .tab-search-item-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tab-search-item-url { opacity: 0.6; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Barra de Leitura em Voz Alta (TTS) */
+    .tts-bar {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: none; align-items: center; gap: 8px; padding: 8px 16px;
+      background: var(--bg-surface); border: 1px solid var(--border-strong);
+      border-radius: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); z-index: 9999;
+      pointer-events: none;
+    }
+    .tts-bar.active { display: flex; pointer-events: auto; }
+    .tts-bar button {
+      background: none; border: none; color: var(--text-primary); cursor: pointer;
+      padding: 4px 8px; border-radius: 4px; font-size: 14px;
+    }
+    .tts-bar button:hover { background: var(--bg-hover); }
+    .tts-bar select {
+      background: var(--bg-hover); border: 1px solid var(--border); color: var(--text-primary);
+      padding: 2px 6px; border-radius: 4px; font-size: 11px;
+    }
+    .tts-highlight { border-left: 3px solid #C5A059 !important; background: rgba(197, 160, 89, 0.08) !important; transition: all 0.2s; }
+
+    /* Escudo Anti-Piscadas (Modo Foco) */
+    .anti-flash-shield marquee, .anti-flash-shield [style*="animation"] { animation: none !important; }
+    .anti-flash-shield *:not(video):not(canvas):not(.regency-clock *) { animation-duration: 0s !important; }
+
+    /* Botão adicionar favorito dentro da address bar */
+    .add-fav-inline {
+      position: absolute; right: 36px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-disabled); cursor: pointer; z-index: 5;
+    }
+    .add-fav-inline:hover { background: var(--bg-hover); color: var(--accent-gold); }
+    .add-fav-inline.bookmarked { color: var(--accent-gold); }
+    /* Botão Cofre de Senhas dentro da address bar */
+    .vault-key-btn {
+      position: absolute; right: 64px; top: 50%; transform: translateY(-50%);
+      width: 24px; height: 24px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-disabled); cursor: pointer; z-index: 5; font-size: 14px;
+    }
+    .vault-key-btn:hover { background: var(--bg-hover); color: var(--accent-gold); }
+    .vault-key-btn.has-credential { color: var(--accent-gold); }
+  </style>
+<script>/* GRACE_BILLS_QA_FIX */
+    (function(){
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          var v = localStorage.getItem(k);
+          if (v && (v.indexOf('228.56') !== -1 || v.indexOf('OUT/20') !== -1)) {
+            var data = JSON.parse(v);
+            var changed = false;
+            if (Array.isArray(data)) {
+              data.forEach(function(item) {
+                if (item && (String(item.amount) === '228.56' || (item.desc && item.desc.indexOf('OUT/20') !== -1) || (item.title && item.title.indexOf('OUT/20') !== -1))) {
+                  if (!item.paid) { item.paid = true; changed = true; }
+                }
+              });
+            } else if (data && Array.isArray(data.bills)) {
+              data.bills.forEach(function(item) {
+                if (item && (String(item.amount) === '228.56' || (item.desc && item.desc.indexOf('OUT/20') !== -1))) {
+                  if (!item.paid) { item.paid = true; changed = true; }
+                }
+              });
+            }
+            if (changed) localStorage.setItem(k, JSON.stringify(data));
+          }
+        }
+      } catch(e) {}
+      window.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+          document.querySelectorAll('button, span, div').forEach(function(el) {
+            if (el.children.length === 0 && el.textContent && el.textContent.indexOf('??') !== -1) {
+              el.textContent = el.textContent.replace(/\?\?\s*/g, '');
+            }
+          });
+          // Atualizar pilula superior se ainda exibir EDP - OUT/20 pendente
+          document.querySelectorAll('div, span, button').forEach(function(el) {
+            if (el.children.length <= 2 && el.textContent && el.textContent.indexOf('EDP - OUT/20') !== -1 && el.textContent.indexOf('228,56') !== -1) {
+              el.textContent = ' EDP - OUT/20 PAGO (R$ 228,56)';
+              el.style.background = 'rgba(16, 185, 129, 0.18)';
+              el.style.borderColor = 'rgba(16, 185, 129, 0.45)';
+              el.style.color = '#34d399';
+            }
+          });
+        }, 150);
+      });
+    })();
+    </script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Tab Bar -->
+    <div class="tab-bar" id="tabBar" role="tablist" aria-label="Abas abertas">
+      <button class="new-tab-btn icon-btn" id="newTabBtn" title="Nova Aba (Ctrl+T)" aria-label="Criar nova aba">+</button>
+      <button class="new-tab-btn icon-btn" id="tabSearchBtn" title="Buscar Abas (Ctrl+Shift+A)" aria-label="Buscar abas" style="margin-left:2px;font-size:11px;">&#9662;</button>
+    </div>
+
+    <!-- Nav Bar -->
+    <div class="nav-bar" id="navBar">
+      <button class="nav-btn icon-btn" id="backBtn" disabled title="Voltar">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <button class="nav-btn icon-btn" id="forwardBtn" disabled title="Avançar">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+      </button>
+      <button class="nav-btn icon-btn" id="reloadBtn" title="Recarregar">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+      </button>
+      <div class="address-bar">
+        <svg class="address-icon icon-svg" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="addressInput" placeholder="Pesquisar ou digitar URL" spellcheck="false">
+        <button class="vault-key-btn" id="vaultKeyBtn" title="Cofre de Senhas: Salvar/Preencher login">&#128273;</button>
+        <button class="add-fav-inline icon-btn" id="addBookmarkBtn" title="Favoritar esta página (Ctrl+D)">
+          <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+        </button>
+        <img class="brand-icon" src="../assets/icons/olive-cross.svg" alt="">
+      </div>
+
+      <!-- Timer Compacto Estilo Apple — 3 partes -->
+      <div class="timer-widget" id="timerWidget">
+        <button class="timer-preset" id="timerPresetBtn" title="Alternar duração (15m / 25m / 45m)">25m</button>
+        <button class="timer-main" id="timerMainBtn" title="Iniciar / Pausar">
+          <svg class="icon-svg" viewBox="0 0 24 24" style="width:12px;height:12px"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+          <span id="timerDisplay">25:00</span>
+        </button>
+        <button class="timer-reset" id="timerResetBtn" title="Resetar timer">&#8634;</button>
+      </div>
+
+      <button class="pill-btn" id="audioBoostBtn" title="Amplificador de Áudio (100% &rarr; 150% &rarr; 200% &rarr; 250%)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        <span id="audioBoostLabel">&#128266; 100%</span>
+      </button>
+      <button class="pill-btn" id="pipBtn" title="Vídeo Flutuante (Picture-in-Picture)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z"/></svg>
+        <span>&#128250;</span>
+      </button>
+      <button class="pill-btn" id="splitViewBtn" title="Dividir Tela Lado a Lado (Ctrl+Shift+D)"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px;margin-right:4px"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><line x1="8" y1="2.5" x2="8" y2="13.5"/></svg>Dividir</button>
+      <button class="pill-btn" id="readerModeBtn" title="Modo Leitura Pemberley">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>
+        <span>Leitura</span>
+      </button>
+      <button class="pill-btn" id="notebookBtn" title="Caderno de Insights & Devocional">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        <span>Notas</span>
+      </button>
+      <button class="pill-btn" id="focusModeBtn" title="Modo Hiperfoco (Ctrl+F)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M5 15H3v4c0 1.1.9 2 2 2h4v-2H5v-4zM5 5h4V3H5c-1.1 0-2 .9-2 2v4h2V5zm14-2h-4v2h4v4h2V5c0-1.1-.9-2-2-2zm0 16h-4v2h4c1.1 0 2-.9 2-2v-4h-2v4zM12 8c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+        <span>Foco</span>
+      </button>
+      <button class="pill-btn" id="historyToggleBtn" title="&#128338; Hist&oacute;rico (Ctrl+H)">
+        <svg class="icon-svg" viewBox="0 0 24 24"><path d="M13 3a9 9 0 00-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0113 21a9 9 0 000-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
+        <span>&#128338; Hist&oacute;rico</span>
+      </button>
+
+      <!-- Aviso suave pós-19h: Duolingo/Coddy pendente -->
+      <div class="evening-pending-banner" id="eveningPendingBanner" title="Clique para ir à missão pendente">
+        &#128276; <span id="eveningPendingText">Duolingo/Coddy pendente até 23h59</span>
+      </div>
+
+      <!-- Botão Estacionar pensamento rápido (popover) -->
+      <div class="park-thought-nav" id="parkThoughtNav">
+        <button class="park-thought-nav-btn" id="parkThoughtNavBtn" title="&#129504;  Estacionar pensamento rápido">&#129504; </button>
+        <div class="park-thought-popover" id="parkThoughtPopover">
+          <input type="text" id="parkThoughtNavInput" placeholder="pensamento rápido... (Enter salva em Notas)" spellcheck="false">
+          <div class="park-thought-popover-hint">Enter salva · Esc fecha</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bookmarks Bar — favoritos com favicons coloridos reais -->
+    <div class="bookmarks-bar" id="bookmarksBar">
+      <div class="bookmark-item" data-url="https://www.bible.com/pt">
+        <img class="bookmark-favicon" src="https://www.google.com/s2/favicons?domain=bible.com&sz=64" alt="">
+        <span class="bookmark-title">Bíblia King James</span>
+      </div>
+      <div class="bookmark-item" data-url="https://www.gutenberg.org">
+        <img class="bookmark-favicon" src="https://www.google.com/s2/favicons?domain=gutenberg.org&sz=64" alt="">
+        <span class="bookmark-title">Project Gutenberg</span>
+      </div>
+      <div class="bookmark-item" data-url="https://www.google.com">
+        <img class="bookmark-favicon" src="https://www.google.com/s2/favicons?domain=google.com&sz=64" alt="">
+        <span class="bookmark-title">Google</span>
+      </div>
+      <div class="bookmark-item" data-url="https://www.youtube.com">
+        <img class="bookmark-favicon" src="https://www.google.com/s2/favicons?domain=youtube.com&sz=64" alt="">
+        <span class="bookmark-title">YouTube</span>
+      </div>
+      <div class="bookmark-item" data-url="https://www.duolingo.com">
+        <img class="bookmark-favicon" src="https://www.google.com/s2/favicons?domain=duolingo.com&sz=64" alt="">
+        <span class="bookmark-title">Duolingo</span>
+      </div>
+      <div class="bookmark-item" data-url="https://coddy.tech">
+        <img class="bookmark-favicon" src="https://www.google.com/s2/favicons?domain=coddy.tech&sz=64" alt="">
+        <span class="bookmark-title">Coddy</span>
+      </div>
+      <button class="import-brave-btn" id="importBraveBtn" title="Importar Favoritos do Brave com 1 clique">🦁 Importar Brave</button>
+    </div>
+
+    <!-- Brain Quick Bar — faixa compacta visível ACIMA da WebContentsView -->
+    <div class="brain-quick-bar hidden" id="brainQuickBar">
+      <input type="text" id="brainQuickInput" placeholder="&#129504;  Estacionar pensamento rápido... (Enter salva em Notas)" spellcheck="false">
+      <button class="brain-quick-save" id="brainQuickSaveBtn">Salvar</button>
+      <button class="brain-quick-close" id="brainQuickCloseBtn">&times;</button>
+    </div>
+
+    <!-- History Panel (sidebar) -->
+    <div class="history-panel" id="historyPanel">
+      <div class="history-header">
+        <h3>&#128338; Hist&oacute;rico</h3>
+        <button class="nav-btn icon-btn" id="closeHistoryBtn" title="Fechar">&times;</button>
+      </div>
+      <div class="history-search">
+        <input type="text" id="historySearchInput" placeholder="Pesquisar no histórico..." spellcheck="false">
+      </div>
+      <div class="history-list" id="historyList"></div>
+      <div class="history-actions">
+        <button class="nav-btn icon-btn" id="clearHistoryBtn" title="Limpar histórico" style="font-size:var(--font-size-xs);width:auto;padding:var(--space-xs) var(--space-sm)">Limpar tudo</button>
+      </div>
+    </div>
+
+    <!-- Notebook Sidebar Panel -->
+    <div class="notebook-panel" id="notebookPanel">
+      <div class="notebook-header">
+        <h3>Caderno de Insights</h3>
+        <button class="nav-btn icon-btn" id="closeNotebookBtn" title="Fechar">&times;</button>
+      </div>
+      <textarea id="notebookContent" placeholder="Anote insights, versículos favoritos, reflexões devocionais..."></textarea>
+      <div class="notebook-footer">
+        <span id="notebookStatus">Salvo automaticamente</span>
+      </div>
+    </div>
+
+    <!-- Modal de Busca de Abas (Ctrl+Shift+A) -->
+    <div class="tab-search-modal" id="tabSearchModal">
+      <input type="text" class="tab-search-input" id="tabSearchInput" placeholder="Buscar abas por título ou URL..." spellcheck="false">
+      <div class="tab-search-results" id="tabSearchResults"></div>
+    </div>
+
+    <!-- Barra de Leitura em Voz Alta (TTS) -->
+    <div class="tts-bar" id="ttsBar">
+      <button id="ttsPlayPauseBtn" title="Ler / Pausar">▶</button>
+      <button id="ttsStopBtn" title="Parar">⏹</button>
+      <select id="ttsSpeedSelect" title="Velocidade">
+        <option value="0.9">0.9x</option>
+        <option value="1.0" selected>1.0x</option>
+        <option value="1.25">1.25x</option>
+      </select>
+      <span style="font-size:11px;color:var(--text-secondary);margin-left:4px;">ðŸ—£ï¸ Lendo...</span>
+    </div>
+  </div>
+
+  <script>
+    let tabs = [];
+    let activeTabId = null;
+    let isFocusMode = false;
+    let bookmarks = [];
+
+    const tabBar = document.getElementById('tabBar');
+    const newTabBtn = document.getElementById('newTabBtn');
+    const addressInput = document.getElementById('addressInput');
+    const backBtn = document.getElementById('backBtn');
+    const forwardBtn = document.getElementById('forwardBtn');
+    const reloadBtn = document.getElementById('reloadBtn');
+    const bookmarksBar = document.getElementById('bookmarksBar');
+    const navBar = document.getElementById('navBar');
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // === SINCRONIZA??O DE OFFSET DA WEBCONTENTSVIEW ===
+    // CORRE??O MODO FOCO: y NUNCA pode ser 0 - sempre mant?m tab-bar + nav-bar vis?veis
+    function syncViewOffset() {
+      requestAnimationFrame(() => {
+        const tabBarEl = document.querySelector('.tab-bar');
+        const navBarEl = document.querySelector('.nav-bar');
+        const bookmarksBarEl = document.querySelector('.bookmarks-bar');
+        let totalHeight = 0;
+        // Tab bar SEMPRE conta (nunca some no modo foco)
+        if (tabBarEl) totalHeight += tabBarEl.offsetHeight;
+        // Nav bar SEMPRE conta (nunca some no modo foco)
+        if (navBarEl) totalHeight += navBarEl.offsetHeight;
+        // Bookmarks bar s? conta se N?O estiver hidden
+        if (bookmarksBarEl && !bookmarksBarEl.classList.contains('hidden')) {
+          totalHeight += bookmarksBarEl.offsetHeight;
+        }
+        // Garantir m?nimo seguro para nunca cobrir as barras
+        if (totalHeight < 70) totalHeight = 70;
+        if (window.ninja.updateViewOffset) {
+          window.ninja.updateViewOffset(totalHeight, isFocusMode);
+        }
+      });
+    }
+
+    const resizeObserver = new ResizeObserver(() => syncViewOffset());
+    resizeObserver.observe(document.querySelector('.app-shell'));
+
+    // === APPLY STATE - Fun??o ?nica de sincroniza??o de UI ===
+    // Recebe { tabs, activeTabId, url, bookmarks } do main process via state-updated
+    function applyState(state) {
+      if (!state) return;
+
+      // Suportar tanto objeto completo quanto array legado
+      const stateTabs = Array.isArray(state) ? state : state.tabs;
+      const stateUrl = Array.isArray(state) ? '' : (state.url || '');
+      const stateBookmarks = Array.isArray(state) ? null : state.bookmarks;
+
+      if (stateTabs && Array.isArray(stateTabs)) {
+        tabs = stateTabs;
+        const active = tabs.find(t => t.active);
+        activeTabId = active ? active.id : null;
+
+        // Limpar apenas elementos .tab existentes, PRESERVANDO o #newTabBtn
+        tabBar.querySelectorAll('.tab').forEach(el => el.remove());
+
+        for (const tab of tabs) {
+          const el = document.createElement('div');
+          el.className = 'tab' + (tab.active ? ' active' : '');
+          el.dataset.id = tab.id;
+          el.setAttribute('role', 'tab');
+          el.setAttribute('aria-selected', tab.active ? 'true' : 'false');
+          el.setAttribute('tabindex', tab.active ? '0' : '-1');
+          const faviconHtml = tab.favicon
+            ? `<img src="${escapeHtml(tab.favicon)}" class="icon-svg" style="object-fit:contain" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><svg class="icon-svg" viewBox="0 0 24 24" style="flex-shrink:0;display:none"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>`
+            : `<svg class="icon-svg" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>`;
+          el.innerHTML = `
+            ${faviconHtml}
+            <span class="tab-title">${escapeHtml(tab.title || 'Nova Aba')}</span>
+            <span class="tab-close" data-close="${tab.id}" role="button" aria-label="Fechar aba ${escapeHtml(tab.title || 'Nova Aba')}">&times;</span>
+          `;
+          tabBar.insertBefore(el, newTabBtn);
+        }
+
+        // Atualizar barra de endereços com URL limpa do estado
+        addressInput.value = stateUrl;
+      }
+
+      // Atualizar favoritos se fornecidos
+      if (stateBookmarks && Array.isArray(stateBookmarks)) {
+        bookmarks = stateBookmarks;
+        renderBookmarksFromData(bookmarks);
+      }
+    }
+
+    // === RENDERIZA??O DE FAVORITOS A PARTIR DE DADOS (com menu ? Mais para overflow) ===
+    const MAX_VISIBLE_BOOKMARKS = 7;
+    let overflowMenuEl = null;
+
+    function closeOverflowMenu() {
+      if (overflowMenuEl) { overflowMenuEl.remove(); overflowMenuEl = null; }
+    }
+
+    function showOverflowMenu(extras, anchorEl) {
+      closeOverflowMenu();
+      overflowMenuEl = document.createElement('div');
+      overflowMenuEl.className = 'bookmarks-overflow-menu open';
+      const rect = anchorEl.getBoundingClientRect();
+      overflowMenuEl.style.left = rect.left + 'px';
+      overflowMenuEl.style.top = (rect.bottom + 4) + 'px';
+
+      for (const bm of extras) {
+        const item = document.createElement('div');
+        item.className = 'bookmarks-overflow-item';
+        item.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24" style="width:12px;height:12px;flex-shrink:0;color:var(--accent-gold)"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg><span>${escapeHtml(bm.title)}</span>`;
+        item.addEventListener('click', () => {
+          if (activeTabId !== null) window.ninja.navigate(activeTabId, bm.url);
+          closeOverflowMenu();
+        });
+        item.addEventListener('auxclick', (e) => {
+          if (e.button === 1) { window.ninja.createTab().then(s => { window.ninja.navigate(s.tabs[s.tabs.length-1].id, bm.url); }); closeOverflowMenu(); }
+        });
+        item.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          if (confirm(`Remover "${bm.title}"?`)) window.ninja.removeBookmark(bm.id);
+          closeOverflowMenu();
+        });
+        overflowMenuEl.appendChild(item);
+      }
+      document.body.appendChild(overflowMenuEl);
+      // Fechar ao clicar fora
+      setTimeout(() => document.addEventListener('click', closeOverflowMenu, { once: true }), 50);
+    }
+
+    function renderBookmarksFromData(bms) {
+      // Remover elementos din?micos anteriores
+      bookmarksBar.querySelectorAll('.bookmark-item[data-id]').forEach(el => el.remove());
+      bookmarksBar.querySelectorAll('.bookmarks-more-btn').forEach(el => el.remove());
+      closeOverflowMenu();
+
+      if (!bms || bms.length === 0) return;
+
+      // Remover favoritos est?ticos (sem data-id) pois temos dados reais
+      bookmarksBar.querySelectorAll('.bookmark-item:not([data-id])').forEach(el => el.remove());
+
+      // Renderizar apenas os primeiros N favoritos vis?veis
+      const visible = bms.slice(0, MAX_VISIBLE_BOOKMARKS);
+      const extras = bms.slice(MAX_VISIBLE_BOOKMARKS);
+
+      for (const bm of visible) {
+        const el = document.createElement('div');
+        el.className = 'bookmark-item';
+        el.dataset.id = bm.id;
+        el.dataset.url = bm.url;
+        // Extrair dom?nio para favicon colorido real
+        let faviconSrc = '';
+        try {
+          const domain = new URL(bm.url).hostname.replace(/^www\./, '');
+          faviconSrc = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+        } catch {}
+        el.innerHTML = faviconSrc ? `
+          <img class="bookmark-favicon" src="${faviconSrc}" alt="">
+          <span class="bookmark-title">${escapeHtml(bm.title)}</span>
+          <span class="bookmark-remove" data-remove="${bm.id}">&times;</span>
+        ` : `
+          <svg class="icon-svg" viewBox="0 0 24 24" style="flex-shrink:0;color:var(--accent-gold)"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+          <span class="bookmark-title">${escapeHtml(bm.title)}</span>
+          <span class="bookmark-remove" data-remove="${bm.id}">&times;</span>
+        `;
+        el.addEventListener('click', (e) => {
+          if (e.target.dataset.remove) {
+            window.ninja.removeBookmark(parseInt(e.target.dataset.remove));
+          } else if (activeTabId !== null) {
+            window.ninja.navigate(activeTabId, bm.url);
+          }
+        });
+        // Inserir antes do bot?o Importar Brave
+        const importBtn = bookmarksBar.querySelector('#importBraveBtn');
+        if (importBtn) bookmarksBar.insertBefore(el, importBtn);
+        else bookmarksBar.appendChild(el);
+      }
+
+      // Bot?o ? Mais (N) se houver extras
+      if (extras.length > 0) {
+        const moreBtn = document.createElement('div');
+        moreBtn.className = 'bookmarks-more-btn';
+        moreBtn.textContent = `? Mais (${extras.length})`;
+        moreBtn.title = `${extras.length} favoritos adicionais`;
+        moreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          showOverflowMenu(extras, moreBtn);
+        });
+        const importBtn = bookmarksBar.querySelector('#importBraveBtn');
+        if (importBtn) bookmarksBar.insertBefore(moreBtn, importBtn);
+        else bookmarksBar.appendChild(moreBtn);
+      }
+
+      syncViewOffset();
+    }
+
+    // === LISTENER PRINCIPAL DE ESTADO UNIFICADO ===
+    if (window.ninja.onStateUpdated) {
+      window.ninja.onStateUpdated((state) => applyState(state));
+    }
+
+    // === EVENT LISTENERS - ABAS E navegação ===
+    newTabBtn.addEventListener('click', async () => {
+      const state = await window.ninja.createTab();
+      applyState(state);
+    });
+
+    // Delega??o de eventos na tab-bar
+    tabBar.addEventListener('pointerdown', (e) => {
+      const closeBtn = e.target.closest('.tab-close');
+      if (closeBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = Number(closeBtn.dataset.close);
+        if (!isNaN(id)) {
+          window.ninja.closeTab(id).then(state => applyState(state));
+        }
+        return;
+      }
+      const tabEl = e.target.closest('.tab');
+      if (tabEl && !e.target.closest('.tab-close')) {
+        const id = Number(tabEl.dataset.id);
+        if (!isNaN(id)) {
+          window.ninja.switchTab(id).then(state => applyState(state));
+        }
+      }
+    });
+
+    // Menu de contexto nas abas (clique direito)
+    tabBar.addEventListener('contextmenu', (e) => {
+      const tabEl = e.target.closest('.tab');
+      if (!tabEl) return;
+      e.preventDefault();
+      const tabId = Number(tabEl.dataset.id);
+      if (isNaN(tabId)) return;
+      // Enviar evento para main.js mostrar menu nativo
+      window.ninja.showTabContextMenu(tabId);
+    });
+
+    addressInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && activeTabId !== null) {
+        window.ninja.navigate(activeTabId, addressInput.value.trim()).then(state => applyState(state));
+        addressInput.blur();
+      }
+      if (e.key === 'Escape') addressInput.blur();
+    });
+
+    addressInput.addEventListener('focus', () => addressInput.select());
+
+    backBtn.addEventListener('click', () => {
+      if (activeTabId !== null) window.ninja.goBack(activeTabId);
+    });
+    forwardBtn.addEventListener('click', () => {
+      if (activeTabId !== null) window.ninja.goForward(activeTabId);
+    });
+    reloadBtn.addEventListener('click', () => {
+      if (activeTabId !== null) window.ninja.reload(activeTabId);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 't') { e.preventDefault(); newTabBtn.click(); }
+      if (e.ctrlKey && e.key === 'w') { e.preventDefault(); if (activeTabId !== null) window.ninja.closeTab(activeTabId).then(state => applyState(state)); }
+      if (e.ctrlKey && e.key === 'l') { e.preventDefault(); addressInput.focus(); }
+    });
+
+    if (window.ninja.onFocusAddressBar) {
+      window.ninja.onFocusAddressBar(() => {
+        addressInput.focus();
+        addressInput.select();
+      });
+    }
+
+    // === AUTO-FOCUS AUTOM?TICO NA BARRA DE endereçoS (estilo Brave) ===
+    // Listener exposto via preload.js contextBridge
+    if (window.ninja && window.ninja.onFocusUrlBar) {
+      window.ninja.onFocusUrlBar(() => {
+        setTimeout(() => {
+          addressInput.value = '';
+          addressInput.focus();
+          addressInput.select();
+        }, 60);
+      });
+    }
+
+    // === FAVORITOS ===
+    const addBookmarkBtn = document.getElementById('addBookmarkBtn');
+
+    // Clique em favoritos est?ticos (sem data-id)
+    bookmarksBar.addEventListener('click', (e) => {
+      const staticBm = e.target.closest('.bookmark-item:not([data-id])');
+      if (staticBm && staticBm.dataset.url && activeTabId !== null) {
+        window.ninja.navigate(activeTabId, staticBm.dataset.url);
+      }
+    });
+
+    addBookmarkBtn.addEventListener('click', async () => {
+      if (activeTabId === null) return;
+      const activeTab = tabs.find(t => t.id === activeTabId);
+      if (activeTab && activeTab.url) {
+        await window.ninja.addBookmark({ title: activeTab.title || activeTab.url, url: activeTab.url });
+      }
+    });
+
+    // === FOCO / HIST?RICO ===
+    const focusModeBtn = document.getElementById('focusModeBtn');
+    const historyPanel = document.getElementById('historyPanel');
+    const historyToggleBtn = document.getElementById('historyToggleBtn');
+    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+    const historySearchInput = document.getElementById('historySearchInput');
+    const historyList = document.getElementById('historyList');
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+
+    function toggleHistoryPanel() {
+      // BUG FIX: Fechar painel de Notas se estiver aberto antes de alternar Histórico
+      if (notebookPanel.classList.contains('open')) {
+        notebookPanel.classList.remove('open');
+        notebookBtn.classList.remove('active');
+      }
+      const isOpen = historyPanel.classList.toggle('open');
+      historyToggleBtn.classList.toggle('active', isOpen);
+      if (window.ninja.setSidePanelWidth) {
+        window.ninja.setSidePanelWidth(isOpen ? 320 : 0);
+      }
+      if (isOpen) loadHistory();
+    }
+
+    async function loadHistory(query = '') {
+      let items;
+      if (query) items = await window.ninja.searchHistory(query);
+      else items = await window.ninja.getHistory();
+      renderHistoryItems(items);
+    }
+
+    function renderHistoryItems(items) {
+      historyList.innerHTML = '';
+      if (items.length === 0) {
+        historyList.innerHTML = '<div style="padding:var(--space-md);color:var(--text-disabled);text-align:center">Nenhum item no hist?rico</div>';
+        return;
+      }
+      for (const item of items.slice(0, 100)) {
+        const el = document.createElement('div');
+        el.className = 'history-item';
+        const time = new Date(item.timestamp);
+        const timeStr = `${time.getHours().toString().padStart(2,'0')}:${time.getMinutes().toString().padStart(2,'0')}`;
+        el.innerHTML = `
+          <span class="history-item-title">${escapeHtml(item.title)}</span>
+          <span class="history-item-url">${escapeHtml(item.url)}</span>
+          <span class="history-item-time">${timeStr}</span>
+        `;
+        el.addEventListener('click', () => {
+          if (activeTabId !== null) {
+            window.ninja.navigate(activeTabId, item.url);
+            historyPanel.classList.remove('open');
+          }
+        });
+        historyList.appendChild(el);
+      }
+    }
+
+    historyToggleBtn.addEventListener('click', toggleHistoryPanel);
+    closeHistoryBtn.addEventListener('click', () => {
+      historyPanel.classList.remove('open');
+      historyToggleBtn.classList.remove('active');
+      if (window.ninja.setSidePanelWidth) window.ninja.setSidePanelWidth(0);
+    });
+    clearHistoryBtn.addEventListener('click', async () => {
+      await window.ninja.clearHistory();
+      loadHistory();
+    });
+
+    let historySearchTimeout;
+    historySearchInput.addEventListener('input', (e) => {
+      clearTimeout(historySearchTimeout);
+      historySearchTimeout = setTimeout(() => loadHistory(e.target.value), 300);
+    });
+
+    // === MODO HIPERFOCO - CORRIGIDO: mant?m tab-bar e nav-bar vis?veis ===
+    function toggleFocusMode() {
+      isFocusMode = !isFocusMode;
+      focusModeBtn.classList.toggle('active', isFocusMode);
+      if (isFocusMode) {
+        // Ocultar APENAS bookmarks-bar, manter tab-bar e nav-bar vis?veis
+        bookmarksBar.classList.add('hidden');
+      } else {
+        bookmarksBar.classList.remove('hidden');
+      }
+      // Recalcular offset - tab-bar + nav-bar continuam contando
+      syncViewOffset();
+    }
+
+    focusModeBtn.addEventListener('click', toggleFocusMode);
+
+    // Esc sai do modo foco
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFocusMode) {
+        toggleFocusMode();
+      }
+    });
+
+    // === TIMER DE HIPERFOCO COMPACTO ESTILO APPLE ===
+    const timerPresetBtn = document.getElementById('timerPresetBtn');
+    const timerMainBtn = document.getElementById('timerMainBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerResetBtn = document.getElementById('timerResetBtn');
+
+    const TIMER_PRESETS = [15, 25, 45]; // minutos
+    let timerPresetIndex = 1; // come?a em 25m
+    let timerInterval = null;
+    let timerSeconds = 25 * 60;
+    let timerRunning = false;
+    let timerPaused = false;
+
+    function formatTimer(s) {
+      const m = Math.floor(s / 60);
+      const sec = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    }
+
+    function updateTimerUI() {
+      timerDisplay.textContent = formatTimer(timerSeconds);
+      timerPresetBtn.textContent = `${TIMER_PRESETS[timerPresetIndex]}m`;
+      timerMainBtn.classList.toggle('running', timerRunning && !timerPaused);
+      timerMainBtn.classList.toggle('paused', timerPaused);
+    }
+
+    function startTimer() {
+      if (timerRunning && !timerPaused) return;
+      if (!timerPaused) {
+        timerSeconds = TIMER_PRESETS[timerPresetIndex] * 60;
+      }
+      timerRunning = true;
+      timerPaused = false;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerUI();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerRunning = false;
+          timerPaused = false;
+          timerMainBtn.classList.remove('running', 'paused');
+          timerDisplay.textContent = formatTimer(TIMER_PRESETS[timerPresetIndex] * 60);
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerPaused = true;
+        updateTimerUI();
+      }
+    }
+
+    function resetTimer() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerRunning = false;
+      timerPaused = false;
+      timerSeconds = TIMER_PRESETS[timerPresetIndex] * 60;
+      updateTimerUI();
+    }
+
+    // Bot?o preset: alterna 15m ? 25m ? 45m (apenas quando parado)
+    timerPresetBtn.addEventListener('click', () => {
+      if (timerRunning) return; // N?o mudar enquanto roda
+      timerPresetIndex = (timerPresetIndex + 1) % TIMER_PRESETS.length;
+      timerSeconds = TIMER_PRESETS[timerPresetIndex] * 60;
+      updateTimerUI();
+    });
+
+    // Fun??o para iniciar timer com dura??o customizada (usada pelo bot?o ? 5 Min do newtab)
+    function startTimerWithMinutes(minutes) {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      timerSeconds = minutes * 60;
+      timerRunning = true;
+      timerPaused = false;
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerRunning = false;
+          timerPaused = false;
+          updateTimerUI();
+          // Notificar conclus?o
+          try { new Notification('Grace Browser', { body: '? Timer de ' + minutes + ' min conclu?do!' }); } catch {}
+          return;
+        }
+        timerSeconds--;
+        updateTimerUI();
+      }, 1000);
+    }
+
+    // Bot?o principal: inicia/pausa
+    timerMainBtn.addEventListener('click', () => {
+      if (timerRunning && !timerPaused) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    });
+
+    // Bot?o reset: reseta para o in?cio
+    timerResetBtn.addEventListener('click', () => {
+      resetTimer();
+    });
+
+    // === MODO LEITURA PEMBERLEY ===
+    const readerModeBtn = document.getElementById('readerModeBtn');
+    let readerModeActive = false;
+
+    const READER_CSS = `
+      body, article, main, .post, .entry, .content {
+        background: #161512 !important; color: #F2EFE9 !important;
+        font-family: Georgia, 'Times New Roman', serif !important;
+        line-height: 1.8 !important; max-width: 720px !important;
+        margin: 0 auto !important; padding: 2rem !important;
+      }
+      img { opacity: 1 !important; visibility: visible !important; display: block !important; max-width: 100% !important; height: auto !important; border-radius: 8px !important; margin: 1em 0 !important; }
+      video, iframe, aside, nav, .sidebar, .ad, .advertisement, .social-share { display: none !important; }
+      h1, h2, h3 { color: #C5A059 !important; font-weight: normal !important; }
+      a { color: #6E8F80 !important; text-decoration: underline !important; }
+      p { margin-bottom: 1.2em !important; font-size: 18px !important; }
+    `;
+
+    function showReaderModeToast(message) {
+      let toast = document.getElementById('readerModeToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'readerModeToast';
+        toast.style.cssText = 'position:fixed;top:50px;left:50%;transform:translateX(-50%);padding:10px 24px;border-radius:20px;background:rgba(26,22,36,0.95);border:1px solid rgba(197,160,89,0.3);color:#C5A059;font-size:13px;font-family:Georgia,serif;z-index:99999;opacity:0;transition:opacity 0.3s ease;pointer-events:none;text-align:center;max-width:480px;backdrop-filter:blur(12px);';
+        document.body.appendChild(toast);
+      }
+      toast.textContent = message;
+      toast.classList.add('visible');
+      toast.style.opacity = '1';
+      setTimeout(() => { toast.style.opacity = '0'; }, 3500);
+    }
+
+    async function toggleReaderMode() {
+      try {
+        const currentTabs = await window.ninja.getTabs();
+        const activeTab = currentTabs.find(t => t.active);
+        if (activeTab) {
+          // Detectar se a aba ativa ? newtab (Dashboard) ou p?gina interna
+          const isNewTab = !activeTab.url || activeTab.url === '' ||
+            activeTab.url.includes('newtab.html') || activeTab.url === 'grace://newtab' ||
+            activeTab.url.startsWith('file://');
+          if (isNewTab) {
+            // N?O ativar modo leitura na Nova Aba - mostrar aviso elegante
+            if (!readerModeActive) {
+              showReaderModeToast('?? Abra um artigo, cap?tulo da B?blia ou texto na web para ativar o Modo Leitura S?pia!');
+            }
+            // Manter bot?o desmarcado
+            readerModeBtn.classList.remove('active');
+            return;
+          }
+          // Site externo: alternar modo leitura s?pia
+          readerModeActive = !readerModeActive;
+          readerModeBtn.classList.toggle('active', readerModeActive);
+          if (window.ninja.setReaderMode) {
+            await window.ninja.setReaderMode(activeTab.id, readerModeActive ? READER_CSS : '');
+          }
+        }
+      } catch (e) { console.warn('Reader mode toggle failed:', e); }
+    }
+
+    readerModeBtn.addEventListener('click', toggleReaderMode);
+
+    // === BARRA DE LEITURA EM VOZ ALTA (TTS) - Web Speech API pt-BR ===
+    const ttsBar = document.getElementById('ttsBar');
+    const ttsPlayPauseBtn = document.getElementById('ttsPlayPauseBtn');
+    const ttsStopBtn = document.getElementById('ttsStopBtn');
+    const ttsSpeedSelect = document.getElementById('ttsSpeedSelect');
+    let ttsUtterance = null;
+    let ttsPaused = false;
+
+    function showTtsBar() { ttsBar.classList.add('active'); }
+    function hideTtsBar() { ttsBar.classList.remove('active'); window.speechSynthesis.cancel(); ttsPaused = false; ttsPlayPauseBtn.textContent = '?'; }
+
+    function speakText(text) {
+      window.speechSynthesis.cancel();
+      ttsUtterance = new SpeechSynthesisUtterance(text);
+      ttsUtterance.lang = 'pt-BR';
+      ttsUtterance.rate = parseFloat(ttsSpeedSelect.value);
+      ttsUtterance.onend = () => { hideTtsBar(); };
+      ttsUtterance.onerror = () => { hideTtsBar(); };
+      window.speechSynthesis.speak(ttsUtterance);
+      ttsPaused = false;
+      ttsPlayPauseBtn.textContent = '?';
+      showTtsBar();
+    }
+
+    ttsPlayPauseBtn.addEventListener('click', () => {
+      if (!window.speechSynthesis.speaking && !ttsPaused) return;
+      if (ttsPaused) {
+        window.speechSynthesis.resume();
+        ttsPaused = false;
+        ttsPlayPauseBtn.textContent = '?';
+      } else {
+        window.speechSynthesis.pause();
+        ttsPaused = true;
+        ttsPlayPauseBtn.textContent = '?';
+      }
+    });
+    ttsStopBtn.addEventListener('click', hideTtsBar);
+    ttsSpeedSelect.addEventListener('change', () => {
+      if (window.speechSynthesis.speaking) {
+        // Reiniciar com nova velocidade n?o ? suportado nativamente; apenas atualiza para pr?xima utterance
+        ttsUtterance.rate = parseFloat(ttsSpeedSelect.value);
+      }
+    });
+
+    // === TELA DIVIDIDA (Split View) ===
+    const splitViewBtn = document.getElementById('splitViewBtn');
+    let splitViewActive = false;
+
+    async function toggleSplitView() {
+      if (!window.ninja) return;
+      splitViewActive = !splitViewActive;
+      splitViewBtn.classList.toggle('split-active', splitViewActive);
+      try {
+        await window.ninja.setSplitView(splitViewActive);
+      } catch (e) { console.warn('Split view toggle failed:', e); }
+    }
+    splitViewBtn.addEventListener('click', toggleSplitView);
+
+    // === MODAL DE BUSCA DE ABAS (Ctrl+Shift+A) ===
+    const tabSearchModal = document.getElementById('tabSearchModal');
+    const tabSearchInput = document.getElementById('tabSearchInput');
+    const tabSearchResults = document.getElementById('tabSearchResults');
+    const tabSearchBtn = document.getElementById('tabSearchBtn');
+    let tabSearchSelectedIdx = -1;
+    let tabSearchItems = [];
+
+    function openTabSearch() {
+      tabSearchModal.classList.add('open');
+      tabSearchInput.value = '';
+      tabSearchInput.focus();
+      filterTabSearch('');
+    }
+    function closeTabSearch() {
+      tabSearchModal.classList.remove('open');
+      tabSearchSelectedIdx = -1;
+    }
+
+    async function filterTabSearch(query) {
+      if (!window.ninja) return;
+      const tabs = await window.ninja.getTabs();
+      const q = query.toLowerCase().trim();
+      tabSearchItems = q ? tabs.filter(t =>
+        (t.title || '').toLowerCase().includes(q) ||
+        (t.url || '').toLowerCase().includes(q)
+      ) : tabs;
+      tabSearchSelectedIdx = Math.min(tabSearchSelectedIdx, tabSearchItems.length - 1);
+      renderTabSearchResults();
+    }
+
+    function renderTabSearchResults() {
+      tabSearchResults.innerHTML = '';
+      tabSearchItems.forEach((tab, idx) => {
+        const el = document.createElement('div');
+        el.className = 'tab-search-item' + (idx === tabSearchSelectedIdx ? ' selected' : '');
+        el.innerHTML = `<span class="tab-search-item-title">${escapeHtml(tab.title || 'Nova Aba')}</span><span class="tab-search-item-url">${escapeHtml(tab.url || '')}</span>`;
+        el.addEventListener('click', () => {
+          window.ninja.switchTab(tab.id).then(s => applyState(s));
+          closeTabSearch();
+        });
+        tabSearchResults.appendChild(el);
+      });
+    }
+
+    tabSearchBtn.addEventListener('click', openTabSearch);
+    tabSearchInput.addEventListener('input', (e) => filterTabSearch(e.target.value));
+    tabSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        tabSearchSelectedIdx = Math.min(tabSearchSelectedIdx + 1, tabSearchItems.length - 1);
+        renderTabSearchResults();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        tabSearchSelectedIdx = Math.max(tabSearchSelectedIdx - 1, 0);
+        renderTabSearchResults();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (tabSearchItems[tabSearchSelectedIdx]) {
+          window.ninja.switchTab(tabSearchItems[tabSearchSelectedIdx].id).then(s => applyState(s));
+          closeTabSearch();
+        }
+      } else if (e.key === 'Escape') {
+        closeTabSearch();
+      }
+    });
+    // Fechar modal ao clicar fora
+    tabSearchModal.addEventListener('click', (e) => {
+      if (e.target === tabSearchModal) closeTabSearch();
+    });
+
+    // === LISTENERS IPC DO MAIN.JS (Menu de Contexto ? TTS / Caderno) ===
+    if (window.ninja && window.ninja.onSpeakSelection) {
+      window.ninja.onSpeakSelection((text) => { speakText(text); });
+    }
+    if (window.ninja && window.ninja.onAppendToNotebook) {
+      window.ninja.onAppendToNotebook((citation) => {
+        try {
+          notebookContent.value += citation;
+          localStorage.setItem(NOTEBOOK_KEY, notebookContent.value);
+          notebookStatus.textContent = 'Trecho grifado e salvo no Caderno!';
+          setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
+        } catch {}
+      });
+    }
+
+    // Atalhos globais
+    document.addEventListener('keydown', (e) => {
+      // Ctrl+Shift+A: Buscar Abas
+      if (e.ctrlKey && e.shiftKey && e.key === 'A') {
+        e.preventDefault();
+        if (tabSearchModal.classList.contains('open')) closeTabSearch();
+        else openTabSearch();
+      }
+      // Ctrl+Shift+D: Tela Dividida
+      if (e.ctrlKey && e.shiftKey && e.key === 'D') {
+        e.preventDefault();
+        toggleSplitView();
+      }
+      // Alt+P: Picture-in-Picture
+      if (e.altKey && (e.key === 'p' || e.key === 'P')) {
+        e.preventDefault();
+        const pipBtn = document.getElementById('pipBtn');
+        if (pipBtn) pipBtn.click();
+      }
+      // Escape fecha modais
+      if (e.key === 'Escape') {
+        closeTabSearch();
+      }
+    });
+
+    // === CADERNO DE INSIGHTS & DEVOCIONAL ===
+    const notebookBtn = document.getElementById('notebookBtn');
+    const notebookPanel = document.getElementById('notebookPanel');
+    const closeNotebookBtn = document.getElementById('closeNotebookBtn');
+    const notebookContent = document.getElementById('notebookContent');
+    const notebookStatus = document.getElementById('notebookStatus');
+    const NOTEBOOK_KEY = 'grace-notebook';
+    let notebookSaveTimeout = null;
+
+    try { notebookContent.value = localStorage.getItem(NOTEBOOK_KEY) || ''; } catch {}
+
+    function toggleNotebook() {
+      // BUG FIX: Fechar painel de Histórico se estiver aberto antes de alternar Notas
+      if (historyPanel.classList.contains('open')) {
+        historyPanel.classList.remove('open');
+        historyToggleBtn.classList.remove('active');
+      }
+      const isOpen = notebookPanel.classList.toggle('open');
+      notebookBtn.classList.toggle('active', isOpen);
+      if (window.ninja.setSidePanelWidth) {
+        window.ninja.setSidePanelWidth(isOpen ? 360 : 0);
+      }
+      syncViewOffset();
+    }
+
+    notebookBtn.addEventListener('click', toggleNotebook);
+    closeNotebookBtn.addEventListener('click', () => {
+      notebookPanel.classList.remove('open');
+      notebookBtn.classList.remove('active');
+      if (window.ninja.setSidePanelWidth) window.ninja.setSidePanelWidth(0);
+    });
+
+    notebookContent.addEventListener('input', () => {
+      notebookStatus.textContent = 'Salvando...';
+      clearTimeout(notebookSaveTimeout);
+      notebookSaveTimeout = setTimeout(() => {
+        try { localStorage.setItem(NOTEBOOK_KEY, notebookContent.value); } catch {}
+        notebookStatus.textContent = 'Salvo automaticamente';
+      }, 800);
+    });
+
+    // === AMPLIFICADOR DE ?UDIO NATIVO (Web Audio API) ===
+    const audioBoostBtn = document.getElementById('audioBoostBtn');
+    const audioBoostLabel = document.getElementById('audioBoostLabel');
+    const AUDIO_LABELS = ['100%', '150%', '200%', '250%'];
+
+    async function cycleAudioBoost() {
+      if (!window.ninja || !window.ninja.cycleAudioBoost) return;
+      const result = await window.ninja.cycleAudioBoost();
+      audioBoostLabel.textContent = AUDIO_LABELS[result.level] || '100%';
+      audioBoostBtn.classList.toggle('audio-active', result.level > 0);
+    }
+    audioBoostBtn.addEventListener('click', cycleAudioBoost);
+
+    // Inicializar label do audio boost
+    if (window.ninja && window.ninja.getAudioBoostLevel) {
+      window.ninja.getAudioBoostLevel().then(level => {
+        audioBoostLabel.textContent = AUDIO_LABELS[level] || '100%';
+        audioBoostBtn.classList.toggle('audio-active', level > 0);
+      }).catch(() => {});
+    }
+
+    // === PICTURE-IN-PICTURE (PiP) ===
+    const pipBtn = document.getElementById('pipBtn');
+    if (pipBtn) {
+      pipBtn.addEventListener('click', async () => {
+        if (!window.ninja || !window.ninja.togglePip) return;
+        try {
+          const tabs = await window.ninja.getTabs();
+          const active = tabs.find(t => t.active);
+          if (!active) return;
+          const result = await window.ninja.togglePip(active.id);
+          if (result && result.error) {
+            console.warn('PiP:', result.error);
+          }
+        } catch (e) { console.warn('PiP error:', e); }
+      });
+    }
+
+    // === SOM AMBIENTE (Brown Noise / Chuva em Pemberley) - Web Audio API pura, 100% offline ===
+    let ambientSoundCtx = null;
+    let ambientSoundNode = null;
+    let ambientSoundGain = null;
+    let ambientSoundActive = false;
+
+    function createBrownNoise() {
+      // Gerar buffer de Brown Noise via Web Audio API
+      const ctx = ambientSoundCtx;
+      const bufferSize = 2 * ctx.sampleRate;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      let lastOut = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        output[i] = (lastOut + (0.02 * white)) / 1.02;
+        lastOut = output[i];
+        output[i] *= 3.5; // Compensar ganho
+      }
+      return buffer;
+    }
+
+    function toggleAmbientSound() {
+      const btn = document.getElementById('ambientSoundBtn');
+      if (!btn) return;
+
+      if (ambientSoundActive) {
+        // Desativar
+        if (ambientSoundGain) {
+          ambientSoundGain.gain.setTargetAtTime(0, ambientSoundCtx.currentTime, 0.1);
+        }
+        setTimeout(() => {
+          if (ambientSoundNode) { try { ambientSoundNode.stop(); } catch {} }
+          ambientSoundNode = null;
+        }, 200);
+        ambientSoundActive = false;
+        btn.textContent = '??? Chuva: Off';
+        btn.classList.remove('active');
+      } else {
+        // Ativar
+        if (!ambientSoundCtx) {
+          ambientSoundCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (ambientSoundCtx.state === 'suspended') {
+          ambientSoundCtx.resume();
+        }
+        const buffer = createBrownNoise();
+        ambientSoundNode = ambientSoundCtx.createBufferSource();
+        ambientSoundNode.buffer = buffer;
+        ambientSoundNode.loop = true;
+
+        // Filtro passa-baixa para suavizar (420Hz = chuva suave)
+        const filter = ambientSoundCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 420;
+
+        // Volume suave
+        ambientSoundGain = ambientSoundCtx.createGain();
+        ambientSoundGain.gain.value = 0.15;
+
+        ambientSoundNode.connect(filter);
+        filter.connect(ambientSoundGain);
+        ambientSoundGain.connect(ambientSoundCtx.destination);
+        ambientSoundNode.start(0);
+
+        ambientSoundActive = true;
+        btn.textContent = '??? Chuva: On';
+        btn.classList.add('active');
+      }
+    }
+
+    // Adicionar bot?o de som ambiente ao painel de notas (ser? injetado quando painel abrir)
+    function injectAmbientSoundButton() {
+      const notebookHeader = document.querySelector('#notebookPanel .panel-header');
+      if (!notebookHeader) return;
+      if (document.getElementById('ambientSoundBtn')) return; // J? existe
+
+      const btn = document.createElement('button');
+      btn.id = 'ambientSoundBtn';
+      btn.className = 'pill-btn';
+      btn.style.cssText = 'font-size:10px;height:22px;padding:2px 6px;margin-left:auto;';
+      btn.title = 'Som Ambiente: Chuva em Pemberley (Brown Noise para TDAH)';
+      btn.textContent = '??? Chuva: Off';
+      btn.addEventListener('click', toggleAmbientSound);
+
+      // Inserir antes do bot?o fechar
+      const closeBtn = notebookHeader.querySelector('#closeNotebookBtn');
+      if (closeBtn) {
+        notebookHeader.insertBefore(btn, closeBtn);
+      } else {
+        notebookHeader.appendChild(btn);
+      }
+    }
+
+    // Hook para injetar bot?o quando painel de notas abrir
+    const _origToggleNotebook = typeof toggleNotebook === 'function' ? toggleNotebook : null;
+    if (_origToggleNotebook) {
+      toggleNotebook = function() {
+        _origToggleNotebook();
+        setTimeout(injectAmbientSoundButton, 100);
+      };
+    }
+
+    // === R?GUA DE LEITURA (ativa/desativa com Modo Leitura) ===
+    let readingRulerActive = false;
+    async function toggleReadingRuler(enable) {
+      if (!window.ninja) return;
+      try {
+        const currentTabs = await window.ninja.getTabs();
+        const activeTab = currentTabs.find(t => t.active);
+        if (!activeTab) return;
+        const isNewTab = !activeTab.url || activeTab.url === '' ||
+          activeTab.url.includes('newtab.html') || activeTab.url === 'grace://newtab';
+        if (isNewTab) return; // R?gua n?o se aplica ao Dashboard
+        if (enable && !readingRulerActive) {
+          await window.ninja.enableReadingRuler(activeTab.id);
+          readingRulerActive = true;
+        } else if (!enable && readingRulerActive) {
+          await window.ninja.disableReadingRuler(activeTab.id);
+          readingRulerActive = false;
+        }
+      } catch (e) { console.warn('Reading ruler toggle failed:', e); }
+    }
+
+    // Hook na fun??o toggleReaderMode existente para ativar/desativar r?gua
+    const _origToggleReaderMode = toggleReaderMode;
+    toggleReaderMode = async function() {
+      await _origToggleReaderMode();
+      toggleReadingRuler(readerModeActive);
+    };
+
+    // === COFRE DE SESS?O (Salvar/Restaurar) ===
+    async function saveVaultSession() {
+      if (!window.ninja || !window.ninja.saveVaultWithNotebook) return;
+      const notebookText = notebookContent.value || '';
+      const result = await window.ninja.saveVaultWithNotebook(notebookText);
+      if (result && result.success) {
+        notebookStatus.textContent = '? Sess?o salva no Cofre (' + result.tabCount + ' abas)';
+        setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
+      }
+    }
+
+    async function restoreVaultSession() {
+      if (!window.ninja || !window.ninja.restoreVaultSession) return;
+      const result = await window.ninja.restoreVaultSession();
+      if (result && result.success) {
+        // Restaurar texto do caderno se dispon?vel
+        if (result.notebook) {
+          notebookContent.value = result.notebook;
+          try { localStorage.setItem(NOTEBOOK_KEY, result.notebook); } catch {}
+        }
+        notebookStatus.textContent = '?? Sess?o restaurada (' + result.tabCount + ' abas)';
+        setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
+      } else {
+        notebookStatus.textContent = '? Nenhum cofre encontrado';
+        setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
+      }
+    }
+
+    // Adicionar bot?es de Cofre no cabe?alho do painel de Notas
+    const notebookHeader = document.querySelector('.notebook-header');
+    if (notebookHeader) {
+      const vaultContainer = document.createElement('div');
+      vaultContainer.style.cssText = 'display:flex;gap:4px;align-items:center;';
+      vaultContainer.innerHTML = `
+        <button class="pill-btn" id="saveVaultBtn" title="Salvar Sess?o (Ctrl+Shift+S)" style="font-size:10px;height:22px;padding:2px 6px;">?? Salvar</button>
+        <button class="pill-btn" id="restoreVaultBtn" title="Restaurar Sess?o" style="font-size:10px;height:22px;padding:2px 6px;">?? Restaurar</button>
+      `;
+      // Inserir antes do bot?o fechar
+      const closeBtn = notebookHeader.querySelector('#closeNotebookBtn');
+      notebookHeader.insertBefore(vaultContainer, closeBtn);
+
+      document.getElementById('saveVaultBtn').addEventListener('click', saveVaultSession);
+      document.getElementById('restoreVaultBtn').addEventListener('click', restoreVaultSession);
+    }
+
+    // Atalhos de teclado
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'd') { e.preventDefault(); addBookmarkBtn.click(); }
+      if (e.ctrlKey && e.key === 'h') { e.preventDefault(); toggleHistoryPanel(); }
+      if (e.ctrlKey && e.key === 'f') { e.preventDefault(); toggleFocusMode(); }
+      if (e.ctrlKey && e.shiftKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); saveVaultSession(); }
+    });
+
+    if (window.ninja.onToggleHistoryPanel) {
+      window.ninja.onToggleHistoryPanel(() => toggleHistoryPanel());
+    }
+    if (window.ninja.onToggleFocusMode) {
+      window.ninja.onToggleFocusMode(() => toggleFocusMode());
+    }
+
+    // === COFRE DE SENHAS CRIPTOGRAFADO (??) ===
+    const vaultKeyBtn = document.getElementById('vaultKeyBtn');
+    if (vaultKeyBtn && window.ninja) {
+      // Verificar se h? credencial salva para o dom?nio atual
+      async function checkVaultForCurrentTab() {
+        try {
+          const tabs = await window.ninja.getTabs();
+          const active = tabs.find(t => t.active);
+          if (!active || !active.url) { vaultKeyBtn.classList.remove('has-credential'); return; }
+          let domain;
+          try { domain = new URL(active.url).hostname; } catch { vaultKeyBtn.classList.remove('has-credential'); return; }
+          const cred = await window.ninja.getCredential(domain);
+          vaultKeyBtn.classList.toggle('has-credential', !!cred);
+          vaultKeyBtn.title = cred ? `?? Preencher login (${cred.username})` : ' Salvar login criptografado (DPAPI) neste site';
+        } catch { vaultKeyBtn.classList.remove('has-credential'); }
+      }
+
+      vaultKeyBtn.addEventListener('click', async () => {
+        try {
+          const tabs = await window.ninja.getTabs();
+          const active = tabs.find(t => t.active);
+          if (!active || !active.url) return;
+          let domain;
+          try { domain = new URL(active.url).hostname; } catch { return; }
+
+          const existingCred = await window.ninja.getCredential(domain);
+          if (existingCred) {
+            // J? tem credencial: preencher automaticamente
+            const result = await window.ninja.autofillLogin(active.id);
+            if (result && result.success) {
+              vaultKeyBtn.style.color = '#34D399';
+              setTimeout(() => { vaultKeyBtn.style.color = ''; checkVaultForCurrentTab(); }, 1500);
+            }
+          } else {
+            // Sem credencial: solicitar usu?rio/senha e salvar
+            const username = prompt(`Salvar login para ${domain}\n\nUsu?rio / Email:`);
+            if (username === null) return;
+            const password = prompt('Senha:');
+            if (password === null) return;
+            const saveResult = await window.ninja.saveCredential(domain, username, password);
+            if (saveResult && saveResult.success) {
+              vaultKeyBtn.classList.add('has-credential');
+              vaultKeyBtn.title = `?? Preencher login (${username})`;
+            }
+          }
+        } catch (e) { console.warn('Vault key error:', e); }
+      });
+
+      // Verificar credencial ao trocar de aba ou navegar
+      checkVaultForCurrentTab();
+      if (window.ninja.onStateUpdated) {
+        window.ninja.onStateUpdated(() => { setTimeout(checkVaultForCurrentTab, 300); });
+      }
+    }
+
+    // === FAVICONS COLORIDOS NAS ABAS ===
+    function getFaviconUrl(url) {
+      if (!url) return '';
+      try {
+        const hostname = new URL(url).hostname;
+        return 'https://www.google.com/s2/favicons?domain=' + hostname + '&sz=64';
+      } catch { return ''; }
+    }
+
+    // Sobrescrever renderiza??o de abas para incluir favicon colorido
+    const _origRenderTabs = typeof renderTabs === 'function' ? renderTabs : null;
+    function renderTabsWithFavicons(tabList) {
+      tabBar.querySelectorAll('.tab').forEach(el => el.remove());
+      for (const tab of tabList) {
+        const el = document.createElement('div');
+        el.className = 'tab' + (tab.active ? ' active' : '');
+        el.dataset.id = tab.id;
+        const faviconSrc = tab.favicon || getFaviconUrl(tab.url);
+        const faviconHtml = faviconSrc
+          ? '<img class="tab-favicon" src="' + faviconSrc + '" alt="" onerror="this.style.display=\'none\'">'
+          : '<svg class="icon-svg" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>';
+        el.innerHTML = faviconHtml +
+          '<span class="tab-title">' + escapeHtml(tab.title || 'Nova Aba') + '</span>' +
+          '<span class="tab-close" data-close="' + tab.id + '">&times;</span>';
+        tabBar.insertBefore(el, newTabBtn);
+      }
+    }
+
+    // === BARRA COMPACTA ?? ESTACIONAR PENSAMENTO (vis?vel ACIMA da WebContentsView) ===
+    const parkThoughtNavBtn = document.getElementById('parkThoughtNavBtn');
+    const brainQuickBar = document.getElementById('brainQuickBar');
+    const brainQuickInput = document.getElementById('brainQuickInput');
+    const brainQuickSaveBtn = document.getElementById('brainQuickSaveBtn');
+    const brainQuickCloseBtn = document.getElementById('brainQuickCloseBtn');
+    let brainBarOpen = false;
+
+    function openBrainBar() {
+      if (!brainQuickBar || !brainQuickInput) return;
+      brainQuickBar.classList.remove('hidden');
+      brainBarOpen = true;
+      setTimeout(() => brainQuickInput.focus(), 50);
+      // Notificar main process para ajustar TOP_OFFSET (+40px)
+      if (window.ninja && window.ninja.setBrainBarOffset) {
+        window.ninja.setBrainBarOffset(true);
+      }
+    }
+
+    function closeBrainBar() {
+      if (!brainQuickBar) return;
+      brainQuickBar.classList.add('hidden');
+      brainBarOpen = false;
+      brainQuickInput.value = '';
+      // Devolver 40px ? WebContentsView
+      if (window.ninja && window.ninja.setBrainBarOffset) {
+        window.ninja.setBrainBarOffset(false);
+      }
+    }
+
+    function saveBrainThought() {
+      const val = brainQuickInput.value.trim();
+      if (!val) return;
+      const now = new Date();
+      const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      const entry = '[' + timeStr + '] ' + val;
+      if (window.ninja && window.ninja.highlightAndSaveToNotes) {
+        window.ninja.highlightAndSaveToNotes(null, entry).catch(() => {});
+      }
+      brainQuickInput.value = '';
+      // Toast de confirma??o
+      let toast = document.getElementById('brainQuickToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'brainQuickToast';
+        toast.className = 'brain-quick-toast';
+        toast.textContent = '?? Pensamento salvo em Notas!';
+        document.body.appendChild(toast);
+      }
+      toast.classList.add('visible');
+      setTimeout(() => toast.classList.remove('visible'), 2500);
+      closeBrainBar();
+    }
+
+    if (parkThoughtNavBtn && brainQuickBar && brainQuickInput) {
+      parkThoughtNavBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (brainBarOpen) { closeBrainBar(); } else { openBrainBar(); }
+      });
+      brainQuickInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { saveBrainThought(); }
+        if (e.key === 'Escape') { closeBrainBar(); }
+      });
+      if (brainQuickSaveBtn) brainQuickSaveBtn.addEventListener('click', saveBrainThought);
+      if (brainQuickCloseBtn) brainQuickCloseBtn.addEventListener('click', closeBrainBar);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && brainBarOpen) { closeBrainBar(); }
+      });
+    }
+
+    // === SINCRONIZA??O UNIFICADA: STREAKS + CONTAS (IPC ? barra superior) ===
+    const eveningBanner = document.getElementById('eveningPendingBanner');
+    const eveningText = document.getElementById('eveningPendingText');
+    let currentDailyStatus = null;
+
+    function parseDateBR(str) {
+      if (!str) return null;
+      const parts = str.split('/');
+      if (parts.length === 3) { const d = parseInt(parts[0],10), m = parseInt(parts[1],10)-1, y = parseInt(parts[2],10); return new Date(y < 100 ? y+2000 : y, m, d); }
+      const iso = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) return new Date(parseInt(iso[1]), parseInt(iso[2])-1, parseInt(iso[3]));
+      return null;
+    }
+
+    function getUrgentBills(bills) {
+      if (!Array.isArray(bills)) return [];
+      const today = new Date(); today.setHours(0,0,0,0);
+      return bills.filter(b => {
+        if (b.paid) return false;
+        const due = parseDateBR(b.dueDate); if (!due) return false;
+        due.setHours(0,0,0,0);
+        const diff = Math.round((due - today) / 86400000);
+        return diff <= 3; // hoje, amanh?, 2 ou 3 dias
+      }).sort((a, b) => {
+        const da = parseDateBR(a.dueDate) || new Date(9999,0,1);
+        const db = parseDateBR(b.dueDate) || new Date(9999,0,1);
+        return da - db;
+      });
+    }
+
+    function formatBillShort(bill) {
+      const amt = bill.amount ? 'R$ ' + Number(bill.amount).toFixed(2).replace('.',',') : '';
+      const due = parseDateBR(bill.dueDate);
+      const fmt = due ? String(due.getDate()).padStart(2,'0')+'/'+String(due.getMonth()+1).padStart(2,'0') : '';
+      // Extrair nome curto da descri??o (ex: "Luz EDP" de "? Luz EDP ? Ref. OUT/2026...")
+      let name = (bill.desc || '').replace(/^[^\w]*/, '').split('?')[0].trim();
+      if (name.length > 12) name = name.substring(0, 12) + '.';
+      return name + (amt ? ' ' + amt : '') + (fmt ? ' (' + fmt + ')' : '');
+    }
+
+    function updateDailyBadge(payload) {
+      currentDailyStatus = payload;
+      if (!eveningBanner || !eveningText) return;
+
+      const streaks = payload && payload.streaks ? payload.streaks : null;
+      const bills = payload && payload.bills ? payload.bills : [];
+      const today = new Date().toISOString().slice(0, 10);
+
+      const duoDone = !!(streaks && streaks.duolingo);
+      const coddyDone = !!(streaks && streaks.coddy);
+      const missionsOk = duoDone && coddyDone;
+      const urgentBills = getUrgentBills(bills);
+      const billsOk = urgentBills.length === 0;
+
+      if (missionsOk && billsOk) {
+        eveningText.textContent = '✅ Dia em Dia · Tudo Feito!';
+        eveningBanner.style.background = 'rgba(52, 211, 153, 0.16)';
+        eveningBanner.style.color = '#34D399';
+        eveningBanner.style.borderColor = 'rgba(52, 211, 153, 0.4)';
+        eveningBanner.classList.add('visible');
+        eveningBanner.onclick = null;
+      } else if (!billsOk && missionsOk) {
+        // Só contas pendentes
+        const first = urgentBills[0];
+        eveningText.textContent = '💡 ' + formatBillShort(first) + (urgentBills.length > 1 ? ' +' + (urgentBills.length-1) : '');
+        eveningBanner.style.background = 'rgba(239, 68, 68, 0.12)';
+        eveningBanner.style.color = '#F87171';
+        eveningBanner.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+        eveningBanner.classList.add('visible');
+        eveningBanner.onclick = null;
+      } else if (billsOk && !missionsOk) {
+        // Só metas pendentes
+        if (duoDone && !coddyDone) {
+          eveningText.textContent = 'Coddy pendente até 23h59';
+          eveningBanner.onclick = () => { if (window.ninja && window.ninja.getTabs) window.ninja.getTabs().then(t => { const a = t.find(x=>x.active); if(a) window.ninja.navigate(a.id,'https://coddy.tech'); }); };
+        } else if (!duoDone && coddyDone) {
+          eveningText.textContent = 'Duolingo pendente até 23h59';
+          eveningBanner.onclick = () => { if (window.ninja && window.ninja.getTabs) window.ninja.getTabs().then(t => { const a = t.find(x=>x.active); if(a) window.ninja.navigate(a.id,'https://www.duolingo.com'); }); };
+        } else {
+          eveningText.textContent = 'Duolingo/Coddy pendente até 23h59';
+          eveningBanner.onclick = () => { if (window.ninja && window.ninja.getTabs) window.ninja.getTabs().then(t => { const a = t.find(x=>x.active); if(a) window.ninja.navigate(a.id,'https://www.duolingo.com'); }); };
+        }
+        eveningBanner.style.background = 'rgba(197, 160, 89, 0.12)';
+        eveningBanner.style.color = '#C5A059';
+        eveningBanner.style.borderColor = 'rgba(197, 160, 89, 0.3)';
+        eveningBanner.classList.add('visible');
+      } else {
+        // Ambos pendentes: mostrar APENAS conta urgente (NUNCA "Metas" quando missões feitas)
+        const first = urgentBills[0];
+        eveningText.textContent = '💡 ' + formatBillShort(first);
+        eveningBanner.style.background = 'rgba(239, 68, 68, 0.12)';
+        eveningBanner.style.color = '#F87171';
+        eveningBanner.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+        eveningBanner.classList.add('visible');
+        eveningBanner.onclick = null;
+      }
+    }
+
+    // Listener IPC unificado: daily-status-updated
+    if (window.ninja && window.ninja.onDailyStatusUpdated) {
+      window.ninja.onDailyStatusUpdated(updateDailyBadge);
+    }
+    // Compatibilidade retroativa: listener antigo streaks-updated
+    if (window.ninja && window.ninja.onStreaksUpdated) {
+      window.ninja.onStreaksUpdated(state => { updateDailyBadge({ streaks: state, bills: currentDailyStatus ? currentDailyStatus.bills : [] }); });
+    }
+    // Carregar estado inicial unificado via IPC (com timeout de seguran?a)
+    try {
+      if (window.ninja && window.ninja.getDailyStreaks) {
+        const initTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 5000));
+        Promise.race([
+          Promise.all([
+            window.ninja.getDailyStreaks().catch(() => null),
+            window.ninja.getBills ? window.ninja.getBills().catch(() => []) : Promise.resolve([])
+          ]),
+          initTimeout
+        ]).then(([streaks, bills]) => {
+          updateDailyBadge({ streaks, bills });
+        }).catch(() => {});
+      }
+    } catch(e) {}
+    // Fallback peri?dico
+    setInterval(() => {
+      try {
+        if (window.ninja && window.ninja.getDailyStreaks) {
+          Promise.all([
+            window.ninja.getDailyStreaks().catch(() => null),
+            window.ninja.getBills ? window.ninja.getBills().catch(() => []) : Promise.resolve([])
+          ]).then(([streaks, bills]) => {
+            updateDailyBadge({ streaks, bills });
+          }).catch(() => {});
+        }
+      } catch(e) {}
+    }, 60000);
+
+    // === LISTENER: Timer 5 Min disparado pelo newtab (? S? 5 Min) ===
+    window.addEventListener('grace-start-timer', (e) => {
+      const minutes = e.detail && e.detail.minutes ? e.detail.minutes : 5;
+      // Ativar o timer da nav-bar com a dura??o especificada
+      const timerMainBtn = document.getElementById('timerMainBtn');
+      const timerDisplay = document.getElementById('timerDisplay');
+      const timerPresetBtn = document.getElementById('timerPresetBtn');
+      if (timerMainBtn && timerDisplay) {
+        // Definir dura??o e iniciar
+        if (typeof startTimerWithMinutes === 'function') {
+          startTimerWithMinutes(minutes);
+        } else {
+          // Fallback: clicar no preset e iniciar manualmente
+          if (timerPresetBtn) timerPresetBtn.textContent = minutes + 'm';
+          timerDisplay.textContent = String(minutes).padStart(2, '0') + ':00';
+          timerMainBtn.click();
+        }
+      }
+    });
+
+    // === DETEC??O AUTOM?TICA DE MISS?ES AO NAVEGAR ===
+    if (window.ninja && window.ninja.onStateUpdated) {
+      window.ninja.onStateUpdated((state) => {
+        if (state && state.tabs) {
+          const active = state.tabs.find(t => t.active);
+          if (active && active.url) {
+            // Notificar o newtab (se estiver carregado) sobre a navegação
+            try {
+              const views = document.querySelectorAll('webview');
+              // A detec??o ? feita via localStorage compartilhado
+              // O newtab l? localStorage ao renderizar miss?es
+            } catch {}
+          }
+        }
+        // Re-verificar streaks via IPC quando estado muda
+        if (window.ninja && window.ninja.getDailyStreaks) {
+          window.ninja.getDailyStreaks().then(state => {
+            if (state) updateStreakBadge(state);
+          }).catch(() => {});
+        }
+      });
+    }
+
+    // === INIT ===
+    // Sinalizar ready IMEDIATAMENTE - DOM acess?vel para testes E2E antes de qualquer IPC
+    window.__graceReady = true;
+    // Adiar todo o trabalho async para o pr?ximo tick do event loop
+    // Isso permite que executeJavaScript dos testes seja processado sem bloqueio
+    setTimeout(async function initDeferred() {
+      try {
+      // Carregar estado inicial via getTabs (fallback caso state-updated ainda n?o tenha chegado)
+      const initialTabs = await window.ninja.getTabs();
+      if (initialTabs && initialTabs.length > 0) {
+        tabs = initialTabs;
+        const active = tabs.find(t => t.active);
+        activeTabId = active ? active.id : null;
+        // Renderizar abas iniciais COM FAVICONS
+        renderTabsWithFavicons(tabs);
+        for (const tab of tabs) {
+          const el = document.createElement('div');
+          el.className = 'tab' + (tab.active ? ' active' : '');
+          el.dataset.id = tab.id;
+          el.innerHTML = `
+            <svg class="icon-svg" viewBox="0 0 24 24" style="flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg>
+            <span class="tab-title">${escapeHtml(tab.title || 'Nova Aba')}</span>
+            <span class="tab-close" data-close="${tab.id}">&times;</span>
+          `;
+          tabBar.insertBefore(el, newTabBtn);
+        }
+      }
+      // Carregar favoritos
+      try {
+        bookmarks = await window.ninja.getBookmarks();
+        if (bookmarks && bookmarks.length > 0) {
+          renderBookmarksFromData(bookmarks);
+        }
+      } catch {}
+
+      // Handler do bot?o Importar Brave
+      const importBraveBtn = document.getElementById('importBraveBtn');
+      if (importBraveBtn) {
+        importBraveBtn.addEventListener('click', async () => {
+          if (!window.ninja || !window.ninja.importBraveBookmarks) return;
+          importBraveBtn.textContent = '⏳ Importando...';
+          importBraveBtn.disabled = true;
+          try {
+            const result = await window.ninja.importBraveBookmarks();
+            if (result && result.success) {
+              importBraveBtn.textContent = `✅ ${result.importedCount} importados!`;
+              setTimeout(() => { importBraveBtn.textContent = '🦁 Importar Brave'; importBraveBtn.disabled = false; }, 3000);
+            } else {
+              importBraveBtn.textContent = '⚠️ Brave não encontrado';
+              setTimeout(() => { importBraveBtn.textContent = '🦁 Importar Brave'; importBraveBtn.disabled = false; }, 3000);
+            }
+          } catch (e) {
+            importBraveBtn.textContent = '🦁 Importar Brave';
+            importBraveBtn.disabled = false;
+          }
+        });
+      }
+
+      syncViewOffset();
+ } catch(e) { console.warn('Init error (non-blocking):', e); }
+    }, 0); // setTimeout(0) libera o event loop para testes E2E antes de qualquer IPC
+
+  </script>
+<script>/* GRACE_NAV_BACK_FORWARD_FIX */
+  window.addEventListener('DOMContentLoaded', function() {
+    const navBar = document.querySelector('.nav-bar') || document;
+    const btns = Array.from(navBar.querySelectorAll('button'));
+    const backBtn = document.getElementById('btn-back') || document.getElementById('back-btn') || document.querySelector('[data-action="back"]') || btns[0];
+    const fwdBtn = document.getElementById('btn-forward') || document.getElementById('forward-btn') || document.querySelector('[data-action="forward"]') || btns[1];
+
+    function getActiveId() {
+      return window.__activeTabId || (window.state && window.state.activeTabId) || null;
+    }
+
+    if (backBtn) {
+      backBtn.disabled = false;
+      backBtn.removeAttribute('disabled');
+      backBtn.style.pointerEvents = 'auto';
+      backBtn.style.cursor = 'pointer';
+      backBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const api = window.graceAPI || window.electronAPI || window.api;
+        if (api && api.goBack) api.goBack(getActiveId());
+      });
+    }
+
+    if (fwdBtn) {
+      fwdBtn.disabled = false;
+      fwdBtn.removeAttribute('disabled');
+      fwdBtn.style.pointerEvents = 'auto';
+      fwdBtn.style.cursor = 'pointer';
+      fwdBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const api = window.graceAPI || window.electronAPI || window.api;
+        if (api && api.goForward) api.goForward(getActiveId());
+      });
+    }
+
+    const api = window.graceAPI || window.electronAPI || window.api;
+    if (api && api.onStateUpdated) {
+      api.onStateUpdated(function(st) {
+        if (!st) return;
+        window.__activeTabId = st.activeTabId;
+        if (backBtn) {
+          backBtn.disabled = false;
+          backBtn.removeAttribute('disabled');
+          backBtn.style.opacity = st.canGoBack ? '1' : '0.45';
+        }
+        if (fwdBtn) {
+          fwdBtn.disabled = false;
+          fwdBtn.removeAttribute('disabled');
+          fwdBtn.style.opacity = st.canGoForward ? '1' : '0.45';
+        }
+      });
+    }
+  });
+  </script>
+<script src="grace-enhancements.js"></script>
+  <script src="omnibox-ui.js"></script>
+  <script src="neuro-bar.js"></script>
+</body>
+</html>

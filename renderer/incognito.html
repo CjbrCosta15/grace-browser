@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Anônima — Grace Browser</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231b1628%27/%3E%3Cpath d=%27M16 5l2.6 7.4L26 15l-7.4 2.6L16 25l-2.6-7.4L6 15l7.4-2.6z%27 fill=%27%23c5a059%27/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --radius-md: 12px;
+      --accent-gold: #C5A059;
+      --accent-sage: #84A98C;
+      --text-primary: #F2EFE9;
+      --text-secondary: #C8C4BC;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at top, #1e1b2e 0%, #0d0e12 72%);
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 14px 16px 36px;
+      overflow-x: hidden;
+    }
+    .incog-wrap {
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    /* Relógio da Era Regência (medidas exatas do newtab.html) */
+    .ck { display: flex; align-items: center; gap: 14px; margin-top: 2px; }
+    .cf { width: 48px; height: 48px; flex-shrink: 0; }
+    .ct { display: flex; flex-direction: column; gap: 3px; text-align: left; }
+    .cm { font-family: Georgia, serif; font-size: 22px; color: #C5A059; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+    .cs { font-family: Georgia, serif; font-size: 14px; font-style: italic; color: #A0A4AB; }
+    /* Banner Razão e Sensibilidade (480x128 identico ao newtab.html) */
+    .bn {
+      position: relative;
+      display: block;
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 480px;
+      height: 128px;
+      min-height: 128px;
+      margin-top: 1px;
+      border-radius: 10px;
+      border: 1px solid rgba(197, 160, 89, .4);
+      overflow: hidden;
+    }
+    .bn::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 36px;
+      background: linear-gradient(to top, rgba(20, 16, 30, .75), transparent);
+      pointer-events: none;
+    }
+    .bn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 10%;
+      display: block;
+    }
+    /* Almanaque Sazonal (480px identico ao newtab.html) */
+    .almanac {
+      width: 100%;
+      max-width: 480px;
+      margin-top: 1px;
+      margin-bottom: 8px;
+      background: rgba(26, 22, 36, .88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(197, 160, 89, .25);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-family: Georgia, serif;
+      text-align: left;
+    }
+    .almanac-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .almanac-title { font-size: 13px; color: var(--accent-gold); font-weight: 600; letter-spacing: .5px; }
+    .almanac-nav { display: flex; align-items: center; gap: 6px; }
+    .almanac-nav button {
+      background: none;
+      border: 1px solid rgba(197, 160, 89, .3);
+      color: var(--accent-gold);
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .almanac-nav button:hover { background: rgba(197, 160, 89, .15); }
+    .almanac-month-label { font-size: 12px; color: var(--text-primary); min-width: 140px; text-align: center; }
+    .almanac-seal { font-size: 11px; color: var(--accent-gold); margin-bottom: 4px; font-style: italic; }
+    .almanac-section { margin-top: 4px; }
+    .almanac-section-title { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; opacity: .6; margin-bottom: 2px; }
+    .almanac-section-title.christ { color: var(--accent-gold); }
+    .almanac-section-title.austen { color: var(--accent-sage); }
+    .almanac-text { font-size: 11.5px; line-height: 1.45; color: var(--text-secondary); font-style: italic; }
+    .almanac-verse { font-size: 10px; color: var(--accent-gold); margin-top: 2px; opacity: .85; }
+    /* Card da Guia Anônima (alinhado em 480px) */
+    .card {
+      background: rgba(24, 24, 34, 0.9);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 480px;
+      padding: 18px 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .icon { font-size: 30px; margin-bottom: 6px; }
+    h1 { font-size: 19px; color: #f3e8ff; margin-bottom: 6px; }
+    .subtitle { font-size: 12px; color: #c4b5fd; margin-bottom: 16px; }
+    .search-box { display: flex; gap: 8px; margin-bottom: 16px; }
+    .search-box input {
+      flex: 1;
+      min-width: 0;
+      background: #12131a;
+      color: #fff;
+      border: 1px solid #a855f7;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+    .search-box button {
+      background: #9333ea;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 0 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .search-box button:hover { background: #7e22ce; }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      text-align: left;
+      font-size: 11.5px;
+      color: #9ca3af;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 14px;
+    }
+    .info-grid strong { color: #e9d5ff; display: block; margin-bottom: 5px; font-size: 11.5px; }
+    .info-grid ul { padding-left: 15px; line-height: 1.5; }
+      .grace-block-hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="incog-wrap">
+    <div class="ck">
+      <svg class="cf" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="#1A1D22" stroke="#C5A059" stroke-width="2"/>
+        <circle cx="50" cy="50" r="44" fill="none" stroke="#C5A059" stroke-width=".5" opacity=".4"/>
+        <line x1="50" y1="6" x2="50" y2="12" stroke="#C5A059" stroke-width="1.5" opacity=".8"/>
+        <line x1="50" y1="88" x2="50" y2="94" stroke="#C5A059" stroke-width="1.5" opacity=".8"/>
+        <line x1="6" y1="50" x2="12" y2="50" stroke="#C5A059" stroke-width="1.5" opacity=".8"/>
+        <line x1="88" y1="50" x2="94" y2="50" stroke="#C5A059" stroke-width="1.5" opacity=".8"/>
+        <text x="50" y="22" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">XII</text>
+        <text x="78" y="53" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">III</text>
+        <text x="50" y="84" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">VI</text>
+        <text x="22" y="53" text-anchor="middle" fill="#C5A059" font-family="Georgia,serif" font-size="8" font-weight="bold">IX</text>
+        <line id="hh" x1="50" y1="50" x2="50" y2="28" stroke="#C5A059" stroke-width="2.5" stroke-linecap="round"/>
+        <line id="mh" x1="50" y1="50" x2="50" y2="16" stroke="#F2EFE9" stroke-width="1.5" stroke-linecap="round"/>
+        <g id="sh">
+          <line x1="50" y1="58" x2="50" y2="12" stroke="#D4AF37" stroke-width=".8" stroke-linecap="round"/>
+          <circle cx="50" cy="50" r="2" fill="#D4AF37"/>
+        </g>
+      </svg>
+      <div class="ct">
+        <div class="cm" id="cm"></div>
+        <div class="cs" id="cs"></div>
+      </div>
+    </div>
+
+    <div class="bn"><img src="../assets/default-banner-calm.svg" alt="Grace Browser"></div>
+
+    <!-- Almanaque Sazonal dos 12 Meses: Cristo & Jane Austen (somente leitura em RAM) -->
+    <div class="almanac" id="seasonalAlmanac">
+      <div class="almanac-header">
+        <span class="almanac-title">📜 Almanaque do Mês</span>
+        <div class="almanac-nav">
+          <button id="almanacPrev" title="Mês anterior">‹</button>
+          <span class="almanac-month-label" id="almanacMonthLabel"></span>
+          <button id="almanacNext" title="Próximo mês">›</button>
+          <button id="almanacToday" title="Voltar ao mês atual" style="font-size:9px;width:auto;padding:0 6px;">Hoje</button>
+        </div>
+      </div>
+      <div class="almanac-seal" id="almanacSeal"></div>
+      <div class="almanac-section">
+        <div class="almanac-section-title christ">✝ Olhar de Cristo</div>
+        <div class="almanac-text" id="almanacChrist"></div>
+        <div class="almanac-verse" id="almanacVerse"></div>
+      </div>
+      <div class="almanac-section">
+        <div class="almanac-section-title austen">✒ Olhar de Jane Austen</div>
+        <div class="almanac-text" id="almanacAusten"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="icon">🕶️</div>
+      <h1>Você está em uma Guia Anônima</h1>
+      <p class="subtitle">Sessão isolada 100% em memória RAM (partição efêmera criptografada)</p>
+      <form class="search-box" id="incog-form">
+        <input type="text" id="incog-input" placeholder="Pesquisar de forma privada (DuckDuckGo) ou digitar URL..." />
+        <button type="submit">Ir</button>
+      </form>
+      <div class="info-grid">
+        <div>
+          <strong>O Grace Browser NÃO salva:</strong>
+          <ul>
+            <li>Seu histórico de navegação</li>
+            <li>Cookies e dados de sites após fechar</li>
+            <li>Informações inseridas em formulários</li>
+          </ul>
+        </div>
+        <div>
+          <strong>Proteções ativas nesta guia:</strong>
+          <ul>
+            <li>Partição temporária separada das abas comuns</li>
+            <li>Seus favoritos ficam disponíveis só para leitura</li>
+            <li>Limpeza total da RAM ao fechar a janela</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // === RELÓGIO DA ERA REGÊNCIA (100% em RAM) ===
+    var NW = ["zero","um","dois","três","quatro","cinco","seis","sete","oito","nove","dez","onze","doze","treze","catorze","quinze","dezesseis","dezessete","dezoito","dezenove"];
+    var TN = ["","","vinte","trinta","quarenta","cinquenta"];
+    function n2w(n) {
+      if (n < 20) return NW[n];
+      var t = Math.floor(n / 10), u = n % 10;
+      return u === 0 ? TN[t] : TN[t] + " e " + NW[u];
+    }
+    function gp(h) {
+      if (h >= 0 && h < 6) return "Madrugada";
+      if (h >= 6 && h < 12) return "Manhã";
+      if (h === 12) return "Meio-dia";
+      if (h > 12 && h < 18) return "Tarde";
+      return "Noite";
+    }
+    function uc() {
+      var now = new Date(), h24 = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+      document.getElementById("hh").setAttribute("transform", "rotate(" + (((h24 % 12) + m / 60) * 30) + ",50,50)");
+      document.getElementById("mh").setAttribute("transform", "rotate(" + ((m + s / 60) * 6) + ",50,50)");
+      document.getElementById("sh").setAttribute("transform", "rotate(" + (s * 6) + ",50,50)");
+      var cm = document.getElementById("cm"), cs = document.getElementById("cs");
+      if (h24 === 0 && m === 0) { cm.textContent = "Meia-noite"; cs.textContent = "Meia-noite em ponto"; return; }
+      if (h24 === 12 && m === 0) { cm.textContent = "Meio-dia"; cs.textContent = "Meio-dia em ponto"; return; }
+      var h12 = h24 % 12 || 12, hw, pp;
+      if (h12 === 1) { hw = "Uma"; pp = "da uma"; }
+      else if (h12 === 2) { hw = "Duas"; pp = "das duas"; }
+      else { hw = n2w(h12).charAt(0).toUpperCase() + n2w(h12).slice(1); pp = "das " + n2w(h12); }
+      var hl = h12 === 1 ? "hora" : "horas", mt, se;
+      if (m === 0) {
+        mt = hw + " " + hl; se = hw.toLowerCase() + " em ponto";
+      } else if (m === 1) {
+        mt = hw + " " + hl + " e um minuto"; se = "Um minuto passado " + pp;
+      } else if (m === 15) {
+        mt = "Um quarto passado " + pp; se = "Quinze minutos passados";
+      } else if (m === 30) {
+        mt = "Meia hora passada " + pp; se = "Trinta minutos passados";
+      } else if (m === 45) {
+        var nh = (h12 + 1) % 12 || 12;
+        mt = nh === 1 ? "Faltam quinze para a uma" : (nh === 2 ? "Faltam quinze para as duas" : "Faltam quinze para as " + n2w(nh));
+        se = "Quarenta e cinco minutos passados";
+      } else if (m === 59) {
+        var nh2 = (h12 + 1) % 12 || 12;
+        mt = nh2 === 1 ? "Falta um minuto para a uma" : (nh2 === 2 ? "Falta um minuto para as duas" : "Falta um minuto para as " + n2w(nh2));
+        se = nh2 === 1 ? "Um minuto para a uma" : (nh2 === 2 ? "Um minuto para as duas" : "Um minuto para as " + n2w(nh2));
+      } else {
+        mt = hw + " " + hl + " e " + n2w(m) + " minutos";
+        se = n2w(m).charAt(0).toUpperCase() + n2w(m).slice(1) + " minutos passados " + pp;
+      }
+      cm.textContent = mt;
+      cs.textContent = se + " · " + gp(h24);
+    }
+    uc();
+    setInterval(uc, 1000);
+
+    // === ALMANAQUE SAZONAL (somente leitura em RAM) ===
+    var ALMANAC_DATA=[
+     {month:'Janeiro',seal:'❄️ Janeiro · Novo Começo e Esperança',christ:'"Eis que faço novas todas as coisas." — Apocalipse 21:5.',verse:'Apocalipse 21:5',austen:'Em Mansfield Park, janeiro é o mês das resoluções silenciosas.'},
+     {month:'Fevereiro',seal:'💌 Fevereiro · Perseverança e Cartas Afetuosas',christ:'"Mas os que esperam no Senhor renovarão as suas forças." — Isaías 40:31.',verse:'Isaías 40:31',austen:'Em Razão e Sensibilidade, fevereiro traz as cartas ansiosas entre Elinor e Marianne.'},
+     {month:'Março',seal:'🌱 Março · Renovo e Graça Primaveril',christ:'"Porque eis que passo o inverno; a chuva passou e cessou." — Cântico 2:11.',verse:'Cântico 2:11-12',austen:'Em Orgulho e Preconceito, março marca as caminhadas pelos campos floridos.'},
+     {month:'Abril',seal:'✝️ Abril · Ressurreição e Primavera em Kent',christ:'"Eu sou a ressurreição e a vida." — João 11:25.',verse:'João 11:25',austen:'Em Orgulho e Preconceito, abril é o mês da visita a Hunsford e Rosings Park.'},
+     {month:'Maio',seal:'🌸 Maio · Flores de Pemberley e Louvor',christ:'"Considerai os lírios do campo." — Mateus 6:28.',verse:'Mateus 6:28-29',austen:'Em Orgulho e Preconceito, maio é quando Elizabeth visita Pemberley.'},
+     {month:'Junho',seal:'☀️ Junho · Luz do Verão e Caminhadas',christ:'"Eu sou a luz do mundo." — João 8:12.',verse:'João 8:12',austen:'Em Emma, junho traz as excursões a Box Hill.'},
+     {month:'Julho',seal:'🕊️ Julho · Refúgio e Paz nas Escrituras',christ:'"Vinde a mim, todos os que estais cansados." — Mateus 11:28.',verse:'Mateus 11:28',austen:'Em Persuasão, julho é o mês das leituras serenas em Lyme Regis.'},
+     {month:'Agosto',seal:'🌾 Agosto · Colheita e Generosidade',christ:'"Dai, e dar-se-vos-á." — Lucas 6:38.',verse:'Lucas 6:38',austen:'Em Emma, agosto é tempo de visitas caridosas aos pobres de Highbury.'},
+     {month:'Setembro',seal:'📚 Setembro · Sabedoria e Recomeço',christ:'"O temor do Senhor é o princípio da sabedoria." — Provérbios 9:10.',verse:'Provérbios 9:10',austen:'Em Mansfield Park, setembro marca o retorno às rotinas.'},
+     {month:'Outubro',seal:'🍁 Outubro · Brisa de Outono e Fé Inabalável',christ:'"Confia no Senhor de todo o teu coração." — Provérbios 3:5.',verse:'Provérbios 3:5-6',austen:'Em Persuasão, outubro traz as caminhadas sob árvores douradas.'},
+     {month:'Novembro',seal:'🍂 Novembro · Tempo de Gratidão e Recolhimento',christ:'"Coroas o ano com a tua bondade." — Salmos 65:11.',verse:'Salmos 65:11',austen:'Em Persuasão, novembro é o mês das leituras ao pé da lareira.'},
+     {month:'Dezembro',seal:'🎄 Dezembro · Advento de Cristo e Natal',christ:'"Um menino nos nasceu." — Isaías 9:6.',verse:'Isaías 9:6',austen:'Em Emma, o Natal reúne as famílias com hospitalidade e música.'}
+    ];
+    var currentAlmanacMonth = new Date().getMonth();
+    /* GRACE_SEASONAL_BANNER_V1_START */
+var ALMANAC_BANNERS = [{"src":"../assets/default-banner-calm.svg","posY":50,"alt":"Horizonte Calmo — Janeiro"},{"src":"../assets/default-banner-dusk.svg","posY":50,"alt":"Crepúsculo Sereno — Fevereiro"},{"src":"../assets/default-banner-garden.svg","posY":50,"alt":"Jardim Suave — Março"},{"src":"../assets/default-banner-garden.svg","posY":50,"alt":"Folhas e Ritmo — Abril"},{"src":"../assets/default-banner-calm.svg","posY":50,"alt":"Céu de Lavanda — Maio"},{"src":"../assets/default-banner-dusk.svg","posY":50,"alt":"Noite Tranquila — Junho"},{"src":"../assets/default-banner-garden.svg","posY":50,"alt":"Refúgio Verde — Julho"},{"src":"../assets/default-banner-hearth.svg","posY":50,"alt":"Luz Suave — Agosto"},{"src":"../assets/default-banner-calm.svg","posY":50,"alt":"Novo Ciclo — Setembro"},{"src":"../assets/default-banner-dusk.svg","posY":50,"alt":"Brisa Calma — Outubro"},{"src":"../assets/default-banner-hearth.svg","posY":50,"alt":"Recolhimento — Novembro"},{"src":"../assets/default-banner-hearth.svg","posY":50,"alt":"Luz Acolhedora — Dezembro"}];
+window.__graceCustomBanners = window.__graceCustomBanners || {};
+function updateAlmanacBanner(monthIdx) {
+  var img = document.querySelector(".bn img");
+  if (!img) return;
+  var base = ALMANAC_BANNERS[monthIdx] || ALMANAC_BANNERS[10];
+  var ov = window.__graceCustomBanners ? window.__graceCustomBanners[String(monthIdx)] : null;
+  var src = (ov && ov.src) ? ov.src : base.src;
+  var posY = (ov && typeof ov.posY === "number") ? ov.posY : (typeof base.posY === "number" ? base.posY : 10);
+  img.onerror = function() {
+    img.onerror = null;
+    img.setAttribute("src", "../assets/default-banner-calm.svg");
+    img.style.objectPosition = "center 10%";
+  };
+  img.style.objectPosition = "center " + posY + "%";
+  img.alt = base.alt || "Grace Browser";
+  if (img.getAttribute("src") !== src) img.setAttribute("src", src);
+}
+window.__graceApplyCustomBanners = function(map) {
+  window.__graceCustomBanners = (map && typeof map === "object") ? map : {};
+  updateAlmanacBanner(currentAlmanacMonth);
+};
+/* GRACE_SEASONAL_BANNER_V1_END */
+function renderAlmanac(monthIdx) {
+      if (monthIdx < 0) monthIdx = 11;
+      if (monthIdx > 11) monthIdx = 0;
+      currentAlmanacMonth = monthIdx;
+      var d = ALMANAC_DATA[monthIdx];
+      document.getElementById("almanacMonthLabel").textContent = d.month;
+      document.getElementById("almanacSeal").textContent = d.seal;
+      document.getElementById("almanacChrist").textContent = d.christ;
+      document.getElementById("almanacVerse").textContent = d.verse;
+      document.getElementById("almanacAusten").textContent = d.austen;
+  /* GRACE_BANNER_CALL */ updateAlmanacBanner(monthIdx);
+    }
+    renderAlmanac(currentAlmanacMonth);
+    document.getElementById("almanacPrev").addEventListener("click", function() { renderAlmanac(currentAlmanacMonth - 1); });
+    document.getElementById("almanacNext").addEventListener("click", function() { renderAlmanac(currentAlmanacMonth + 1); });
+    document.getElementById("almanacToday").addEventListener("click", function() { renderAlmanac(new Date().getMonth()); });
+    /* GRACE_INCOG_DASHBOARD_RO_START */
+    var ALMANAC_CALM_DATA = [{"month":"Janeiro","seal":"Janeiro · Começar no Seu Ritmo","main":"Um passo pequeno e claro vale mais do que um plano gigante e exaustivo.","note":"Escolha apenas uma prioridade real para hoje e proteja sua energia."},{"month":"Fevereiro","seal":"Fevereiro · Constância Gentil","main":"A rotina existe para sustentar você, não para pressionar você.","note":"Se algo sair do previsto, faça uma pausa curta antes de decidir o próximo passo."},{"month":"Março","seal":"Março · Clareza e Limites","main":"Reduzir ruído ao redor libera espaço mental para o que importa.","note":"Feche abas que não precisa agora e silencie estímulos desnecessários."},{"month":"Abril","seal":"Abril · Foco em Camadas","main":"Você não precisa terminar tudo de uma vez; começar por 5 minutos já muda a inércia.","note":"Divida uma tarefa grande em três ações concretas e visíveis."},{"month":"Maio","seal":"Maio · Descanso Sem Culpa","main":"Recuperação sensorial faz parte da produtividade, não é perda de tempo.","note":"Afaste-se da tela por alguns minutos sempre que sentir fadiga visual."},{"month":"Junho","seal":"Junho · Ambiente Previsível","main":"Quando o ambiente se adapta a você, sobra mais foco para criar e aprender.","note":"Ajuste luz quente, fonte calma ou régua de leitura conforme seu conforto."},{"month":"Julho","seal":"Julho · Pausa e Reorganização","main":"Desacelerar no meio do ano ajuda a enxergar o que realmente merece atenção.","note":"Revise seus favoritos e mantenha por perto só o que facilita seu dia."},{"month":"Agosto","seal":"Agosto · Passo por Passo","main":"Progresso real é feito de repetições calmas, não de pressa constante.","note":"Use a Âncora de Intenção para lembrar uma única tarefa por bloco."},{"month":"Setembro","seal":"Setembro · Novos Ciclos","main":"Recomeçar uma rotina é sinal de adaptação, não de falha.","note":"Valorize pequenas conclusões do dia antes de abrir novas frentes."},{"month":"Outubro","seal":"Outubro · Proteção Sensorial","main":"Respeitar seus limites visuais e sonoros é uma forma inteligente de cuidado.","note":"Ative Abas Silenciosas e Trava de Animações ao navegar em páginas agitadas."},{"month":"Novembro","seal":"Novembro · Essencialismo","main":"Menos elementos na tela significam menos decisões invisíveis para o cérebro.","note":"Oculte os blocos que não está usando hoje para manter o painel leve."},{"month":"Dezembro","seal":"Dezembro · Fechamento Tranquilo","main":"Encerre o ano valorizando o que você sustentou no seu próprio ritmo.","note":"Reserve tempo para interesses genuínos e silêncio reparador."}];
+    window.__graceDashPrefs = { blocks: { clock: true, banner: true, almanac: true }, almanacMode: "calm", customAlmanac: {} };
+    function __incApplyAlmanacMode(monthIdx) {
+      var prefs = window.__graceDashPrefs || {};
+      var mode = prefs.almanacMode || "calm";
+      var card = document.getElementById("seasonalAlmanac");
+      if (!card) return;
+      var showCard = (prefs.blocks ? prefs.blocks.almanac !== false : true) && mode !== "hidden";
+      card.classList.toggle("grace-block-hidden", !showCard);
+      var titleEl = card.querySelector(".almanac-title");
+      var sec1Title = card.querySelector(".almanac-section-title.christ");
+      var sec2Title = card.querySelector(".almanac-section-title.austen");
+      var sealEl = document.getElementById("almanacSeal");
+      var t1El = document.getElementById("almanacChrist");
+      var vEl = document.getElementById("almanacVerse");
+      var t2El = document.getElementById("almanacAusten");
+      var baseClassic = ALMANAC_DATA[monthIdx] || ALMANAC_DATA[0];
+      var baseCalm = ALMANAC_CALM_DATA[monthIdx] || ALMANAC_CALM_DATA[0];
+      if (mode === "classic") {
+        if (titleEl) titleEl.textContent = "\uD83D\uDCDC Almanaque do M\u00eas";
+        if (sec1Title) sec1Title.textContent = "\u271D Olhar de Cristo";
+        if (sec2Title) sec2Title.textContent = "\u2712 Olhar de Jane Austen";
+        if (sealEl) sealEl.textContent = baseClassic.seal;
+        if (t1El) t1El.textContent = baseClassic.christ;
+        if (vEl) { vEl.textContent = baseClassic.verse; vEl.style.display = ""; }
+        if (t2El) t2El.textContent = baseClassic.austen;
+      } else if (mode === "custom") {
+        var cu = (prefs.customAlmanac && prefs.customAlmanac[String(monthIdx)]) ? prefs.customAlmanac[String(monthIdx)] : null;
+        if (titleEl) titleEl.textContent = "\u2728 Minha \u00c2ncora do M\u00eas";
+        if (sec1Title) sec1Title.textContent = "FRASE / \u00c2NCORA";
+        if (sec2Title) sec2Title.textContent = "LEMBRETE / INTERESSE";
+        if (sealEl) sealEl.textContent = (cu && cu.seal) ? cu.seal : (baseClassic.month + " \u00b7 Personalizado");
+        if (t1El) t1El.textContent = (cu && cu.main) ? cu.main : baseCalm.main;
+        if (vEl) { vEl.textContent = ""; vEl.style.display = "none"; }
+        if (t2El) t2El.textContent = (cu && cu.note) ? cu.note : baseCalm.note;
+      } else {
+        if (titleEl) titleEl.textContent = "\uD83C\uDF3F \u00c2ncora do M\u00eas";
+        if (sec1Title) sec1Title.textContent = "RITMO & CLAREZA";
+        if (sec2Title) sec2Title.textContent = "PR\u00c1TICA GENTIL";
+        if (sealEl) sealEl.textContent = baseCalm.seal;
+        if (t1El) t1El.textContent = baseCalm.main;
+        if (vEl) { vEl.textContent = ""; vEl.style.display = "none"; }
+        if (t2El) t2El.textContent = baseCalm.note;
+      }
+    }
+    window.__graceApplyDashboardPrefs = function(prefs) {
+      window.__graceDashPrefs = (prefs && typeof prefs === "object") ? prefs : {};
+      var b = window.__graceDashPrefs.blocks || {};
+      var ck = document.querySelector(".ck");
+      var bn = document.querySelector(".bn");
+      if (ck) ck.classList.toggle("grace-block-hidden", b.clock === false);
+      if (bn) bn.classList.toggle("grace-block-hidden", b.banner === false);
+      __incApplyAlmanacMode(currentAlmanacMonth);
+    };
+    (function hookIncRender() {
+      var origIncRender = renderAlmanac;
+      renderAlmanac = function(monthIdx) {
+        origIncRender(monthIdx);
+        __incApplyAlmanacMode(currentAlmanacMonth);
+      };
+      __incApplyAlmanacMode(currentAlmanacMonth);
+    })();
+    /* GRACE_INCOG_DASHBOARD_RO_END */
+
+    // === BUSCA PRIVADA (DuckDuckGo / URL direta) ===
+    document.getElementById("incog-form").addEventListener("submit", function(e) {
+      e.preventDefault();
+      var val = document.getElementById("incog-input").value.trim();
+      if (!val) return;
+      var low = val.toLowerCase();
+      if (low.startsWith("http://") || low.startsWith("https://") || low.startsWith("file://")) {
+        window.location.href = val;
+      } else if (val.indexOf(".") !== -1 && val.indexOf(" ") === -1) {
+        window.location.href = "https://" + val;
+      } else {
+        window.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(val);
+      }
+    });
+  </script>
+</body>
+</html>

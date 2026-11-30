@@ -1,0 +1,12 @@
+node_modules/
+dist/
+out/
+build/
+dev-data/
+qa-data/
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+# Doc baseline pre-higienizacao (manter local ate atualizar v2)
+docs/Manual-Tecnico-Grace-Browser.docx

@@ -1,0 +1,185 @@
+/* Tema: Cristo Jesus (KJV) + Jane Austen + Design Apple
+   Paleta escura acolhedora para TDAH / Hiperfoco / TEA
+   Zero animações bruscas, contraste WCAG AA garantido */
+
+:root {
+  /* Fundo e superfícies — Carvão Suave estilo macOS Cupertino */
+  --bg-deep: #121417;
+  --bg-surface: #1A1D22;
+  --bg-elevated: #22262E;
+  --bg-hover: rgba(255, 255, 255, 0.06);
+  --bg-active: rgba(255, 255, 255, 0.10);
+
+  /* Texto — Marfim Pergaminho para leitura prolongada */
+  --text-primary: #F2EFE9;
+  --text-secondary: #A0A4AB;
+  --text-disabled: #5A5E66;
+
+  /* Destaques — Ouro Antigo (KJV) e Verde Sálvia (Austen) */
+  --accent-gold: #C5A059;
+  --accent-sage: #6E8F80;
+  --accent: var(--accent-gold);
+  --accent-subtle: rgba(197, 160, 89, 0.12);
+
+  /* Bordas ultrafinas estilo Apple */
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  /* Espaçamento */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 20px;
+  --space-xl: 32px;
+
+  /* Raios arredondados estilo Apple */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  /* Tipografia */
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-serif: "Georgia", "Garamond", "Times New Roman", serif;
+  --font-size-xs: 11px;
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+  --font-size-clock: 64px;
+}
+
+/* Reset global — zero animação brusca para conforto sensorial */
+*, *::before, *::after {
+  box-sizing: border-box;
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Inputs estilo Apple */
+input[type="text"], input[type="search"] {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-sm);
+  padding: var(--space-sm) var(--space-md);
+  outline: none;
+}
+
+input[type="text"]:focus, input[type="search"]:focus {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 0 3px var(--accent-subtle);
+}
+
+input::placeholder {
+  color: var(--text-disabled);
+}
+
+/* Botões estilo Apple */
+button, .icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-sm);
+  border-radius: var(--radius-sm);
+  padding: var(--space-xs) var(--space-sm);
+}
+
+button:hover:not(:disabled), .icon-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+button:active:not(:disabled), .icon-btn:active:not(:disabled) {
+  background: var(--bg-active);
+}
+
+button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Scrollbar minimalista estilo macOS */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Seleção de texto suave */
+::selection {
+  background: var(--accent-subtle);
+  color: var(--text-primary);
+}
+
+/* Tipografia serifada para conteúdo bíblico/literário */
+.font-serif {
+  font-family: var(--font-serif);
+}
+
+/* Destaque dourado para referências bíblicas */
+.text-gold {
+  color: var(--accent-gold);
+}
+
+/* Destaque verde sálvia para citações literárias */
+.text-sage {
+  color: var(--accent-sage);
+}
+
+/* Cartões estilo Apple com borda ultrafina */
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-lg);
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Links sutis */
+a {
+  color: var(--accent-gold);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Foco visível para acessibilidade */
+:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}

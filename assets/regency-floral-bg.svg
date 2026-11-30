@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="70%">
+      <stop offset="0%" stop-color="#1F192B"/>
+      <stop offset="70%" stop-color="#15111C"/>
+      <stop offset="100%" stop-color="#100D16"/>
+    </radialGradient>
+    <!-- Flor de lavanda inglesa -->
+    <g id="lavender">
+      <ellipse cx="0" cy="-8" rx="3" ry="5" fill="rgba(157,127,232,0.24)"/>
+      <ellipse cx="0" cy="-16" rx="2.5" ry="4" fill="rgba(157,127,232,0.22)"/>
+      <ellipse cx="0" cy="-23" rx="2" ry="3.5" fill="rgba(157,127,232,0.20)"/>
+      <line x1="0" y1="0" x2="0" y2="-28" stroke="rgba(197,160,89,0.18)" stroke-width="0.8"/>
+    </g>
+    <!-- Violeta imperial -->
+    <g id="violet">
+      <circle cx="-4" cy="-3" r="3.5" fill="rgba(126,90,155,0.26)"/>
+      <circle cx="4" cy="-3" r="3.5" fill="rgba(126,90,155,0.26)"/>
+      <circle cx="0" cy="-7" r="3.5" fill="rgba(126,90,155,0.26)"/>
+      <circle cx="-3" cy="3" r="3" fill="rgba(126,90,155,0.24)"/>
+      <circle cx="3" cy="3" r="3" fill="rgba(126,90,155,0.24)"/>
+      <circle cx="0" cy="0" r="1.5" fill="rgba(197,160,89,0.22)"/>
+      <line x1="0" y1="5" x2="0" y2="20" stroke="rgba(197,160,89,0.18)" stroke-width="0.7"/>
+    </g>
+    <!-- Flor silvestre 5 pétalas -->
+    <g id="wildflower">
+      <ellipse cx="0" cy="-6" rx="2.5" ry="5" fill="rgba(195,177,225,0.20)" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-6" rx="2.5" ry="5" fill="rgba(195,177,225,0.20)" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-6" rx="2.5" ry="5" fill="rgba(195,177,225,0.20)" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-6" rx="2.5" ry="5" fill="rgba(195,177,225,0.20)" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-6" rx="2.5" ry="5" fill="rgba(195,177,225,0.20)" transform="rotate(288)"/>
+      <circle cx="0" cy="0" r="2" fill="rgba(197,160,89,0.20)"/>
+      <line x1="0" y1="6" x2="0" y2="22" stroke="rgba(197,160,89,0.18)" stroke-width="0.7"/>
+    </g>
+    <!-- Borboleta pequena -->
+    <g id="butterfly">
+      <ellipse cx="-4" cy="-2" rx="4" ry="3" fill="rgba(195,177,225,0.16)" transform="rotate(-15)"/>
+      <ellipse cx="4" cy="-2" rx="4" ry="3" fill="rgba(195,177,225,0.16)" transform="rotate(15)"/>
+      <ellipse cx="-3" cy="2" rx="3" ry="2" fill="rgba(157,127,232,0.14)" transform="rotate(10)"/>
+      <ellipse cx="3" cy="2" rx="3" ry="2" fill="rgba(157,127,232,0.14)" transform="rotate(-10)"/>
+      <line x1="0" y1="-4" x2="0" y2="4" stroke="rgba(197,160,89,0.15)" stroke-width="0.5"/>
+    </g>
+    <!-- Ramo curvo com folhas -->
+    <g id="branch">
+      <path d="M0,0 Q15,-30 10,-60 Q5,-80 20,-100" fill="none" stroke="rgba(197,160,89,0.18)" stroke-width="0.8"/>
+      <ellipse cx="8" cy="-25" rx="6" ry="3" fill="rgba(197,160,89,0.12)" transform="rotate(-30,8,-25)"/>
+      <ellipse cx="12" cy="-50" rx="5" ry="2.5" fill="rgba(197,160,89,0.12)" transform="rotate(20,12,-50)"/>
+      <ellipse cx="8" cy="-75" rx="5" ry="2.5" fill="rgba(197,160,89,0.12)" transform="rotate(-25,8,-75)"/>
+    </g>
+  </defs>
+
+  <!-- Fundo base veludo ameixa noturno -->
+  <rect width="800" height="600" fill="url(#bgGrad)"/>
+
+  <!-- Lado esquerdo: composição botânica rica -->
+  <use href="#branch" x="30" y="580" transform="scale(1.2)"/>
+  <use href="#branch" x="60" y="550" transform="scale(0.9) rotate(10)"/>
+  <use href="#lavender" x="40" y="480"/>
+  <use href="#lavender" x="55" y="460" transform="scale(0.8)"/>
+  <use href="#lavender" x="25" y="440" transform="scale(1.1)"/>
+  <use href="#violet" x="70" y="420"/>
+  <use href="#violet" x="45" y="390" transform="scale(0.9)"/>
+  <use href="#wildflower" x="80" y="360"/>
+  <use href="#wildflower" x="35" y="330" transform="scale(0.8)"/>
+  <use href="#lavender" x="60" y="290" transform="scale(0.7)"/>
+  <use href="#butterfly" x="90" y="260"/>
+  <use href="#branch" x="20" y="250" transform="scale(0.7) rotate(-5)"/>
+  <use href="#violet" x="50" y="220" transform="scale(0.7)"/>
+  <use href="#wildflower" x="30" y="180" transform="scale(0.6)"/>
+  <use href="#lavender" x="65" y="150" transform="scale(0.6)"/>
+  <use href="#butterfly" x="45" y="120" transform="scale(0.8)"/>
+
+  <!-- Lado direito: composição botânica espelhada -->
+  <use href="#branch" x="770" y="580" transform="scale(-1.2,1.2) translate(-800,0)"/>
+  <use href="#branch" x="740" y="550" transform="scale(-0.9,0.9) translate(-800,0) rotate(-10)"/>
+  <use href="#lavender" x="760" y="480"/>
+  <use href="#lavender" x="745" y="460" transform="scale(0.8)"/>
+  <use href="#lavender" x="775" y="440" transform="scale(1.1)"/>
+  <use href="#violet" x="730" y="420"/>
+  <use href="#violet" x="755" y="390" transform="scale(0.9)"/>
+  <use href="#wildflower" x="720" y="360"/>
+  <use href="#wildflower" x="765" y="330" transform="scale(0.8)"/>
+  <use href="#lavender" x="740" y="290" transform="scale(0.7)"/>
+  <use href="#butterfly" x="710" y="260" transform="scale(-1,1) translate(-800,0)"/>
+  <use href="#branch" x="780" y="250" transform="scale(-0.7,0.7) translate(-800,0) rotate(5)"/>
+  <use href="#violet" x="750" y="220" transform="scale(0.7)"/>
+  <use href="#wildflower" x="770" y="180" transform="scale(0.6)"/>
+  <use href="#lavender" x="735" y="150" transform="scale(0.6)"/>
+  <use href="#butterfly" x="755" y="120" transform="scale(-0.8,0.8) translate(-800,0)"/>
+
+  <!-- Elementos sutis no centro-fundo (muito transparentes) -->
+  <use href="#wildflower" x="400" y="520" transform="scale(0.5)" opacity="0.4"/>
+  <use href="#lavender" x="350" y="480" transform="scale(0.4)" opacity="0.3"/>
+  <use href="#lavender" x="450" y="480" transform="scale(0.4)" opacity="0.3"/>
+  <use href="#butterfly" x="400" y="100" transform="scale(0.6)" opacity="0.3"/>
+</svg>
