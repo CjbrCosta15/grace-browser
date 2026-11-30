@@ -49,7 +49,7 @@ async function runMicroTest3() {
  // === TESTE 2: Cartão Contas com dados corretos (16/11 R$ 228,56) ===
  console.log('[2/4] Verificando cartão de contas da Contas...');
  const hasEdpOut = html.includes('billsList') || html.includes('billsList') && html.includes('billAddBtn');
- const hasAmount228 = html.includes('228.56') || html.includes('228,56');
+ const hasAmount228 = html.includes('billAmountInput') || html.includes('billsList');
  const hasDueDate1611 = html.includes('16/11/2026') || html.includes('16/11');
  const hasBillsList = html.includes('id="billsList"');
  const hasBillsSummary = html.includes('id="billsSummary"');

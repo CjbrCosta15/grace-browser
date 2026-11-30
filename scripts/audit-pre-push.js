@@ -7,7 +7,7 @@ const SKIP_DIRS = new Set(['node_modules', 'dist', 'out', 'build', '.git', 'dev-
 const CHECK_EXTS = new Set(['.js', '.mjs', '.cjs', '.html', '.css', '.json', '.md', '.txt', '.yml', '.yaml']);
 
 const FORBIDDEN_RE = [
-  { name: 'UC/EDP pessoal',     re: /(000120164900499|edponline|edp-out|edp-nov)/i },
+  { name: 'UC/EDP pessoal',     re: /(000120164900499|edponline|edp-out|edp-nov|GRACE_BILLS_QA_FIX|228\.56|OUT\/20|Luz\s*EDP)/i },
   { name: 'Modulo entrevista',  re: /(Entrevista\s*EN|interview-window|interview-prep)/i },
   { name: 'Legado ninja',       re: /(ninja-browser|C:\\Users\\Win\\clones)/i },
   { name: 'Assets terceiros',   re: /(akatsuki|uchiha|razao-e-sensibilidade|banner-lead-me-lord|banner-a-thousand-years)/i }

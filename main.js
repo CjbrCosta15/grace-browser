@@ -1148,8 +1148,8 @@ ipcMain.handle('set-reader-mode', (e, tabId, css) => {
 
 // === IPC — SINCRONIZAÇÃƒO DE STREAKS DIÁRIAS (newtab â†” barra superior) ===
 const os = require('os');
-const DAILY_STREAKS_PATH = path.join(os.homedir(), 'AppData', 'Roaming', 'grace-browser', 'daily-streaks.json');
-const BILLS_PATH = path.join(os.homedir(), 'AppData', 'Roaming', 'grace-browser', 'grace-bills.json');
+const DAILY_STREAKS_PATH = path.join(app.getPath('userData'), 'daily-streaks.json');
+const BILLS_PATH = path.join(app.getPath('userData'), 'grace-bills.json');
 
 function loadDailyStreaks() {
   try {

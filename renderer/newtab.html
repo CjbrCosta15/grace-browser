@@ -200,53 +200,7 @@ body.period-evening::after,body.period-night::after{content:'';position:fixed;in
 .dcp-save-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px}
 .dcp-status{font-size:10px;color:#84a98c}
 /* GRACE_MODULAR_PANEL_CSS_END */
-</style><script>/* GRACE_BILLS_QA_FIX */
-    (function(){
-      try {
-        for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i);
-          var v = localStorage.getItem(k);
-          if (v && (v.indexOf('228.56') !== -1 || v.indexOf('OUT/20') !== -1)) {
-            var data = JSON.parse(v);
-            var changed = false;
-            if (Array.isArray(data)) {
-              data.forEach(function(item) {
-                if (item && (String(item.amount) === '228.56' || (item.desc && item.desc.indexOf('OUT/20') !== -1) || (item.title && item.title.indexOf('OUT/20') !== -1))) {
-                  if (!item.paid) { item.paid = true; changed = true; }
-                }
-              });
-            } else if (data && Array.isArray(data.bills)) {
-              data.bills.forEach(function(item) {
-                if (item && (String(item.amount) === '228.56' || (item.desc && item.desc.indexOf('OUT/20') !== -1))) {
-                  if (!item.paid) { item.paid = true; changed = true; }
-                }
-              });
-            }
-            if (changed) localStorage.setItem(k, JSON.stringify(data));
-          }
-        }
-      } catch(e) {}
-      window.addEventListener('DOMContentLoaded', function() {
-        setTimeout(function() {
-          document.querySelectorAll('button, span, div').forEach(function(el) {
-            if (el.children.length === 0 && el.textContent && el.textContent.indexOf('??') !== -1) {
-              el.textContent = el.textContent.replace(/\?\?\s*/g, '');
-            }
-          });
-          // Atualizar pilula superior de contas pendentes
-          document.querySelectorAll('div, span, button').forEach(function(el) {
-            if (el.children.length <= 2 && el.textContent && el.textContent.indexOf('EDP - OUT/20') !== -1 && el.textContent.indexOf('228,56') !== -1) {
-              el.textContent = ' EDP - OUT/20 PAGO (R$ 228,56)';
-              el.style.background = 'rgba(16, 185, 129, 0.18)';
-              el.style.borderColor = 'rgba(16, 185, 129, 0.45)';
-              el.style.color = '#34d399';
-            }
-          });
-        }, 150);
-      });
-    })();
-    </script>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231b1628%27/%3E%3Cpath d=%27M16 5l2.6 7.4L26 15l-7.4 2.6L16 25l-2.6-7.4L6 15l7.4-2.6z%27 fill=%27%23c5a059%27/%3E%3C/svg%3E">
+</style>  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231b1628%27/%3E%3Cpath d=%27M16 5l2.6 7.4L26 15l-7.4 2.6L16 25l-2.6-7.4L6 15l7.4-2.6z%27 fill=%27%23c5a059%27/%3E%3C/svg%3E">
 </head><body class="t-l">
 <svg style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="p" width="260" height="260" patternUnits="userSpaceOnUse">
 <path d="M20,240Q60,180 50,120Q40,60 80,20" fill="none" stroke="var(--gs)" stroke-width="1.8" opacity=".4"/>

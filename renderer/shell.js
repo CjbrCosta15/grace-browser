@@ -1202,7 +1202,7 @@ let tabs = [];
       const amt = bill.amount ? 'R$ ' + Number(bill.amount).toFixed(2).replace('.',',') : '';
       const due = parseDateBR(bill.dueDate);
       const fmt = due ? String(due.getDate()).padStart(2,'0')+'/'+String(due.getMonth()+1).padStart(2,'0') : '';
-      // Extrair nome curto da descrição (ex: "Luz EDP" de "⚡ Luz EDP – Ref. OUT/2026...")
+      // Extrair nome curto da descrição (ex: "Internet" de "Conta de Internet")
       let name = (bill.desc || '').replace(/^[^\w]*/, '').split('–')[0].trim();
       if (name.length > 12) name = name.substring(0, 12) + '.';
       return name + (amt ? ' ' + amt : '') + (fmt ? ' (' + fmt + ')' : '');
