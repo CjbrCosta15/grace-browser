@@ -919,9 +919,11 @@ function createTabView(id, url, isActive) {
     Menu.buildFromTemplate(template).popup();
   });
 
-  view.webContents.on('did-fail-load', (e, errorCode, errorDescription, validatedURL) => {
+  view.webContents.on('did-fail-load', (e, errorCode, errorDescription, validatedURL, isMainFrame) => {
     if (errorCode === -3 || errorCode === -27) return;
-    const errorPageUrl = `file://${path.join(__dirname, 'renderer', 'error-offline.html')}?url=${encodeURIComponent(validatedURL || '')}`;
+    console.warn('[Grace Net] did-fail-load:', { errorCode, errorDescription, validatedURL, isMainFrame });
+    if (isMainFrame === false) return;
+    const errorPageUrl = `file://${path.join(__dirname, 'renderer', 'error-offline.html')}?url=${encodeURIComponent(validatedURL || '')}&code=${encodeURIComponent(String(errorCode))}&desc=${encodeURIComponent(String(errorDescription || ''))}`;
     view.webContents.loadURL(errorPageUrl);
   });
 
@@ -2569,6 +2571,12 @@ app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) creat
           lowerUrl.includes('appleid.apple.com') ||
           lowerUrl.includes('github.com/login') ||
           lowerUrl.includes('microsoftonline.com') ||
+          lowerUrl.includes('accounts.sap.com') ||
+          lowerUrl.includes('hana.ondemand.com') ||
+          lowerUrl.includes('/saml2') ||
+          lowerUrl.includes('saml') ||
+          lowerUrl.includes('/sso') ||
+          lowerUrl.includes('login') ||
           lowerUrl.includes('oauth') ||
           lowerUrl.includes('signin') ||
           lowerUrl.includes('auth');
