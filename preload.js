@@ -17,6 +17,7 @@ contextBridge.exposeInMainWorld('ninja', {
   addBookmark: (bookmark) => ipcRenderer.invoke('add-bookmark', bookmark),
   removeBookmark: (id) => ipcRenderer.invoke('remove-bookmark', id),
   reorderBookmarks: (orderedIds) => ipcRenderer.invoke('reorder-bookmarks', orderedIds),
+  showBookmarksOverflow: (extras, x, y) => ipcRenderer.invoke('show-bookmarks-overflow', { extras, x, y }),
 
   // Histórico
   getHistory: () => ipcRenderer.invoke('get-history'),

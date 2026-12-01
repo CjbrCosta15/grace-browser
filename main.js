@@ -122,6 +122,64 @@ function saveState(s) {
   safeWriteJSON(DATA_PATH, sanitized);
 }
 
+function normalizeBookmarkUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    const pathname = u.pathname.replace(/\/+$/, '') || '';
+    return `${u.protocol.toLowerCase()}//${u.hostname.toLowerCase()}${u.port ? ':' + u.port : ''}${pathname}${u.search}${u.hash}`;
+  } catch {
+    return '';
+  }
+}
+
+function dedupeBookmarks(list) {
+  const seen = new Set();
+  const result = [];
+  let changed = false;
+  for (const item of list) {
+    if (!item || typeof item.url !== 'string') { changed = true; continue; }
+    const norm = normalizeBookmarkUrl(item.url);
+    if (!norm) { changed = true; continue; }
+    if (seen.has(norm)) { changed = true; continue; }
+    seen.add(norm);
+    result.push(item);
+  }
+  return { result, changed };
+}
+
+function normalizeBookmarkUrl(rawUrl) {
+  if (typeof rawUrl !== 'string') return '';
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return '';
+  try {
+    const u = new URL(trimmed);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+    const pathname = u.pathname.replace(/\/+$/, '') || '';
+    return `${u.protocol.toLowerCase()}//${u.hostname.toLowerCase()}${u.port ? ':' + u.port : ''}${pathname}${u.search}${u.hash}`;
+  } catch {
+    return '';
+  }
+}
+
+function dedupeBookmarks(list) {
+  const seen = new Set();
+  const result = [];
+  let changed = false;
+  for (const item of list) {
+    if (!item || typeof item.url !== 'string') { changed = true; continue; }
+    const norm = normalizeBookmarkUrl(item.url);
+    if (!norm) { changed = true; continue; }
+    if (seen.has(norm)) { changed = true; continue; }
+    seen.add(norm);
+    result.push(item);
+  }
+  return { result, changed };
+}
+
 function loadBookmarks() {
   const defaults = [
     { id: 1, title: 'B\u00edblia King James', url: 'https://www.kingjamesbibleonline.org' },
@@ -131,18 +189,22 @@ function loadBookmarks() {
   ];
   try {
     if (fs.existsSync(BOOKMARKS_PATH)) {
-      const data = JSON.parse(fs.readFileSync(BOOKMARKS_PATH, 'utf8'));
-      if (!Array.isArray(data) || data.length === 0) {
+      const rawData = JSON.parse(fs.readFileSync(BOOKMARKS_PATH, 'utf8'));
+      if (!Array.isArray(rawData) || rawData.length === 0) {
         saveBookmarks(defaults);
         return defaults;
       }
-      // Garantir que os 4 favoritos padrão estejam sempre presentes (mesclar se faltar algum)
-      const existingUrls = new Set(data.map(b => b.url));
-      let nextId = data.length > 0 ? Math.max(...data.map(b => b.id)) + 1 : 1;
-      let changed = false;
+      const deduped = dedupeBookmarks(rawData);
+      const data = deduped.result;
+      let changed = deduped.changed;
+      // Garantir que os 4 favoritos padrao estejam sempre presentes (comparando URL normalizada)
+      const existingUrls = new Set(data.map(b => normalizeBookmarkUrl(b.url)));
+      let nextId = data.length > 0 ? Math.max(...data.map(b => Number(b.id) || 0)) + 1 : 1;
       for (const def of defaults) {
-        if (!existingUrls.has(def.url)) {
+        const defNorm = normalizeBookmarkUrl(def.url);
+        if (!existingUrls.has(defNorm)) {
           data.push({ ...def, id: nextId++ });
+          existingUrls.add(defNorm);
           changed = true;
         }
       }
@@ -1089,9 +1151,17 @@ ipcMain.handle('reload', (e, id) => {
 ipcMain.handle('get-bookmarks', () => loadBookmarks());
 
 ipcMain.handle('add-bookmark', (e, bookmark) => {
+  if (!bookmark || typeof bookmark.url !== 'string') return { skipped: true, reason: 'invalid_url' };
+  const normUrl = normalizeBookmarkUrl(bookmark.url);
+  if (!normUrl) return { skipped: true, reason: 'unsupported_scheme' };
   const bookmarks = loadBookmarks();
-  const id = bookmarks.length > 0 ? Math.max(...bookmarks.map(b => b.id)) + 1 : 1;
-  const nb = { id, title: bookmark.title || 'Sem título', url: bookmark.url };
+  const existing = bookmarks.find(b => normalizeBookmarkUrl(b.url) === normUrl);
+  if (existing) {
+    broadcastState();
+    return { ...existing, alreadyExists: true };
+  }
+  const id = bookmarks.length > 0 ? Math.max(...bookmarks.map(b => Number(b.id) || 0)) + 1 : 1;
+  const nb = { id, title: (bookmark.title || bookmark.url || 'Sem t\u00edtulo').trim(), url: bookmark.url.trim() };
   bookmarks.push(nb);
   saveBookmarks(bookmarks);
   broadcastState();
@@ -1112,6 +1182,50 @@ ipcMain.handle('reorder-bookmarks', (e, orderedIds) => {
   saveBookmarks(reordered);
   broadcastState();
   return reordered;
+});
+
+ipcMain.handle('show-bookmarks-overflow', (e, payload) => {
+  return new Promise((resolve) => {
+    const { Menu } = require('electron');
+    const extras = Array.isArray(payload && payload.extras) ? payload.extras : [];
+    if (extras.length === 0 || !mainWindow || mainWindow.isDestroyed()) {
+      return resolve(null);
+    }
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const esc = (s) => String(s || 'Sem t\u00edtulo').replace(/&/g, '&&').slice(0, 64);
+    const template = extras.map((bm) => ({
+      label: esc(bm.title || bm.url),
+      click: () => finish({ action: 'navigate', bookmark: bm })
+    }));
+    template.push({ type: 'separator' });
+    template.push({
+      label: 'Abrir em nova aba',
+      submenu: extras.map((bm) => ({
+        label: esc(bm.title || bm.url),
+        click: () => finish({ action: 'new-tab', bookmark: bm })
+      }))
+    });
+    template.push({
+      label: 'Remover dos favoritos',
+      submenu: extras.map((bm) => ({
+        label: esc(bm.title || bm.url),
+        click: () => finish({ action: 'remove', bookmark: bm })
+      }))
+    });
+    const menu = Menu.buildFromTemplate(template);
+    const popupOpts = {
+      window: mainWindow,
+      callback: () => setTimeout(() => finish(null), 150)
+    };
+    if (typeof payload.x === 'number' && Number.isFinite(payload.x)) popupOpts.x = Math.round(payload.x);
+    if (typeof payload.y === 'number' && Number.isFinite(payload.y)) popupOpts.y = Math.round(payload.y);
+    menu.popup(popupOpts);
+  });
 });
 
 // IPC handlers — Histórico
@@ -1492,7 +1606,8 @@ function registerShortcuts() {
     const activeTab = state.tabs.find(t => t.active);
     if (activeTab && activeTab.url) {
       const bookmarks = loadBookmarks();
-      if (!bookmarks.some(b => b.url === activeTab.url)) {
+      const normActive = normalizeBookmarkUrl(activeTab.url);
+      if (normActive && !bookmarks.some(b => normalizeBookmarkUrl(b.url) === normActive)) {
         const id = bookmarks.length > 0 ? Math.max(...bookmarks.map(b => b.id)) + 1 : 1;
         bookmarks.push({ id, title: activeTab.title || activeTab.url, url: activeTab.url });
         saveBookmarks(bookmarks);

@@ -683,111 +683,187 @@
         bookmarks = stateBookmarks;
         renderBookmarksFromData(bookmarks);
       }
+      if (typeof updateBookmarkButtonState === 'function') updateBookmarkButtonState();
     }
 
     // === RENDERIZA??O DE FAVORITOS A PARTIR DE DADOS (com menu ? Mais para overflow) ===
-    const MAX_VISIBLE_BOOKMARKS = 7;
-    let overflowMenuEl = null;
+        let overflowMenuEl = null;
+    let lastRenderedBookmarks = [];
+    let bookmarksResizeTimer = null;
+
+    function normalizeBookmarkUrl(rawUrl) {
+      if (typeof rawUrl !== 'string') return '';
+      const trimmed = rawUrl.trim();
+      if (!trimmed) return '';
+      try {
+        const u = new URL(trimmed);
+        if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
+        const pathname = u.pathname.replace(/\/+$/, '') || '';
+        return `${u.protocol.toLowerCase()}//${u.hostname.toLowerCase()}${u.port ? ':' + u.port : ''}${pathname}${u.search}${u.hash}`;
+      } catch {
+        return '';
+      }
+    }
+
+    function findBookmarkByUrl(url) {
+      const norm = normalizeBookmarkUrl(url);
+      if (!norm) return null;
+      return bookmarks.find(b => normalizeBookmarkUrl(b.url) === norm) || null;
+    }
+
+    function updateBookmarkButtonState() {
+      const btn = document.getElementById('addBookmarkBtn');
+      if (!btn) return;
+      const activeTab = tabs.find(t => t.id === activeTabId);
+      const existing = activeTab && activeTab.url ? findBookmarkByUrl(activeTab.url) : null;
+      if (existing) {
+        btn.classList.add('bookmarked');
+        btn.title = 'Remover dos favoritos (Ctrl+D)';
+        btn.innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>';
+      } else {
+        btn.classList.remove('bookmarked');
+        btn.title = 'Favoritar esta p\u00e1gina (Ctrl+D)';
+        btn.innerHTML = '<svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>';
+      }
+    }
 
     function closeOverflowMenu() {
       if (overflowMenuEl) { overflowMenuEl.remove(); overflowMenuEl = null; }
     }
 
-    function showOverflowMenu(extras, anchorEl) {
+    async function showOverflowMenu(extras, anchorEl) {
       closeOverflowMenu();
-      overflowMenuEl = document.createElement('div');
-      overflowMenuEl.className = 'bookmarks-overflow-menu open';
-      const rect = anchorEl.getBoundingClientRect();
-      overflowMenuEl.style.left = rect.left + 'px';
-      overflowMenuEl.style.top = (rect.bottom + 4) + 'px';
-
-      for (const bm of extras) {
-        const item = document.createElement('div');
-        item.className = 'bookmarks-overflow-item';
-        item.innerHTML = `<svg class="icon-svg" viewBox="0 0 24 24" style="width:12px;height:12px;flex-shrink:0;color:var(--accent-gold)"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg><span>${escapeHtml(bm.title)}</span>`;
-        item.addEventListener('click', () => {
-          if (activeTabId !== null) window.ninja.navigate(activeTabId, bm.url);
-          closeOverflowMenu();
-        });
-        item.addEventListener('auxclick', (e) => {
-          if (e.button === 1) { window.ninja.createTab().then(s => { window.ninja.navigate(s.tabs[s.tabs.length-1].id, bm.url); }); closeOverflowMenu(); }
-        });
-        item.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          if (confirm(`Remover "${bm.title}"?`)) window.ninja.removeBookmark(bm.id);
-          closeOverflowMenu();
-        });
-        overflowMenuEl.appendChild(item);
+      if (window.ninja && typeof window.ninja.showBookmarksOverflow === 'function') {
+        const rect = anchorEl.getBoundingClientRect();
+        const res = await window.ninja.showBookmarksOverflow(extras, Math.round(rect.left), Math.round(rect.bottom + 2));
+        if (!res || !res.bookmark) return;
+        if (res.action === 'navigate' && activeTabId !== null) {
+          window.ninja.navigate(activeTabId, res.bookmark.url);
+        } else if (res.action === 'new-tab') {
+          const s = await window.ninja.createTab();
+          if (s && s.tabs && s.tabs.length > 0) {
+            window.ninja.navigate(s.tabs[s.tabs.length - 1].id, res.bookmark.url);
+          }
+        } else if (res.action === 'remove') {
+          await window.ninja.removeBookmark(res.bookmark.id);
+        }
+        return;
       }
-      document.body.appendChild(overflowMenuEl);
-      // Fechar ao clicar fora
-      setTimeout(() => document.addEventListener('click', closeOverflowMenu, { once: true }), 50);
+    }
+
+    function createBookmarkItemEl(bm) {
+      const el = document.createElement('div');
+      el.className = 'bookmark-item';
+      el.dataset.id = bm.id;
+      el.dataset.url = bm.url;
+      el.title = `${bm.title}\n${bm.url}`;
+      let faviconSrc = '';
+      try {
+        const domain = new URL(bm.url).hostname.replace(/^www\./, '');
+        faviconSrc = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
+      } catch {}
+      el.innerHTML = faviconSrc ? `
+        <img class="bookmark-favicon" src="${faviconSrc}" alt="">
+        <span class="bookmark-title">${escapeHtml(bm.title)}</span>
+        <span class="bookmark-remove" data-remove="${bm.id}">&times;</span>
+      ` : `
+        <svg class="icon-svg" viewBox="0 0 24 24" style="flex-shrink:0;color:var(--accent-gold)"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+        <span class="bookmark-title">${escapeHtml(bm.title)}</span>
+        <span class="bookmark-remove" data-remove="${bm.id}">&times;</span>
+      `;
+      el.addEventListener('click', (e) => {
+        if (e.target.dataset.remove) {
+          window.ninja.removeBookmark(parseInt(e.target.dataset.remove));
+        } else if (activeTabId !== null) {
+          window.ninja.navigate(activeTabId, bm.url);
+        }
+      });
+      el.addEventListener('auxclick', (e) => {
+        if (e.button === 1) {
+          window.ninja.createTab().then(s => { window.ninja.navigate(s.tabs[s.tabs.length - 1].id, bm.url); });
+        }
+      });
+      return el;
     }
 
     function renderBookmarksFromData(bms) {
-      // Remover elementos din?micos anteriores
+      lastRenderedBookmarks = Array.isArray(bms) ? bms : [];
       bookmarksBar.querySelectorAll('.bookmark-item[data-id]').forEach(el => el.remove());
       bookmarksBar.querySelectorAll('.bookmarks-more-btn').forEach(el => el.remove());
       closeOverflowMenu();
 
-      if (!bms || bms.length === 0) return;
-
-      // Remover favoritos est?ticos (sem data-id) pois temos dados reais
-      bookmarksBar.querySelectorAll('.bookmark-item:not([data-id])').forEach(el => el.remove());
-
-      // Renderizar apenas os primeiros N favoritos vis?veis
-      const visible = bms.slice(0, MAX_VISIBLE_BOOKMARKS);
-      const extras = bms.slice(MAX_VISIBLE_BOOKMARKS);
-
-      for (const bm of visible) {
-        const el = document.createElement('div');
-        el.className = 'bookmark-item';
-        el.dataset.id = bm.id;
-        el.dataset.url = bm.url;
-        // Extrair dom?nio para favicon colorido real
-        let faviconSrc = '';
-        try {
-          const domain = new URL(bm.url).hostname.replace(/^www\./, '');
-          faviconSrc = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
-        } catch {}
-        el.innerHTML = faviconSrc ? `
-          <img class="bookmark-favicon" src="${faviconSrc}" alt="">
-          <span class="bookmark-title">${escapeHtml(bm.title)}</span>
-          <span class="bookmark-remove" data-remove="${bm.id}">&times;</span>
-        ` : `
-          <svg class="icon-svg" viewBox="0 0 24 24" style="flex-shrink:0;color:var(--accent-gold)"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
-          <span class="bookmark-title">${escapeHtml(bm.title)}</span>
-          <span class="bookmark-remove" data-remove="${bm.id}">&times;</span>
-        `;
-        el.addEventListener('click', (e) => {
-          if (e.target.dataset.remove) {
-            window.ninja.removeBookmark(parseInt(e.target.dataset.remove));
-          } else if (activeTabId !== null) {
-            window.ninja.navigate(activeTabId, bm.url);
-          }
-        });
-        // Inserir antes do bot?o Importar Brave
-        const importBtn = bookmarksBar.querySelector('#importBraveBtn');
-        if (importBtn) bookmarksBar.insertBefore(el, importBtn);
-        else bookmarksBar.appendChild(el);
+      if (lastRenderedBookmarks.length === 0) {
+        updateBookmarkButtonState();
+        syncViewOffset();
+        return;
       }
 
-      // Bot?o ? Mais (N) se houver extras
+      bookmarksBar.querySelectorAll('.bookmark-item:not([data-id])').forEach(el => el.remove());
+
+      const importBtn = bookmarksBar.querySelector('#importBraveBtn');
+      const importReserve = (importBtn && importBtn.offsetWidth > 0) ? (importBtn.offsetWidth + 12) : 0;
+      const barWidth = bookmarksBar.clientWidth || Math.max(320, window.innerWidth - 32);
+      const maxUsableWidth = Math.max(240, barWidth - 28 - importReserve);
+      const moreBtnReserve = 96;
+
+      // Inserir todos inicialmente para medir larguras reais de cada item
+      const renderedNodes = [];
+      for (const bm of lastRenderedBookmarks) {
+        const el = createBookmarkItemEl(bm);
+        if (importBtn) bookmarksBar.insertBefore(el, importBtn);
+        else bookmarksBar.appendChild(el);
+        renderedNodes.push({ bm, el, width: Math.ceil(el.getBoundingClientRect().width) + 6 });
+      }
+
+      const totalWidth = renderedNodes.reduce((acc, n) => acc + n.width, 0);
+      const extras = [];
+
+      if (totalWidth > maxUsableWidth) {
+        const limitWithMore = Math.max(160, maxUsableWidth - moreBtnReserve);
+        let used = 0;
+        let overflowStarted = false;
+        for (const node of renderedNodes) {
+          if (!overflowStarted && (used + node.width <= limitWithMore || used === 0)) {
+            used += node.width;
+          } else {
+            overflowStarted = true;
+            node.el.remove();
+            extras.push(node.bm);
+          }
+        }
+      }
+
       if (extras.length > 0) {
         const moreBtn = document.createElement('div');
         moreBtn.className = 'bookmarks-more-btn';
-        moreBtn.textContent = `? Mais (${extras.length})`;
+        moreBtn.textContent = `\u00BB Mais (${extras.length})`;
         moreBtn.title = `${extras.length} favoritos adicionais`;
         moreBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           showOverflowMenu(extras, moreBtn);
         });
-        const importBtn = bookmarksBar.querySelector('#importBraveBtn');
         if (importBtn) bookmarksBar.insertBefore(moreBtn, importBtn);
         else bookmarksBar.appendChild(moreBtn);
       }
 
+      updateBookmarkButtonState();
       syncViewOffset();
+    }
+
+    if (typeof ResizeObserver === 'function' && bookmarksBar) {
+      new ResizeObserver(() => {
+        clearTimeout(bookmarksResizeTimer);
+        bookmarksResizeTimer = setTimeout(() => {
+          if (lastRenderedBookmarks.length > 0) renderBookmarksFromData(lastRenderedBookmarks);
+        }, 80);
+      }).observe(bookmarksBar);
+    } else {
+      window.addEventListener('resize', () => {
+        clearTimeout(bookmarksResizeTimer);
+        bookmarksResizeTimer = setTimeout(() => {
+          if (lastRenderedBookmarks.length > 0) renderBookmarksFromData(lastRenderedBookmarks);
+        }, 80);
+      });
     }
 
     // === LISTENER PRINCIPAL DE ESTADO UNIFICADO ===
@@ -892,9 +968,16 @@
     addBookmarkBtn.addEventListener('click', async () => {
       if (activeTabId === null) return;
       const activeTab = tabs.find(t => t.id === activeTabId);
-      if (activeTab && activeTab.url) {
+      if (!activeTab || !activeTab.url) return;
+      const norm = normalizeBookmarkUrl(activeTab.url);
+      if (!norm) return;
+      const existing = findBookmarkByUrl(activeTab.url);
+      if (existing) {
+        await window.ninja.removeBookmark(existing.id);
+      } else {
         await window.ninja.addBookmark({ title: activeTab.title || activeTab.url, url: activeTab.url });
       }
+      updateBookmarkButtonState();
     });
 
     // === FOCO / HIST?RICO ===
