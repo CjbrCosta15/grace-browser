@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#19141d">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <title>Grace Companion &middot; Escudo de Foco</title>
+  <style>
+    :root {
+      --bg: #19141d;
+      --bg-card: #221c27;
+      --bg-input: #2b2432;
+      --border: rgba(255, 255, 255, 0.09);
+      --gold: #d9b85b;
+      --gold-soft: #caa749;
+      --text: #f3efe8;
+      --muted: #a89fb0;
+      --sage: #7fa886;
+      --amber: #c79a4b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; height: 100%; width: 100%;
+      background: var(--bg); color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow-x: hidden;
+      transition: background 0.4s ease, opacity 0.4s ease;
+    }
+    body.calm-dim {
+      background: #09070b;
+    }
+    body.calm-dim .app-shell {
+      opacity: 0.42;
+    }
+    body.calm-dim .park-card {
+      opacity: 0.28;
+    }
+    body.calm-dim .calm-active-btn {
+      border-color: rgba(217, 184, 91, 0.55);
+      color: var(--gold);
+    }
+    .app-shell {
+      min-height: 100dvh;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 16px) + 18px) 22px calc(env(safe-area-inset-bottom, 16px) + 22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      transition: opacity 0.4s ease;
+    }
+    .top-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: #d9d2df;
+      letter-spacing: 0.01em;
+    }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--amber);
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+    }
+    .status-dot.online { background: var(--sage); }
+
+    .focus-block {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0;
+    }
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .intention-title {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(26px, 7vw, 34px);
+      font-weight: 500;
+      line-height: 1.25;
+      color: var(--text);
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      border-radius: 999px;
+      background: #2b2431;
+      overflow: hidden;
+      margin-top: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-soft), var(--gold));
+      transition: width 0.6s ease;
+    }
+    .timer-caption {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .controls-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #27202d;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 500;
+      padding: 12px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      min-width: 122px;
+      transition: background 0.2s ease, transform 0.1s ease, border-color 0.2s ease;
+    }
+    .pill-btn:active { transform: scale(0.97); }
+    .pill-btn:hover { background: #312839; }
+
+    .park-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: opacity 0.4s ease;
+    }
+    .park-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .park-input {
+      width: 100%;
+      min-height: 92px;
+      resize: none;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: var(--bg-input);
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 16px;
+      line-height: 1.45;
+      font-family: inherit;
+      outline: none;
+    }
+    .park-input::placeholder { color: #8c8295; font-style: italic; }
+    .park-input:focus { border-color: rgba(217, 184, 91, 0.55); }
+    .send-btn {
+      width: 100%;
+      border: none;
+      border-radius: 16px;
+      background: var(--gold);
+      color: #1b161e;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.1s ease;
+    }
+    .send-btn:active { transform: scale(0.985); }
+    .send-btn:disabled { opacity: 0.55; }
+    .park-feedback {
+      min-height: 18px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--sage);
+    }
+    .park-feedback.warn { color: var(--amber); }
+
+    /* Tela de pareamento (apenas 1a vez) */
+    .pair-overlay {
+      position: fixed; inset: 0;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px; z-index: 50;
+    }
+    .pair-overlay.hidden { display: none; }
+    .pair-card {
+      width: 100%; max-width: 380px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      text-align: center;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .pair-card h2 { margin: 0; font-family: Georgia, serif; font-weight: 500; font-size: 24px; }
+    .pair-card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.5; }
+    .pin-input {
+      width: 100%;
+      text-align: center;
+      font-size: 28px;
+      letter-spacing: 0.22em;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--bg-input);
+      color: var(--gold);
+      outline: none;
+    }
+    .pin-input:focus { border-color: var(--gold); }
+    .pair-error { min-height: 18px; font-size: 13px; color: #e28787; }
+  </style>
+</head>
+<body>
+  <div class="pair-overlay hidden" id="pairOverlay">
+    <div class="pair-card">
+      <div class="eyebrow">Grace Companion</div>
+      <h2>Conectar ao Grace no PC</h2>
+      <p>Digite o c&oacute;digo de 6 d&iacute;gitos exibido no Grace Browser no computador. Voc&ecirc; s&oacute; precisa fazer isso uma vez.</p>
+      <input type="tel" inputmode="numeric" maxlength="7" id="pinInput" class="pin-input" placeholder="000-000" autocomplete="off">
+      <button class="send-btn" id="pairBtn" type="button">Conectar</button>
+      <div class="pair-error" id="pairError"></div>
+    </div>
+  </div>
+
+  <main class="app-shell">
+    <div class="top-row">
+      <div class="status-pill" id="statusPill">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Conectando ao Grace &middot; PC</span>
+      </div>
+    </div>
+
+    <section class="focus-block" aria-live="polite">
+      <div class="eyebrow">&Acirc;ncora de Inten&ccedil;&atilde;o</div>
+      <h1 class="intention-title" id="intentionTitle">Pronto no seu ritmo</h1>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div class="timer-caption" id="timerCaption">Aguardando bloco de foco</div>
+      <div class="controls-row">
+        <button class="pill-btn" id="pauseBtn" type="button">Iniciar</button>
+        <button class="pill-btn" id="calmBtn" type="button">Tela Calma</button>
+      </div>
+    </section>
+
+    <section class="park-card">
+      <h2 class="park-title">Estacionar Pensamento</h2>
+      <textarea id="parkInput" class="park-input" placeholder="Tire da cabe&ccedil;a agora..."></textarea>
+      <button class="send-btn" id="sendBtn" type="button">Enviar para Notas do PC</button>
+      <div class="park-feedback" id="parkFeedback"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const TOKEN_KEY = 'grace_companion_token_v1';
+      const QUEUE_KEY = 'grace_companion_offline_queue_v1';
+
+      const pairOverlay = document.getElementById('pairOverlay');
+      const pinInput = document.getElementById('pinInput');
+      const pairBtn = document.getElementById('pairBtn');
+      const pairError = document.getElementById('pairError');
+
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const intentionTitle = document.getElementById('intentionTitle');
+      const progressFill = document.getElementById('progressFill');
+      const timerCaption = document.getElementById('timerCaption');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const calmBtn = document.getElementById('calmBtn');
+      const parkInput = document.getElementById('parkInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const parkFeedback = document.getElementById('parkFeedback');
+
+      let token = localStorage.getItem(TOKEN_KEY) || '';
+      let sse = null;
+      let wakeLock = null;
+      let calmMode = false;
+      let isOnline = false;
+
+      function getQueue() {
+        try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]'); } catch { return []; }
+      }
+      function saveQueue(arr) {
+        try { localStorage.setItem(QUEUE_KEY, JSON.stringify(arr)); } catch {}
+      }
+
+      function setFeedback(msg, isWarn) {
+        parkFeedback.textContent = msg || '';
+        parkFeedback.className = 'park-feedback' + (isWarn ? ' warn' : '');
+      }
+
+      function setOnline(online) {
+        isOnline = online;
+        statusDot.classList.toggle('online', online);
+        statusText.innerHTML = online
+          ? 'Conectado ao Grace &middot; PC'
+          : 'Aguardando Grace no PC...';
+      }
+
+      function renderState(st) {
+        if (!st) return;
+        const intent = (st.intention || '').trim();
+        intentionTitle.textContent = intent || 'Pronto no seu ritmo';
+
+        const total = Math.max(60, Number(st.timerTotalSeconds) || 1500);
+        const rem = Math.max(0, Number(st.timerSeconds) || 0);
+        const mins = Math.max(1, Math.ceil(rem / 60));
+        const elapsedPct = st.timerRunning || st.timerPaused
+          ? Math.min(100, Math.max(4, Math.round(((total - rem) / total) * 100)))
+          : 0;
+        progressFill.style.width = elapsedPct + '%';
+
+        if (st.timerRunning && !st.timerPaused) {
+          timerCaption.innerHTML = 'Foco ativo &middot; ' + mins + ' min restantes';
+          pauseBtn.textContent = 'Pausar';
+        } else if (st.timerPaused) {
+          timerCaption.innerHTML = 'Em pausa &middot; ' + mins + ' min restantes';
+          pauseBtn.textContent = 'Retomar';
+        } else {
+          timerCaption.innerHTML = 'Pronto &middot; bloco de ' + Math.round(total / 60) + ' min';
+          pauseBtn.textContent = 'Iniciar';
+        }
+      }
+
+      async function flushOfflineQueue() {
+        if (!token || !isOnline) return;
+        const q = getQueue();
+        if (!q.length) return;
+        const remaining = [];
+        let sent = 0;
+        for (const text of q) {
+          try {
+            const r = await fetch('/api/park', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+              body: JSON.stringify({ text })
+            });
+            if (r.ok) sent++;
+            else remaining.push(text);
+          } catch {
+            remaining.push(text);
+          }
+        }
+        saveQueue(remaining);
+        if (sent > 0) {
+          setFeedback(sent + ' pensamento(s) pendente(s) sincronizado(s) com o PC.', false);
+          setTimeout(() => setFeedback('', false), 3500);
+        }
+      }
+
+      function connectStream() {
+        if (!token) {
+          pairOverlay.classList.remove('hidden');
+          return;
+        }
+        pairOverlay.classList.add('hidden');
+        if (sse) { try { sse.close(); } catch {} sse = null; }
+
+        sse = new EventSource('/api/events?token=' + encodeURIComponent(token));
+        sse.onopen = () => {
+          setOnline(true);
+          flushOfflineQueue();
+        };
+        sse.addEventListener('state', (ev) => {
+          setOnline(true);
+          try { renderState(JSON.parse(ev.data)); } catch {}
+        });
+        sse.onerror = async () => {
+          setOnline(false);
+          try {
+            const check = await fetch('/api/state', {
+              headers: { 'Authorization': 'Bearer ' + token }
+            });
+            if (check.status === 401) {
+              localStorage.removeItem(TOKEN_KEY);
+              token = '';
+              if (sse) sse.close();
+              pairOverlay.classList.remove('hidden');
+            }
+          } catch {}
+        };
+      }
+
+      async function doPair() {
+        pairError.textContent = '';
+        const pin = (pinInput.value || '').replace(/\D/g, '');
+        if (pin.length !== 6) {
+          pairError.textContent = 'Digite os 6 d\u00edgitos do c\u00f3digo exibido no PC.';
+          return;
+        }
+        pairBtn.disabled = true;
+        try {
+          const r = await fetch('/api/pair', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin })
+          });
+          const data = await r.json();
+          if (!r.ok || !data.ok) {
+            pairError.textContent = 'C\u00f3digo incorreto. Confira na tela do Grace no PC.';
+          } else {
+            token = data.token;
+            localStorage.setItem(TOKEN_KEY, token);
+            if (data.state) renderState(data.state);
+            connectStream();
+          }
+        } catch {
+          pairError.textContent = 'Sem resposta do PC. Confira se ambos est\u00e3o no mesmo Wi-Fi.';
+        } finally {
+          pairBtn.disabled = false;
+        }
+      }
+
+      pairBtn.addEventListener('click', doPair);
+      pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') doPair(); });
+
+      pauseBtn.addEventListener('click', async () => {
+        if (!token) return;
+        try {
+          await fetch('/api/timer', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ action: 'toggle' })
+          });
+        } catch {
+          setFeedback('Grace no PC n\u00e3o respondeu agora.', true);
+        }
+      });
+
+      async function requestWakeLock() {
+        try {
+          if ('wakeLock' in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request('screen');
+            wakeLock.addEventListener('release', () => { wakeLock = null; });
+          }
+        } catch {}
+      }
+      async function releaseWakeLock() {
+        try {
+          if (wakeLock) { await wakeLock.release(); wakeLock = null; }
+        } catch {}
+      }
+
+      calmBtn.addEventListener('click', async () => {
+        calmMode = !calmMode;
+        document.body.classList.toggle('calm-dim', calmMode);
+        calmBtn.classList.toggle('calm-active-btn', calmMode);
+        calmBtn.textContent = calmMode ? 'Sair Tela Calma' : 'Tela Calma';
+        if (calmMode) await requestWakeLock();
+        else await releaseWakeLock();
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && calmMode) requestWakeLock();
+      });
+
+      async function sendThought() {
+        const text = (parkInput.value || '').trim();
+        if (!text) return;
+        sendBtn.disabled = true;
+        try {
+          const r = await fetch('/api/park', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+            body: JSON.stringify({ text })
+          });
+          if (r.ok) {
+            parkInput.value = '';
+            setFeedback('Enviado para as Notas do PC. Mente livre.', false);
+            setTimeout(() => setFeedback('', false), 3000);
+          } else {
+            throw new Error('http_' + r.status);
+          }
+        } catch {
+          const q = getQueue();
+          q.push(text);
+          saveQueue(q);
+          parkInput.value = '';
+          setFeedback('Salvo no celular &mdash; enviar\u00e1 assim que o Grace abrir no PC.', true);
+        } finally {
+          sendBtn.disabled = false;
+        }
+      }
+
+      sendBtn.addEventListener('click', sendThought);
+
+      connectStream();
+    })();
+  </script>
+</body>
+</html>

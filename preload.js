@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld('ninja', {
   closeTab: (id) => ipcRenderer.invoke('close-tab', id),
   closeActiveTab: () => ipcRenderer.send('close-active-tab'),
   switchTab: (id) => ipcRenderer.invoke('switch-tab', id),
+  reorderTabs: (orderedIds) => ipcRenderer.invoke('reorder-tabs', orderedIds),
   navigate: (id, url) => ipcRenderer.invoke('navigate', id, url),
   goBack: (id) => ipcRenderer.invoke('go-back', id),
   goForward: (id) => ipcRenderer.invoke('go-forward', id),
@@ -222,3 +223,25 @@ contextBridge.exposeInMainWorld('ninja', {
   });
 }
 /* GRACE_DASHBOARD_PRELOAD_V1_END */
+
+/* GRACE_COMPANION_PRELOAD_V1_START */
+{
+  const { contextBridge: _ccb, ipcRenderer: _cipc } = require('electron');
+  _ccb.exposeInMainWorld('graceCompanionAPI', {
+    getInfo: () => _cipc.invoke('grace-companion-get-info'),
+    rotatePin: () => _cipc.invoke('grace-companion-rotate-pin'),
+    syncState: (patch) => _cipc.invoke('grace-companion-sync-state', patch),
+    openPairWindow: () => _cipc.invoke('grace-companion-open-pair'),
+    onTimerCommand: (cb) => {
+      const fn = (_e, action) => { if (typeof cb === 'function') cb(action); };
+      _cipc.on('grace-companion-timer-cmd', fn);
+      return () => _cipc.removeListener('grace-companion-timer-cmd', fn);
+    },
+    onStateRequest: (cb) => {
+      const fn = () => { if (typeof cb === 'function') cb(); };
+      _cipc.on('grace-companion-request-state', fn);
+      return () => _cipc.removeListener('grace-companion-request-state', fn);
+    }
+  });
+}
+/* GRACE_COMPANION_PRELOAD_V1_END */

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Conectar Celular &middot; Grace Companion</title>
+  <style>
+    body {
+      margin: 0; padding: 24px;
+      background: #19141d; color: #f3efe8;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      user-select: none;
+    }
+    .eyebrow {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: #d9b85b; font-weight: 600; margin-bottom: 6px;
+    }
+    h1 { margin: 0 0 8px 0; font-size: 20px; font-weight: 600; }
+    p { margin: 0 0 16px 0; font-size: 13px; color: #b2a9bb; line-height: 1.5; }
+    .box {
+      background: #231d29; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px; padding: 16px; margin-bottom: 14px;
+    }
+    .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #a89fb0; margin-bottom: 6px; }
+    .url-row { display: flex; align-items: center; gap: 10px; }
+    .url-val {
+      flex: 1; font-family: Consolas, monospace; font-size: 16px;
+      color: #f3efe8; user-select: text; word-break: break-all;
+    }
+    .pin-val {
+      font-family: Consolas, monospace; font-size: 32px; font-weight: 700;
+      letter-spacing: 0.16em; color: #d9b85b; user-select: text;
+    }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    button {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #2e2636; color: #f3efe8;
+      padding: 8px 14px; border-radius: 10px;
+      font-size: 13px; cursor: pointer;
+    }
+    button:hover { background: #3b3145; }
+    .btn-gold { background: #d9b85b; color: #19141d; border: none; font-weight: 600; }
+    .btn-gold:hover { background: #e3c672; }
+    .steps { font-size: 12.5px; color: #c7bfd0; line-height: 1.6; padding-left: 18px; margin: 8px 0 0 0; }
+    .status { font-size: 12px; color: #7fa886; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="eyebrow">Grace Companion &middot; Escudo de Foco</div>
+  <h1>Parear com seu celular</h1>
+  <p>Conex&atilde;o 100% local pelo Wi-Fi da sua casa &mdash; sem nuvem e sem conta.</p>
+
+  <div class="box">
+    <div class="label">1. Abra este endere&ccedil;o no Chrome ou Brave do celular</div>
+    <div class="url-row">
+      <div class="url-val" id="urlVal">Carregando...</div>
+      <button class="btn-gold" id="copyBtn" type="button">Copiar</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="label">2. C&oacute;digo de Pareamento (apenas na 1&ordf; vez)</div>
+    <div class="row">
+      <div class="pin-val" id="pinVal">--- ---</div>
+      <button id="rotateBtn" type="button">Gerar novo</button>
+    </div>
+  </div>
+
+  <div class="box">
+    <div class="label">Dica para ficar igual a app nativo</div>
+    <ol class="steps">
+      <li>Confirme que o celular e o PC est&atilde;o no mesmo Wi-Fi.</li>
+      <li>No Chrome/Brave do celular, toque no menu (&#8942;) e escolha <strong>Adicionar &agrave; tela inicial</strong>.</li>
+      <li>Ao abrir o Grace no PC, o celular reconecta automaticamente.</li>
+    </ol>
+    <div class="status" id="connStatus">Verificando servidor local...</div>
+  </div>
+
+  <script>
+    async function loadInfo() {
+      if (!window.graceCompanionAPI) return;
+      const info = await window.graceCompanionAPI.getInfo();
+      if (!info) return;
+      document.getElementById('urlVal').textContent = info.url || 'Servidor indispon\u00edvel';
+      document.getElementById('pinVal').textContent = info.pin || '------';
+      const n = info.connectedDevices || 0;
+      document.getElementById('connStatus').textContent = info.running
+        ? ('Servidor local ativo na porta ' + info.port + ' | Celulares conectados agora: ' + n)
+        : 'Servidor local parado.';
+    }
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const txt = document.getElementById('urlVal').textContent;
+      try {
+        await navigator.clipboard.writeText(txt);
+        document.getElementById('copyBtn').textContent = 'Copiado!';
+        setTimeout(() => { document.getElementById('copyBtn').textContent = 'Copiar'; }, 1600);
+      } catch {}
+    });
+    document.getElementById('rotateBtn').addEventListener('click', async () => {
+      if (!window.graceCompanionAPI) return;
+      await window.graceCompanionAPI.rotatePin();
+      await loadInfo();
+    });
+    loadInfo();
+    setInterval(loadInfo, 2500);
+  </script>
+</body>
+</html>

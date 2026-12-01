@@ -21,7 +21,8 @@
       "private-main.js",
       "preload.js",
       "renderer/**/*",
-      "assets/**/*"
+      "assets/**/*",
+      "companion/**/*"
     ],
     "directories": {
       "output": "dist"

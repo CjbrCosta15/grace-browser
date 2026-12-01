@@ -144,26 +144,30 @@
 
     /* Caderno Lateral de Insights & Devocional */
     .notebook-panel {
-      position: fixed; right: -360px; top: 0; bottom: 0; width: 340px;
-      background: var(--bg-surface); border-left: 1px solid var(--border);
-      z-index: 100; transition: right 150ms ease-out;
+      position: fixed; right: -380px; top: 82px; bottom: 0; width: 360px;
+      background: var(--bg-surface, #16141b); border-left: 1px solid var(--border, rgba(255,255,255,0.1));
+      z-index: 2147483635; transition: right 150ms ease-out;
       display: flex; flex-direction: column;
       pointer-events: none;
+      box-sizing: border-box;
     }
     .notebook-panel.open { right: 0; pointer-events: auto; }
     .notebook-header {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: var(--space-md); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: var(--space-md, 12px 14px); border-bottom: 1px solid var(--border, rgba(255,255,255,0.1));
+      flex-shrink: 0;
     }
-    .notebook-header h3 { margin: 0; font-size: var(--font-size-md); color: var(--text-primary); font-weight: 500; }
-    .notebook-editor {
-      flex: 1; padding: var(--space-md); resize: none; border: none;
-      background: transparent; color: var(--text-primary); font-family: var(--font-serif);
-      font-size: var(--font-size-md); line-height: 1.7; outline: none;
+    .notebook-header h3 { margin: 0; font-size: var(--font-size-md, 14px); color: var(--text-primary, #f3efe8); font-weight: 500; }
+    .notebook-editor, #notebookContent {
+      flex: 1; width: 100%; box-sizing: border-box; padding: 14px 16px; resize: none; border: none;
+      background: transparent; color: var(--text-primary, #f3efe8); font-family: var(--font-serif, Georgia, serif);
+      font-size: var(--font-size-md, 14px); line-height: 1.7; outline: none; overflow-y: auto;
     }
+    #notebookContent::placeholder { color: rgba(243,239,232,0.42); }
     .notebook-footer {
-      padding: var(--space-sm) var(--space-md); border-top: 1px solid var(--border);
-      font-size: var(--font-size-xs); color: var(--text-disabled); text-align: right;
+      padding: var(--space-sm, 8px) var(--space-md, 14px); border-top: 1px solid var(--border, rgba(255,255,255,0.1));
+      font-size: var(--font-size-xs, 11.5px); color: var(--text-disabled, #9ca3af); text-align: right;
+      flex-shrink: 0;
     }
 
     /* Bookmarks Bar */
@@ -422,6 +426,16 @@
     }
     .vault-key-btn:hover { background: var(--bg-hover); color: var(--accent-gold); }
     .vault-key-btn.has-credential { color: var(--accent-gold); }
+  /* GRACE_TAB_REORDER_CSS_V1_START */
+    .tab.dragging { opacity: 0.45; cursor: grabbing !important; }
+    .tab.drag-over-left { box-shadow: inset 3px 0 0 var(--accent-gold, #d9b85b); }
+    .tab.drag-over-right { box-shadow: inset -3px 0 0 var(--accent-gold, #d9b85b); }
+    body.grace-tab-dragging, body.grace-tab-dragging * { cursor: grabbing !important; user-select: none !important; }
+    .notebook-header { flex-wrap: wrap !important; row-gap: 8px; }
+    .notebook-header h3 { order: 1; flex: 1; min-width: 160px; }
+    .notebook-header #closeNotebookBtn { order: 2; }
+    .notebook-header > div { order: 3; width: 100%; display: flex; gap: 6px; flex-wrap: wrap; }
+/* GRACE_TAB_REORDER_CSS_V1_END */
   </style>
 </head>
 <body>
@@ -990,6 +1004,8 @@
     const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 
     function toggleHistoryPanel() {
+      /* toggleHistoryPanel_drawerClosed */
+      if (typeof window.__graceCloseNeuroDrawer === 'function') window.__graceCloseNeuroDrawer();
       // BUG FIX: Fechar painel de Notas se estiver aberto antes de alternar Histórico
       if (notebookPanel.classList.contains('open')) {
         notebookPanel.classList.remove('open');
@@ -1386,8 +1402,13 @@
         try {
           notebookContent.value += citation;
           localStorage.setItem(NOTEBOOK_KEY, notebookContent.value);
-          notebookStatus.textContent = 'Trecho grifado e salvo no Caderno!';
-          setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
+          notebookContent.scrollTop = notebookContent.scrollHeight;
+          const fromMobile = typeof citation === 'string' && citation.includes('[Celular ');
+          notebookStatus.textContent = fromMobile ? 'Pensamento recebido do celular!' : 'Trecho grifado e salvo no Caderno!';
+          if (fromMobile && typeof window.__graceNotifyCompanionNote === 'function') {
+            window.__graceNotifyCompanionNote(citation);
+          }
+          setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3500);
         } catch {}
       });
     }
@@ -1429,15 +1450,25 @@
     try { notebookContent.value = localStorage.getItem(NOTEBOOK_KEY) || ''; } catch {}
 
     function toggleNotebook() {
-      // BUG FIX: Fechar painel de Histórico se estiver aberto antes de alternar Notas
+      if (typeof window.__graceCloseNeuroDrawer === 'function') {
+        window.__graceCloseNeuroDrawer();
+      }
       if (historyPanel.classList.contains('open')) {
         historyPanel.classList.remove('open');
         historyToggleBtn.classList.remove('active');
+      }
+      const navEl = document.querySelector('.nav-bar');
+      if (navEl) {
+        const navBottom = Math.max(78, Math.round(navEl.getBoundingClientRect().bottom));
+        notebookPanel.style.top = navBottom + 'px';
       }
       const isOpen = notebookPanel.classList.toggle('open');
       notebookBtn.classList.toggle('active', isOpen);
       if (window.ninja.setSidePanelWidth) {
         window.ninja.setSidePanelWidth(isOpen ? 360 : 0);
+      }
+      if (isOpen && notebookContent) {
+        setTimeout(() => { notebookContent.scrollTop = notebookContent.scrollHeight; }, 50);
       }
       syncViewOffset();
     }
@@ -1532,7 +1563,7 @@
           ambientSoundNode = null;
         }, 200);
         ambientSoundActive = false;
-        btn.textContent = '??? Chuva: Off';
+        btn.textContent = '\uD83C\uDF27\uFE0F Chuva: Off';
         btn.classList.remove('active');
       } else {
         // Ativar
@@ -1562,7 +1593,7 @@
         ambientSoundNode.start(0);
 
         ambientSoundActive = true;
-        btn.textContent = '??? Chuva: On';
+        btn.textContent = '\uD83C\uDF27\uFE0F Chuva: On';
         btn.classList.add('active');
       }
     }
@@ -1578,7 +1609,7 @@
       btn.className = 'pill-btn';
       btn.style.cssText = 'font-size:10px;height:22px;padding:2px 6px;margin-left:auto;';
       btn.title = 'Som Ambiente: Chuva em Pemberley (Brown Noise para TDAH)';
-      btn.textContent = '??? Chuva: Off';
+      btn.textContent = '\uD83C\uDF27\uFE0F Chuva: Off';
       btn.addEventListener('click', toggleAmbientSound);
 
       // Inserir antes do bot?o fechar
@@ -1633,7 +1664,7 @@
       const notebookText = notebookContent.value || '';
       const result = await window.ninja.saveVaultWithNotebook(notebookText);
       if (result && result.success) {
-        notebookStatus.textContent = '? Sess?o salva no Cofre (' + result.tabCount + ' abas)';
+        notebookStatus.textContent = '\u2713 Sess\u00e3o salva no Cofre (' + result.tabCount + ' abas)';
         setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
       }
     }
@@ -1647,10 +1678,10 @@
           notebookContent.value = result.notebook;
           try { localStorage.setItem(NOTEBOOK_KEY, result.notebook); } catch {}
         }
-        notebookStatus.textContent = '?? Sess?o restaurada (' + result.tabCount + ' abas)';
+        notebookStatus.textContent = '\uD83D\uDCC2 Sess\u00e3o restaurada (' + result.tabCount + ' abas)';
         setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
       } else {
-        notebookStatus.textContent = '? Nenhum cofre encontrado';
+        notebookStatus.textContent = '\u26A0 Nenhum cofre encontrado';
         setTimeout(() => { notebookStatus.textContent = 'Salvo automaticamente'; }, 3000);
       }
     }
@@ -1661,8 +1692,8 @@
       const vaultContainer = document.createElement('div');
       vaultContainer.style.cssText = 'display:flex;gap:4px;align-items:center;';
       vaultContainer.innerHTML = `
-        <button class="pill-btn" id="saveVaultBtn" title="Salvar Sess?o (Ctrl+Shift+S)" style="font-size:10px;height:22px;padding:2px 6px;">?? Salvar</button>
-        <button class="pill-btn" id="restoreVaultBtn" title="Restaurar Sess?o" style="font-size:10px;height:22px;padding:2px 6px;">?? Restaurar</button>
+        <button class="pill-btn" id="saveVaultBtn" title="Salvar todas as abas abertas + este caderno (Ctrl+Shift+S)" style="font-size:11px;height:26px;padding:0 10px;white-space:nowrap;">&#128190; Salvar Sess&atilde;o</button>
+        <button class="pill-btn" id="restoreVaultBtn" title="Restaurar abas e caderno do &uacute;ltimo backup salvo" style="font-size:11px;height:26px;padding:0 10px;white-space:nowrap;">&#128194; Restaurar Sess&atilde;o</button>
       `;
       // Inserir antes do bot?o fechar
       const closeBtn = notebookHeader.querySelector('#closeNotebookBtn');
@@ -1700,7 +1731,7 @@
           try { domain = new URL(active.url).hostname; } catch { vaultKeyBtn.classList.remove('has-credential'); return; }
           const cred = await window.ninja.getCredential(domain);
           vaultKeyBtn.classList.toggle('has-credential', !!cred);
-          vaultKeyBtn.title = cred ? `?? Preencher login (${cred.username})` : ' Salvar login criptografado (DPAPI) neste site';
+          vaultKeyBtn.title = cred ? `\uD83D\uDD11 Preencher login (${cred.username})` : ' Salvar login criptografado (DPAPI) neste site';
         } catch { vaultKeyBtn.classList.remove('has-credential'); }
       }
 
@@ -1729,7 +1760,7 @@
             const saveResult = await window.ninja.saveCredential(domain, username, password);
             if (saveResult && saveResult.success) {
               vaultKeyBtn.classList.add('has-credential');
-              vaultKeyBtn.title = `?? Preencher login (${username})`;
+              vaultKeyBtn.title = `\uD83D\uDD11 Preencher login (${username})`;
             }
           }
         } catch (e) { console.warn('Vault key error:', e); }
@@ -2138,5 +2169,232 @@
 <script src="grace-enhancements.js"></script>
   <script src="omnibox-ui.js"></script>
   <script src="neuro-bar.js"></script>
+<!-- GRACE_COMPANION_UI_BRIDGE_V1_START -->
+<script>
+(function () {
+  if (!window.graceCompanionAPI) return;
+  let lastSig = '';
+  let activeTotalSec = 25 * 60;
+
+  function parseMMSS(txt) {
+    const m = String(txt || '').match(/(\d+):(\d+)/);
+    if (!m) return 25 * 60;
+    return (parseInt(m[1], 10) * 60) + parseInt(m[2], 10);
+  }
+
+  function readSnapshot() {
+    const dispEl = document.getElementById('timerDisplay');
+    const presetEl = document.getElementById('timerPresetBtn');
+    const mainBtn = document.getElementById('timerMainBtn');
+    const intentEl = document.getElementById('grace-intent-input');
+    const remSec = dispEl ? parseMMSS(dispEl.textContent) : 1500;
+    const presetMin = presetEl ? (parseInt(presetEl.textContent, 10) || 25) : 25;
+    const running = Boolean(mainBtn && mainBtn.classList.contains('running'));
+    const paused = Boolean(mainBtn && mainBtn.classList.contains('paused'));
+    if (!running && !paused) {
+      activeTotalSec = Math.max(60, presetMin * 60);
+    } else if (remSec > activeTotalSec) {
+      activeTotalSec = remSec;
+    }
+    return {
+      intention: intentEl ? (intentEl.value || '').trim() : '',
+      timerSeconds: remSec,
+      timerTotalSeconds: activeTotalSec,
+      timerRunning: running,
+      timerPaused: paused
+    };
+  }
+
+  function pushIfChanged(force) {
+    try {
+      const snap = readSnapshot();
+      const sig = JSON.stringify(snap);
+      if (force || sig !== lastSig) {
+        lastSig = sig;
+        window.graceCompanionAPI.syncState(snap).catch(() => {});
+      }
+    } catch {}
+  }
+
+  function setBtnConnectedStyle(btn, connectedCount) {
+    if (!btn) return;
+    const dot = btn.querySelector('.gc-dot');
+    if (connectedCount > 0) {
+      btn.style.borderColor = 'rgba(127,168,134,0.6)';
+      btn.style.background = 'rgba(127,168,134,0.16)';
+      btn.style.color = '#f3efe8';
+      if (dot) dot.style.background = '#7fa886';
+      btn.title = 'Grace Companion conectado (' + connectedCount + ' celular)  Clique para ver codigo';
+    } else {
+      btn.style.borderColor = 'rgba(255,255,255,0.12)';
+      btn.style.background = 'rgba(255,255,255,0.06)';
+      btn.style.color = '#d9d2df';
+      if (dot) dot.style.background = 'rgba(255,255,255,0.28)';
+      btn.title = 'Grace Companion: Conectar Celular (Ctrl+Shift+M)';
+    }
+  }
+
+  function mountCompanionTopBtn() {
+    const existing = document.getElementById('grace-companion-topbar-btn');
+    if (existing) {
+      const r = existing.getBoundingClientRect();
+      if (r.width > 12 && r.height > 12) return;
+      existing.remove();
+    }
+    const visibleRightBtns = Array.from(document.querySelectorAll('button, [role="button"]')).filter((el) => {
+      if (el.id === 'grace-companion-topbar-btn') return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 14 && r.height > 14 && r.top >= 20 && r.top <= 120 && r.left > window.innerWidth * 0.5;
+    });
+    visibleRightBtns.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+    const anchorBtn = visibleRightBtns.find((b) => /\bsap\b/i.test(b.textContent || '')) || visibleRightBtns[visibleRightBtns.length - 1];
+    const host = (anchorBtn && anchorBtn.parentElement) ? anchorBtn.parentElement : document.querySelector('.nav-bar');
+    if (!host) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'grace-companion-topbar-btn';
+    btn.type = 'button';
+    btn.innerHTML = '<span class="gc-dot" style="width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,0.28);display:inline-block;"></span><span>Celular</span>';
+    btn.style.cssText = 'display:inline-flex !important;align-items:center;gap:6px;height:28px;padding:0 11px;margin:0 4px;border-radius:999px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:#d9d2df;font-size:11.5px;font-weight:500;cursor:pointer;flex-shrink:0;z-index:9999;font-family:inherit;-webkit-app-region:no-drag;transition:background 0.15s ease,border-color 0.15s ease;';
+    btn.addEventListener('mouseenter', () => { btn.style.background = 'rgba(255,255,255,0.13)'; });
+    btn.addEventListener('mouseleave', () => { refreshConnBadge(); });
+    btn.addEventListener('click', async (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      try { await window.graceCompanionAPI.openPairWindow(); } catch {}
+    });
+
+    if (anchorBtn && anchorBtn.parentElement === host) {
+      host.insertBefore(btn, anchorBtn);
+    } else {
+      host.appendChild(btn);
+    }
+    refreshConnBadge();
+  }
+
+  async function refreshConnBadge() {
+    try {
+      const btn = document.getElementById('grace-companion-topbar-btn');
+      if (!btn) return;
+      const info = await window.graceCompanionAPI.getInfo();
+      setBtnConnectedStyle(btn, info ? (info.connectedDevices || 0) : 0);
+    } catch {}
+  }
+
+  document.addEventListener('input', (e) => {
+    if (e.target && e.target.id === 'grace-intent-input') pushIfChanged(false);
+  });
+
+  window.graceCompanionAPI.onTimerCommand((action) => {
+    if (action === 'toggle') {
+      const btn = document.getElementById('timerMainBtn');
+      if (btn) btn.click();
+    } else if (action === 'reset') {
+      const rbtn = document.getElementById('timerResetBtn');
+      if (rbtn) rbtn.click();
+    }
+    setTimeout(() => pushIfChanged(true), 120);
+  });
+
+  window.graceCompanionAPI.onStateRequest(() => pushIfChanged(true));
+
+  setTimeout(mountCompanionTopBtn, 400);
+  setTimeout(mountCompanionTopBtn, 1500);
+  setInterval(() => pushIfChanged(false), 1000);
+  setInterval(refreshConnBadge, 5000);
+  setTimeout(() => pushIfChanged(true), 1200);
+})();
+</script>
+<!-- GRACE_COMPANION_UI_BRIDGE_V1_END -->
+<!-- GRACE_TAB_REORDER_V1_START -->
+<script>
+(function () {
+  const tb = document.getElementById('tabBar');
+  if (!tb) return;
+  let drag = null;
+
+  function clearIndicators() {
+    tb.querySelectorAll('.tab').forEach((el) => {
+      el.classList.remove('dragging', 'drag-over-left', 'drag-over-right');
+    });
+  }
+
+  tb.addEventListener('dragstart', (e) => {
+    if (e.target && e.target.closest && e.target.closest('.tab')) e.preventDefault();
+  });
+
+  tb.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    if (e.target && e.target.closest && e.target.closest('.tab-close')) return;
+    const tabEl = e.target && e.target.closest ? e.target.closest('.tab') : null;
+    if (!tabEl || !tabEl.dataset.id) return;
+    drag = {
+      tabId: Number(tabEl.dataset.id),
+      startX: e.clientX,
+      active: false,
+      insertIndex: -1
+    };
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.active) {
+      if (Math.abs(e.clientX - drag.startX) < 6) return;
+      drag.active = true;
+      document.body.classList.add('grace-tab-dragging');
+    }
+    const allTabs = Array.from(tb.querySelectorAll('.tab'));
+    clearIndicators();
+    const draggedEl = allTabs.find((el) => Number(el.dataset.id) === drag.tabId);
+    if (draggedEl) draggedEl.classList.add('dragging');
+
+    const otherTabs = allTabs.filter((el) => Number(el.dataset.id) !== drag.tabId);
+    if (otherTabs.length === 0) return;
+
+    let insertIdx = otherTabs.length;
+    let indEl = otherTabs[otherTabs.length - 1];
+    let indSide = 'right';
+    for (let i = 0; i < otherTabs.length; i++) {
+      const r = otherTabs[i].getBoundingClientRect();
+      if (e.clientX < r.left + (r.width / 2)) {
+        insertIdx = i;
+        indEl = otherTabs[i];
+        indSide = 'left';
+        break;
+      }
+    }
+    drag.insertIndex = insertIdx;
+    if (indEl) indEl.classList.add(indSide === 'left' ? 'drag-over-left' : 'drag-over-right');
+  });
+
+  async function finishDrag(commit) {
+    if (!drag) return;
+    const stateSnap = drag;
+    drag = null;
+    document.body.classList.remove('grace-tab-dragging');
+    clearIndicators();
+    if (!commit || !stateSnap.active || stateSnap.insertIndex < 0) return;
+
+    const currentIds = Array.from(tb.querySelectorAll('.tab')).map((el) => Number(el.dataset.id));
+    if (!currentIds.includes(stateSnap.tabId)) return;
+    const otherIds = currentIds.filter((id) => id !== stateSnap.tabId);
+    const nextIds = otherIds.slice();
+    nextIds.splice(Math.min(stateSnap.insertIndex, nextIds.length), 0, stateSnap.tabId);
+    if (nextIds.join(',') === currentIds.join(',')) return;
+
+    if (window.ninja && typeof window.ninja.reorderTabs === 'function') {
+      try {
+        const uiState = await window.ninja.reorderTabs(nextIds);
+        if (uiState && typeof applyState === 'function') applyState(uiState);
+      } catch {}
+    }
+  }
+
+  window.addEventListener('pointerup', () => finishDrag(true));
+  window.addEventListener('pointercancel', () => finishDrag(false));
+  window.addEventListener('blur', () => finishDrag(false));
+})();
+</script>
+<!-- GRACE_TAB_REORDER_V1_END -->
 </body>
 </html>

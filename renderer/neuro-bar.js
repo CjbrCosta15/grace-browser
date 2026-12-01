@@ -99,6 +99,18 @@
 
   function setDrawerState(open) {
     drawerOpen = Boolean(open);
+    if (drawerOpen) {
+      var nb = document.getElementById('notebookPanel');
+      var nbBtn = document.getElementById('notebookBtn');
+      var hp = document.getElementById('historyPanel');
+      var hpBtn = document.getElementById('historyToggleBtn');
+      var closedOther = false;
+      if (nb && nb.classList.contains('open')) { nb.classList.remove('open'); if (nbBtn) nbBtn.classList.remove('active'); closedOther = true; }
+      if (hp && hp.classList.contains('open')) { hp.classList.remove('open'); if (hpBtn) hpBtn.classList.remove('active'); closedOther = true; }
+      if (closedOther && window.ninja && window.ninja.setSidePanelWidth) {
+        window.ninja.setSidePanelWidth(0);
+      }
+    }
     var drawer = document.getElementById('grace-neuro-drawer');
     var menuBtn = document.getElementById('grace-calm-menu-btn');
     if (drawer) drawer.classList.toggle('open', drawerOpen);
@@ -107,6 +119,9 @@
       window.graceNeuroAPI.setRightDrawer(drawerOpen ? DRAWER_WIDTH : 0);
     }
   }
+  window.__graceCloseNeuroDrawer = function () {
+    if (drawerOpen) setDrawerState(false);
+  };
 
   function applyLowStimVisual() {
     document.body.classList.toggle('grace-low-stim', lowStimMode);

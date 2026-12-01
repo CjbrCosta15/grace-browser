@@ -1065,6 +1065,27 @@ ipcMain.handle('switch-tab', (e, id) => {
   return getUIState();
 });
 
+ipcMain.handle('reorder-tabs', (e, orderedIds) => {
+  if (!Array.isArray(orderedIds) || orderedIds.length === 0) return getUIState();
+  const byId = new Map(state.tabs.map(t => [t.id, t]));
+  const seen = new Set();
+  const reordered = [];
+  for (const rawId of orderedIds) {
+    const id = Number(rawId);
+    if (byId.has(id) && !seen.has(id)) {
+      reordered.push(byId.get(id));
+      seen.add(id);
+    }
+  }
+  for (const tab of state.tabs) {
+    if (!seen.has(tab.id)) reordered.push(tab);
+  }
+  state.tabs = reordered;
+  saveState(state);
+  broadcastState();
+  return getUIState();
+});
+
 ipcMain.handle('navigate', (e, id, url) => {
   const view = views.get(id);
   if (view) {
@@ -2324,11 +2345,150 @@ app.whenReady().then(() => {
  ALLOWED_FILE_PATHS.add(errorPagePath);
  ALLOWED_FILE_PATHS.add(indexPath);
  ALLOWED_FILE_PATHS.add(shieldPagePath);
+ const companionPairPath = path.normalize(path.join(__dirname, 'companion', 'pair.html'));
+ ALLOWED_FILE_PATHS.add(companionPairPath);
 
  setupPermissionHandlers();
  setupWindowAndDownloadShields();
  createWindow();
  registerShortcuts();
+
+// === GRACE_COMPANION_CORE_V2_START ===
+ (function initGraceCompanionV2() {
+   if (global.__graceCompanionV2Inited) return;
+   global.__graceCompanionV2Inited = true;
+   const logFile = path.join(app.getPath('userData'), 'companion-startup.log');
+   const writeCompLog = (msg) => {
+     try { fs.appendFileSync(logFile, '[' + new Date().toISOString() + '] ' + msg + '\n', 'utf8'); } catch {}
+   };
+   try {
+     fs.writeFileSync(logFile, '[' + new Date().toISOString() + '] Iniciando Grace Companion V2...\n', 'utf8');
+     const { GraceCompanionServer } = require('./companion/server');
+     let companionServer = null;
+     let companionPairWin = null;
+
+     const openPairWindow = () => {
+       try {
+         if (companionPairWin && !companionPairWin.isDestroyed()) {
+           companionPairWin.show();
+           companionPairWin.focus();
+           return true;
+         }
+         companionPairWin = new BrowserWindow({
+           width: 470,
+           height: 520,
+           center: true,
+           show: true,
+           resizable: false,
+           minimizable: false,
+           maximizable: false,
+           autoHideMenuBar: true,
+           backgroundColor: '#19141d',
+           title: 'Grace Companion - Conectar Celular',
+           parent: (mainWindow && !mainWindow.isDestroyed()) ? mainWindow : undefined,
+           webPreferences: {
+             preload: path.join(__dirname, 'preload.js'),
+             nodeIntegration: false,
+             contextIsolation: true,
+             sandbox: false
+           }
+         });
+         companionPairWin.loadFile(path.join(__dirname, 'companion', 'pair.html'));
+         companionPairWin.once('ready-to-show', () => {
+           if (companionPairWin && !companionPairWin.isDestroyed()) {
+             companionPairWin.show();
+             companionPairWin.focus();
+           }
+         });
+         companionPairWin.on('closed', () => { companionPairWin = null; });
+         writeCompLog('Janela de pareamento aberta.');
+         return true;
+       } catch (err) {
+         writeCompLog('ERRO ao abrir pair.html: ' + err.message);
+         return false;
+       }
+     };
+
+     const hookShortcutOnWc = (wc) => {
+       if (!wc || wc.isDestroyed() || wc.__graceCompanionKeyHooked) return;
+       wc.__graceCompanionKeyHooked = true;
+       wc.on('before-input-event', (event, input) => {
+         if (
+           input.type === 'keyDown' &&
+           input.control &&
+           input.shift &&
+           !input.alt &&
+           String(input.key || '').toLowerCase() === 'm'
+         ) {
+           event.preventDefault();
+           openPairWindow();
+         }
+       });
+     };
+
+     if (mainWindow && !mainWindow.isDestroyed()) hookShortcutOnWc(mainWindow.webContents);
+     if (typeof views !== 'undefined' && views && typeof views.forEach === 'function') {
+       views.forEach((v) => { try { if (v && v.webContents) hookShortcutOnWc(v.webContents); } catch {} });
+     }
+     app.on('web-contents-created', (_ev, wc) => { try { hookShortcutOnWc(wc); } catch {} });
+
+     companionServer = new GraceCompanionServer({
+       userDataDir: app.getPath('userData'),
+       staticDir: path.join(__dirname, 'companion'),
+       onParkThought: (formattedEntry) => {
+         try {
+           if (mainWindow && !mainWindow.isDestroyed()) {
+             mainWindow.webContents.send('append-to-notebook', formattedEntry);
+           }
+         } catch {}
+       },
+       onTimerCommand: (action) => {
+         try {
+           if (mainWindow && !mainWindow.isDestroyed()) {
+             mainWindow.webContents.send('grace-companion-timer-cmd', action);
+           }
+         } catch {}
+       },
+       onStateRequest: () => {
+         try {
+           if (mainWindow && !mainWindow.isDestroyed()) {
+             mainWindow.webContents.send('grace-companion-request-state');
+           }
+         } catch {}
+       }
+     });
+
+     companionServer.start(47821).then((info) => {
+       writeCompLog('Servidor iniciado: ' + JSON.stringify(info));
+     }).catch((err) => {
+       writeCompLog('ERRO start(): ' + (err && err.message ? err.message : String(err)));
+     });
+
+     app.on('before-quit', () => {
+       if (companionServer) { try { companionServer.stop(); } catch {} }
+     });
+
+     ipcMain.removeHandler('grace-companion-get-info');
+     ipcMain.handle('grace-companion-get-info', () => {
+       return companionServer ? companionServer.getInfo() : { running: false };
+     });
+     ipcMain.removeHandler('grace-companion-rotate-pin');
+     ipcMain.handle('grace-companion-rotate-pin', () => {
+       return companionServer ? companionServer.rotatePin() : { running: false };
+     });
+     ipcMain.removeHandler('grace-companion-sync-state');
+     ipcMain.handle('grace-companion-sync-state', (_e, patch) => {
+       if (companionServer) companionServer.updateState(patch);
+       return true;
+     });
+     ipcMain.removeHandler('grace-companion-open-pair');
+     ipcMain.handle('grace-companion-open-pair', () => openPairWindow());
+     writeCompLog('Handlers IPC registrados com sucesso.');
+   } catch (err) {
+     writeCompLog('ERRO FATAL initGraceCompanionV2: ' + (err && err.stack ? err.stack : String(err)));
+   }
+ })();
+// === GRACE_COMPANION_CORE_V2_END ===
 
  // Sanitizer de URLs — APENAS em navegações principais (não em sub-recursos/streaming)
  // Domínios protegidos NUNCA devem ser sanitizados (YouTube streaming, thumbnails, API)
