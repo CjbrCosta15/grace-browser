@@ -151,35 +151,6 @@ function dedupeBookmarks(list) {
   return { result, changed };
 }
 
-function normalizeBookmarkUrl(rawUrl) {
-  if (typeof rawUrl !== 'string') return '';
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return '';
-  try {
-    const u = new URL(trimmed);
-    if (u.protocol !== 'http:' && u.protocol !== 'https:') return '';
-    const pathname = u.pathname.replace(/\/+$/, '') || '';
-    return `${u.protocol.toLowerCase()}//${u.hostname.toLowerCase()}${u.port ? ':' + u.port : ''}${pathname}${u.search}${u.hash}`;
-  } catch {
-    return '';
-  }
-}
-
-function dedupeBookmarks(list) {
-  const seen = new Set();
-  const result = [];
-  let changed = false;
-  for (const item of list) {
-    if (!item || typeof item.url !== 'string') { changed = true; continue; }
-    const norm = normalizeBookmarkUrl(item.url);
-    if (!norm) { changed = true; continue; }
-    if (seen.has(norm)) { changed = true; continue; }
-    seen.add(norm);
-    result.push(item);
-  }
-  return { result, changed };
-}
-
 function loadBookmarks() {
   const defaults = [
     { id: 1, title: 'B\u00edblia King James', url: 'https://www.kingjamesbibleonline.org' },
