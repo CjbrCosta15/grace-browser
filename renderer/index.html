@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
@@ -1047,6 +1047,8 @@
           if (activeTabId !== null) {
             window.ninja.navigate(activeTabId, item.url);
             historyPanel.classList.remove('open');
+            if (historyToggleBtn) historyToggleBtn.classList.remove('active');
+            if (window.ninja && window.ninja.setSidePanelWidth) window.ninja.setSidePanelWidth(0);
           }
         });
         historyList.appendChild(el);
@@ -1479,6 +1481,7 @@
       notebookPanel.classList.remove('open');
       notebookBtn.classList.remove('active');
       if (window.ninja.setSidePanelWidth) window.ninja.setSidePanelWidth(0);
+      if (typeof syncViewOffset === 'function') syncViewOffset();
     });
 
     notebookContent.addEventListener('input', () => {
