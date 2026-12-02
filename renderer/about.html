@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Sobre o Grace Browser</title>
+  <style>
+    :root {
+      --bg: #16121b;
+      --card: #201a26;
+      --border: rgba(255, 255, 255, 0.10);
+      --gold: #d9b85b;
+      --text: #f3efe8;
+      --muted: #b4abc0;
+      --sage: #7fa886;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px;
+      background: var(--bg); color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      user-select: none;
+    }
+    .header {
+      display: flex; align-items: center; gap: 14px;
+      margin-bottom: 18px;
+    }
+    .logo-wrap {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: rgba(217, 184, 91, 0.12);
+      border: 1px solid rgba(217, 184, 91, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-wrap img { width: 28px; height: 28px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; color: var(--text); }
+    .sub { font-size: 12px; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; margin-top: 2px; }
+    .verse-box {
+      background: rgba(217, 184, 91, 0.07);
+      border: 1px solid rgba(217, 184, 91, 0.28);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .verse-text {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 14.5px;
+      color: var(--text);
+    }
+    .verse-ref {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--gold);
+      text-align: right;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .card h2 {
+      margin: 0 0 8px 0;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--gold);
+    }
+    .card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .pillars {
+      list-style: none;
+      padding: 0; margin: 10px 0 0 0;
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .pillars li {
+      font-size: 13px; color: #dcd5e3;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--sage); margin-top: 6px; flex-shrink: 0;
+    }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; color: #8c8298; margin-top: 10px;
+    }
+    .close-btn {
+      border: 1px solid var(--border);
+      background: #2b2333; color: var(--text);
+      padding: 7px 16px; border-radius: 999px;
+      font-size: 12.5px; cursor: pointer;
+    }
+    .close-btn:hover { background: #382e42; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo-wrap">
+      <img src="../assets/icons/olive-cross.svg" alt="Grace Browser">
+    </div>
+    <div>
+      <h1>Grace Browser</h1>
+      <div class="sub">v1.0.0 &middot; Navega&ccedil;&atilde;o Calma &amp; &Eacute;tica</div>
+    </div>
+  </div>
+
+  <div class="verse-box">
+    <p class="verse-text">&ldquo;Quanto ao mais, irm&atilde;os, tudo o que &eacute; verdadeiro, tudo o que &eacute; honesto, tudo o que &eacute; justo, tudo o que &eacute; puro, tudo o que &eacute; am&aacute;vel, tudo o que &eacute; de boa fama, nisso pensai.&rdquo;</p>
+    <div class="verse-ref">&mdash; Filipenses 4:8</div>
+  </div>
+
+  <div class="card">
+    <h2>Sobre o projeto</h2>
+    <p>
+      O Grace Browser nasceu da experi&ecirc;ncia real de um desenvolvedor neurodivergente (TEA) e crist&atilde;o que buscava um ambiente digital mais silencioso, previs&iacute;vel e transparente. Em vez de seguir o modelo de vigil&acirc;ncia e excesso de est&iacute;mulos da web moderna, o Grace traduz princ&iacute;pios crist&atilde;os de &eacute;tica, respeito e cuidado com a mente em decis&otilde;es t&eacute;cnicas concretas &mdash; acolhendo qualquer pessoa, de qualquer cren&ccedil;a.
+    </p>
+    <ul class="pillars">
+      <li><span class="dot"></span><span><strong>Privacidade real:</strong> zero telemetria, zero venda de dados e bloqueio nativo de rastreadores e an&uacute;ncios.</span></li>
+      <li><span class="dot"></span><span><strong>Conforto sensorial (TEA/TDAH):</strong> controle de anima&ccedil;&otilde;es, tipografia calma, filtro quente e foco sem ru&iacute;do.</span></li>
+      <li><span class="dot"></span><span><strong>Dados 100% locais:</strong> notas, favoritos e sincroniza&ccedil;&atilde;o com o celular ficam apenas nos seus dispositivos.</span></li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <span>C&oacute;digo aberto &middot; Feito com prop&oacute;sito</span>
+    <button class="close-btn" type="button" onclick="window.close()">Fechar</button>
+  </div>
+</body>
+</html>

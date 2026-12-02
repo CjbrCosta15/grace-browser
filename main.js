@@ -2345,6 +2345,8 @@ app.whenReady().then(() => {
  ALLOWED_FILE_PATHS.add(errorPagePath);
  ALLOWED_FILE_PATHS.add(indexPath);
  ALLOWED_FILE_PATHS.add(shieldPagePath);
+ const aboutPagePath = path.normalize(path.join(__dirname, 'renderer', 'about.html'));
+ ALLOWED_FILE_PATHS.add(aboutPagePath);
  const companionPairPath = path.normalize(path.join(__dirname, 'companion', 'pair.html'));
  ALLOWED_FILE_PATHS.add(companionPairPath);
 
@@ -2489,6 +2491,40 @@ app.whenReady().then(() => {
    }
  })();
 // === GRACE_COMPANION_CORE_V2_END ===
+
+// === GRACE_ABOUT_WINDOW_V1_START ===
+ (function initGraceAboutWindow() {
+   let aboutWin = null;
+   ipcMain.removeHandler('grace-open-about');
+   ipcMain.handle('grace-open-about', () => {
+     if (aboutWin && !aboutWin.isDestroyed()) {
+       aboutWin.show();
+       aboutWin.focus();
+       return true;
+     }
+     aboutWin = new BrowserWindow({
+       width: 500,
+       height: 620,
+       center: true,
+       resizable: false,
+       minimizable: false,
+       maximizable: false,
+       autoHideMenuBar: true,
+       backgroundColor: '#16121b',
+       title: 'Sobre o Grace Browser',
+       parent: (mainWindow && !mainWindow.isDestroyed()) ? mainWindow : undefined,
+       webPreferences: {
+         nodeIntegration: false,
+         contextIsolation: true,
+         sandbox: true
+       }
+     });
+     aboutWin.loadFile(path.join(__dirname, 'renderer', 'about.html'));
+     aboutWin.on('closed', () => { aboutWin = null; });
+     return true;
+   });
+ })();
+// === GRACE_ABOUT_WINDOW_V1_END ===
 
  // Sanitizer de URLs — APENAS em navegações principais (não em sub-recursos/streaming)
  // Domínios protegidos NUNCA devem ser sanitizados (YouTube streaming, thumbnails, API)

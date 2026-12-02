@@ -245,3 +245,12 @@ contextBridge.exposeInMainWorld('ninja', {
   });
 }
 /* GRACE_COMPANION_PRELOAD_V1_END */
+
+/* GRACE_ABOUT_PRELOAD_V1_START */
+{
+  const { contextBridge: _acb, ipcRenderer: _aipc } = require('electron');
+  _acb.exposeInMainWorld('graceAboutAPI', {
+    open: () => _aipc.invoke('grace-open-about')
+  });
+}
+/* GRACE_ABOUT_PRELOAD_V1_END */

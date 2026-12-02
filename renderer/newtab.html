@@ -1273,4 +1273,113 @@ window.addEventListener('DOMContentLoaded', function() {
   }, 60);
 });
 </script>
+<!-- GRACE_NEUTRAL_QUOTES_V1_START -->
+<script>
+(function () {
+  const CALM_FOCUS_QUOTES = [
+    { t: 'Um passo pequeno e claro vale mais do que um plano gigante e exaustivo.', r: 'Foco em Camadas' },
+    { t: 'Reduzir o ruído ao redor libera energia mental para o que realmente importa.', r: 'Proteção Sensorial' },
+    { t: 'Começar por 5 minutos já quebra a inércia; você não precisa resolver tudo agora.', r: 'Ritmo Gentil' },
+    { t: 'Estacione pensamentos soltos nas Notas e volte para uma tarefa de cada vez.', r: 'Memória de Trabalho' }
+  ];
+  const CALM_PACE_QUOTES = [
+    { t: 'A rotina existe para sustentar você, não para pressionar você.', r: 'Constância Calma' },
+    { t: 'Pausas curtas fazem parte do desempenho; descansar os olhos preserva o foco.', r: 'Recuperação Sensorial' },
+    { t: 'Menos abas abertas significam menos decisões invisíveis para o cérebro.', r: 'Ambiente Previsível' },
+    { t: 'Progresso real nasce de repetições tranquilas no seu próprio ritmo.', r: 'Passo a Passo' }
+  ];
+  const CALM_PERIODS = {
+    morning:   '\u2600\uFE0F Manh\u00e3 \u00b7 In\u00edcio calmo \u2014 escolha uma prioridade real para come\u00e7ar no seu ritmo.',
+    afternoon: '\uD83C\uDF24\uFE0F Tarde \u00b7 Ritmo est\u00e1vel \u2014 fa\u00e7a pausas curtas para manter a clareza mental.',
+    evening:   '\uD83C\uDF19 Noite \u00b7 Desacelera\u00e7\u00e3o \u2014 reduza est\u00edmulos e conclua o dia sem pressa.',
+    night:     '\uD83C\uDF03 Madrugada \u00b7 Ambiente silencioso \u2014 proteja seus olhos e seu descanso.'
+  };
+
+  let fIdx = 0;
+  let pIdx = 0;
+  let origSaved = null;
+
+  function isClassicMode() {
+    const mode = (window.__graceDashPrefs && window.__graceDashPrefs.almanacMode) || 'calm';
+    return mode === 'classic' || mode === 'christ_austen' || mode === 'traditional';
+  }
+
+  function getPeriodKey() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) return 'morning';
+    if (h >= 12 && h < 18) return 'afternoon';
+    if (h >= 18 && h < 23) return 'evening';
+    return 'night';
+  }
+
+  function applyNeutralLayer() {
+    const wl1 = document.querySelector('.wr .wl.wk');
+    const wl2 = document.querySelector('.wr .wl.wa');
+    const kt = document.getElementById('kt');
+    const kf = document.getElementById('kf');
+    const at = document.getElementById('at');
+    const af = document.getElementById('af');
+    if (!wl1 || !wl2 || !kt || !at) return;
+
+    if (!origSaved) {
+      origSaved = {
+        wl1: wl1.textContent, wl2: wl2.textContent,
+        kt: kt.textContent, kf: kf ? kf.textContent : '',
+        at: at.textContent, af: af ? af.textContent : ''
+      };
+    }
+
+    if (isClassicMode()) {
+      wl1.textContent = origSaved.wl1;
+      wl2.textContent = origSaved.wl2;
+      return;
+    }
+
+    wl1.textContent = 'Foco & Clareza';
+    wl2.textContent = 'Ritmo & Calma';
+    kt.textContent = '"' + CALM_FOCUS_QUOTES[fIdx % CALM_FOCUS_QUOTES.length].t + '"';
+    if (kf) kf.textContent = '\u2014 ' + CALM_FOCUS_QUOTES[fIdx % CALM_FOCUS_QUOTES.length].r;
+    at.textContent = '"' + CALM_PACE_QUOTES[pIdx % CALM_PACE_QUOTES.length].t + '"';
+    if (af) af.textContent = '\u2014 ' + CALM_PACE_QUOTES[pIdx % CALM_PACE_QUOTES.length].r;
+
+    // Neutralizar rodape de periodo (Alvorada em Chawton / Lamentacoes) quando fora do modo classico
+    const footerEl = document.querySelector('.period-note, .day-period-note, #periodNote, .liturgical-note');
+    if (footerEl) {
+      footerEl.textContent = CALM_PERIODS[getPeriodKey()];
+    } else {
+      document.querySelectorAll('div, p, span').forEach((el) => {
+        if (el.children.length === 0 && /Chawton|Lamenta\u00e7\u00f5es|miseric\u00f3rdias/i.test(el.textContent || '')) {
+          el.textContent = CALM_PERIODS[getPeriodKey()];
+        }
+      });
+    }
+  }
+
+  const krBtn = document.getElementById('kr');
+  const arBtn = document.getElementById('ar');
+  if (krBtn) {
+    krBtn.addEventListener('click', () => {
+      if (!isClassicMode()) { fIdx++; setTimeout(applyNeutralLayer, 20); }
+    });
+  }
+  if (arBtn) {
+    arBtn.addEventListener('click', () => {
+      if (!isClassicMode()) { pIdx++; setTimeout(applyNeutralLayer, 20); }
+    });
+  }
+
+  if (typeof window.__graceApplyAlmanacMode === 'function') {
+    const _origAlmanac = window.__graceApplyAlmanacMode;
+    window.__graceApplyAlmanacMode = function () {
+      const res = _origAlmanac.apply(this, arguments);
+      setTimeout(applyNeutralLayer, 30);
+      return res;
+    };
+  }
+
+  setTimeout(applyNeutralLayer, 120);
+  setTimeout(applyNeutralLayer, 600);
+})();
+</script>
+<!-- GRACE_NEUTRAL_QUOTES_V1_END -->
 </body></html>

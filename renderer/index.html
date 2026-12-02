@@ -86,8 +86,10 @@
     }
     .brand-icon {
       position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-      width: 18px; height: 18px; pointer-events: none;
+      width: 18px; height: 18px; pointer-events: auto; cursor: pointer; z-index: 6;
+      transition: transform 0.15s ease, opacity 0.15s ease;
     }
+    .brand-icon:hover { transform: translateY(-50%) scale(1.12); opacity: 0.95; }
     .focus-mode-btn {
       width: 32px; height: 32px; border-radius: var(--radius-sm);
       display: flex; align-items: center; justify-content: center;
@@ -464,7 +466,6 @@
         <button class="add-fav-inline icon-btn" id="addBookmarkBtn" title="Favoritar esta página (Ctrl+D)">
           <svg class="icon-svg" viewBox="0 0 24 24"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
         </button>
-        <img class="brand-icon" src="../assets/icons/olive-cross.svg" alt="">
       </div>
 
       <!-- Timer Compacto Estilo Apple — 3 partes -->
@@ -2396,5 +2397,35 @@
 })();
 </script>
 <!-- GRACE_TAB_REORDER_V1_END -->
+<!-- GRACE_ABOUT_CLICK_V1_START -->
+<script>
+(function () {
+  function openAbout(e) {
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    if (window.graceAboutAPI && typeof window.graceAboutAPI.open === 'function') {
+      window.graceAboutAPI.open();
+    }
+  }
+
+  function mountAboutMenuBtn() {
+    const navSec = document.getElementById('grace-sec-nav');
+    if (!navSec || document.getElementById('grace-menu-about-btn')) return;
+    const btn = document.createElement('button');
+    btn.id = 'grace-menu-about-btn';
+    btn.type = 'button';
+    btn.className = 'pill-btn';
+    btn.title = 'Sobre o Grace Browser (valores, privacidade e vers\u00e3o)';
+    btn.innerHTML = '&#8505;&#65039; Sobre o Grace';
+    btn.style.cssText = 'display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid rgba(217,184,91,0.35);background:rgba(217,184,91,0.10);color:#f3efe8;cursor:pointer;font-size:12px;';
+    btn.addEventListener('click', openAbout);
+    navSec.appendChild(btn);
+  }
+
+  setTimeout(mountAboutMenuBtn, 300);
+  setTimeout(mountAboutMenuBtn, 1200);
+  setTimeout(mountAboutMenuBtn, 2500);
+})();
+</script>
+<!-- GRACE_ABOUT_CLICK_V1_END -->
 </body>
 </html>
