@@ -1797,13 +1797,14 @@ const READING_RULER_JS = `
  if(document.getElementById('graceReadingRuler')) return;
  var r=document.createElement('div');r.id='graceReadingRuler';
  document.body.appendChild(r);
- document.addEventListener('mousemove',function(e){
- r.style.top=(e.clientY-17)+'px';
- });
+ if(window.__graceRulerDocMove){document.removeEventListener('mousemove',window.__graceRulerDocMove);}
+ window.__graceRulerDocMove=function(e){r.style.top=(e.clientY-17)+'px';};
+ document.addEventListener('mousemove',window.__graceRulerDocMove);
  })()
 `;
 const READING_RULER_REMOVE_JS = `
  (function(){
+ if(window.__graceRulerDocMove){document.removeEventListener('mousemove',window.__graceRulerDocMove);window.__graceRulerDocMove=null;}
  var r=document.getElementById('graceReadingRuler');
  if(r) r.remove();
  })()
@@ -2013,6 +2014,7 @@ ipcMain.handle('set-split-view', async (e, enable) => {
       splitSecondTabId = null;
     }
   }
+  if (typeof updateAllViewBounds === 'function') updateAllViewBounds();
   return { success: true, splitViewActive: enable };
 });
 
@@ -3392,6 +3394,7 @@ app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) creat
       }
     })();
   }
+  const __graceNeuroExecTimers = new WeakMap();
   function __graceApplyVisualNeuroToWc(wc, prefs, toastMsg) {
     if (!wc || wc.isDestroyed()) return;
     const url = typeof wc.getURL === "function" ? (wc.getURL() || "") : "";
@@ -3400,10 +3403,25 @@ app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) creat
     __graceToggleCss(wc, "base", f.master, __GRACE_SENSORY_BASE_CSS);
     __graceToggleCss(wc, "anim", f.anim, __GRACE_REDUCE_MOTION_CSS);
     __graceToggleCss(wc, "typo", f.typo, __GRACE_CALM_TYPO_CSS);
-    wc.executeJavaScript(f.master ? __GRACE_BASE_ON_JS : __GRACE_BASE_OFF_JS).catch(() => {});
-    wc.executeJavaScript(f.anim ? __GRACE_ANIM_FREEZE_ON_JS : __GRACE_ANIM_FREEZE_OFF_JS).catch(() => {});
-    wc.executeJavaScript(f.warm ? __GRACE_WARM_ON_JS : __GRACE_WARM_OFF_JS).catch(() => {});
-    wc.executeJavaScript(f.ruler ? __GRACE_RULER_ON_JS : __GRACE_RULER_OFF_JS).catch(() => {});
+
+    const prevTimer = __graceNeuroExecTimers.get(wc);
+    if (prevTimer) clearTimeout(prevTimer);
+
+    const timer = setTimeout(() => {
+      __graceNeuroExecTimers.delete(wc);
+      if (!wc || wc.isDestroyed()) return;
+      const curUrl = typeof wc.getURL === "function" ? (wc.getURL() || "") : "";
+      if (!curUrl.startsWith("http://") && !curUrl.startsWith("https://")) return;
+      const batchedJs = [
+        f.master ? __GRACE_BASE_ON_JS : __GRACE_BASE_OFF_JS,
+        f.anim ? __GRACE_ANIM_FREEZE_ON_JS : __GRACE_ANIM_FREEZE_OFF_JS,
+        f.warm ? __GRACE_WARM_ON_JS : __GRACE_WARM_OFF_JS,
+        f.ruler ? __GRACE_RULER_ON_JS : __GRACE_RULER_OFF_JS
+      ].join("\n;\n");
+      wc.executeJavaScript(batchedJs).catch(() => {});
+    }, 60);
+
+    __graceNeuroExecTimers.set(wc, timer);
     if (toastMsg) __graceShowNeuroToast(wc, toastMsg);
   }
   function __graceDiffToast(prev, next) {
