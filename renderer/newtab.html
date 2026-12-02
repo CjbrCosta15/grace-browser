@@ -261,6 +261,7 @@ body.period-evening::after,body.period-night::after{content:'';position:fixed;in
     <label class="dcp-toggle"><span>Contas Pendentes</span><input type="checkbox" data-block="bills" checked></label>
     <label class="dcp-toggle"><span>Pensamento Rápido</span><input type="checkbox" data-block="parkThought" checked></label>
     <label class="dcp-toggle"><span>Citações Inferiores</span><input type="checkbox" data-block="quotes" checked></label>
+    <label class="dcp-toggle"><span>Saudação do Período</span><input type="checkbox" data-block="periodSeal" checked></label>
   </div>
   <div class="dcp-sec">
     <div class="dcp-sec-title">Estilo do Almanaque do Mês</div>
@@ -278,8 +279,13 @@ body.period-evening::after,body.period-night::after{content:'';position:fixed;in
       <textarea id="dcpCustomMain" placeholder="Escreva uma frase que traz calma ou foco..." maxlength="320"></textarea>
       <label for="dcpCustomNote">Lembrete / Interesse especial</label>
       <textarea id="dcpCustomNote" placeholder="Ex.: Lembrar de fazer pausas curtas ou estudar no meu tempo" maxlength="320"></textarea>
+      <div class="dcp-sec-title" style="margin-top:8px;margin-bottom:4px">Cards inferiores (opcional)</div>
+      <label for="dcpCustomCard1">Card 1 (esquerda  vazio usa padrão)</label>
+      <textarea id="dcpCustomCard1" placeholder="Ex.: Um passo de cada vez já é progresso." maxlength="220"></textarea>
+      <label for="dcpCustomCard2">Card 2 (direita  vazio usa padrão)</label>
+      <textarea id="dcpCustomCard2" placeholder="Ex.: Proteger meu silêncio protege minha energia." maxlength="220"></textarea>
       <div class="dcp-save-row">
-        <button type="button" class="dcp-preset-btn" id="dcpCustomSaveBtn" style="flex:0 0 auto;padding:5px 12px">Salvar mês</button>
+        <button type="button" class="dcp-preset-btn" id="dcpCustomSaveBtn" style="flex:0 0 auto;padding:5px 12px">Salvar</button>
         <span class="dcp-status" id="dcpStatus"></span>
       </div>
     </div>
@@ -644,9 +650,10 @@ document.getElementById('almanacToday').addEventListener('click',function(){rend
 /* GRACE_MODULAR_PANEL_JS_START */
 var ALMANAC_CALM_DATA = [{"month":"Janeiro","seal":"Janeiro · Começar no Seu Ritmo","main":"Um passo pequeno e claro vale mais do que um plano gigante e exaustivo.","note":"Escolha apenas uma prioridade real para hoje e proteja sua energia."},{"month":"Fevereiro","seal":"Fevereiro · Constância Gentil","main":"A rotina existe para sustentar você, não para pressionar você.","note":"Se algo sair do previsto, faça uma pausa curta antes de decidir o próximo passo."},{"month":"Março","seal":"Março · Clareza e Limites","main":"Reduzir ruído ao redor libera espaço mental para o que importa.","note":"Feche abas que não precisa agora e silencie estímulos desnecessários."},{"month":"Abril","seal":"Abril · Foco em Camadas","main":"Você não precisa terminar tudo de uma vez; começar por 5 minutos já muda a inércia.","note":"Divida uma tarefa grande em três ações concretas e visíveis."},{"month":"Maio","seal":"Maio · Descanso Sem Culpa","main":"Recuperação sensorial faz parte da produtividade, não é perda de tempo.","note":"Afaste-se da tela por alguns minutos sempre que sentir fadiga visual."},{"month":"Junho","seal":"Junho · Ambiente Previsível","main":"Quando o ambiente se adapta a você, sobra mais foco para criar e aprender.","note":"Ajuste luz quente, fonte calma ou régua de leitura conforme seu conforto."},{"month":"Julho","seal":"Julho · Pausa e Reorganização","main":"Desacelerar no meio do ano ajuda a enxergar o que realmente merece atenção.","note":"Revise seus favoritos e mantenha por perto só o que facilita seu dia."},{"month":"Agosto","seal":"Agosto · Passo por Passo","main":"Progresso real é feito de repetições calmas, não de pressa constante.","note":"Use a Âncora de Intenção para lembrar uma única tarefa por bloco."},{"month":"Setembro","seal":"Setembro · Novos Ciclos","main":"Recomeçar uma rotina é sinal de adaptação, não de falha.","note":"Valorize pequenas conclusões do dia antes de abrir novas frentes."},{"month":"Outubro","seal":"Outubro · Proteção Sensorial","main":"Respeitar seus limites visuais e sonoros é uma forma inteligente de cuidado.","note":"Ative Abas Silenciosas e Trava de Animações ao navegar em páginas agitadas."},{"month":"Novembro","seal":"Novembro · Essencialismo","main":"Menos elementos na tela significam menos decisões invisíveis para o cérebro.","note":"Oculte os blocos que não está usando hoje para manter o painel leve."},{"month":"Dezembro","seal":"Dezembro · Fechamento Tranquilo","main":"Encerre o ano valorizando o que você sustentou no seu próprio ritmo.","note":"Reserve tempo para interesses genuínos e silêncio reparador."}];
 window.__graceDashPrefs = {
-  blocks: { clock: true, banner: true, almanac: true, missions: true, bills: true, parkThought: true, quotes: true },
+  blocks: { clock: true, banner: true, almanac: true, missions: true, bills: true, parkThought: true, quotes: true, periodSeal: true },
   almanacMode: "calm",
-  customAlmanac: {}
+  customAlmanac: {},
+  customQuotes: { card1: "", card2: "" }
 };
 function __graceApplyAlmanacMode(monthIdx) {
   var prefs = window.__graceDashPrefs || {};
@@ -702,7 +709,8 @@ function __graceApplyDashboardPrefsUI() {
     missions: "#dailyStreaksCard",
     bills: "#billsGuardianCard",
     parkThought: ".park-thought-box",
-    quotes: ".wr"
+    quotes: ".wr",
+    periodSeal: "#periodSeal"
   };
   Object.keys(mapSel).forEach(function(k) {
     var el = document.querySelector(mapSel[k]);
@@ -735,6 +743,11 @@ function __graceApplyDashboardPrefsUI() {
       if (iSeal && document.activeElement !== iSeal) iSeal.value = cu.seal || "";
       if (iMain && document.activeElement !== iMain) iMain.value = cu.main || "";
       if (iNote && document.activeElement !== iNote) iNote.value = cu.note || "";
+      var cq = prefs.customQuotes || {};
+      var iCard1 = document.getElementById("dcpCustomCard1");
+      var iCard2 = document.getElementById("dcpCustomCard2");
+      if (iCard1 && document.activeElement !== iCard1) iCard1.value = cq.card1 || "";
+      if (iCard2 && document.activeElement !== iCard2) iCard2.value = cq.card2 || "";
     }
   }
 }
@@ -759,6 +772,7 @@ function __graceApplyDashboardPrefsUI() {
     if (patch.blocks) window.__graceDashPrefs.blocks = Object.assign({}, window.__graceDashPrefs.blocks, patch.blocks);
     if (patch.almanacMode) window.__graceDashPrefs.almanacMode = patch.almanacMode;
     if (patch.customAlmanac) window.__graceDashPrefs.customAlmanac = Object.assign({}, window.__graceDashPrefs.customAlmanac, patch.customAlmanac);
+    if (patch.customQuotes) window.__graceDashPrefs.customQuotes = Object.assign({}, window.__graceDashPrefs.customQuotes, patch.customQuotes);
     __graceApplyDashboardPrefsUI();
     if (window.graceDashboardAPI && window.graceDashboardAPI.setPrefs) {
       window.graceDashboardAPI.setPrefs(patch).then(function(res) {
@@ -805,12 +819,12 @@ function __graceApplyDashboardPrefsUI() {
   });
   var minBtn = document.getElementById("dcpMinimalBtn");
   if (minBtn) minBtn.addEventListener("click", function() {
-    savePatch({ blocks: { clock: true, banner: true, almanac: false, missions: false, bills: false, parkThought: false, quotes: false } });
+    savePatch({ blocks: { clock: true, banner: true, almanac: false, missions: false, bills: false, parkThought: false, quotes: false, periodSeal: false } });
   });
   var allBtn = document.getElementById("dcpAllBtn");
   if (allBtn) allBtn.addEventListener("click", function() {
     var nextMode = window.__graceDashPrefs.almanacMode === "hidden" ? "calm" : window.__graceDashPrefs.almanacMode;
-    savePatch({ almanacMode: nextMode, blocks: { clock: true, banner: true, almanac: true, missions: true, bills: true, parkThought: true, quotes: true } });
+    savePatch({ almanacMode: nextMode, blocks: { clock: true, banner: true, almanac: true, missions: true, bills: true, parkThought: true, quotes: true, periodSeal: true } });
   });
   var saveCustomBtn = document.getElementById("dcpCustomSaveBtn");
   if (saveCustomBtn) saveCustomBtn.addEventListener("click", function() {
@@ -821,7 +835,11 @@ function __graceApplyDashboardPrefsUI() {
       note: (document.getElementById("dcpCustomNote").value || "").trim()
     };
     var ca = {}; ca[k] = entry;
-    savePatch({ almanacMode: "custom", customAlmanac: ca }, "Salvo \u2713");
+    var cq = {
+      card1: ((document.getElementById("dcpCustomCard1") || {}).value || "").trim(),
+      card2: ((document.getElementById("dcpCustomCard2") || {}).value || "").trim()
+    };
+    savePatch({ almanacMode: "custom", customAlmanac: ca, customQuotes: cq }, "Salvo \u2713");
   });
   if (window.graceDashboardAPI && window.graceDashboardAPI.getPrefs) {
     window.graceDashboardAPI.getPrefs().then(function(p) {
@@ -1299,16 +1317,20 @@ window.addEventListener('DOMContentLoaded', function() {
   let pIdx = 0;
   let origSaved = null;
 
+  function getMode() {
+    return (window.__graceDashPrefs && window.__graceDashPrefs.almanacMode) || 'calm';
+  }
+
   function isClassicMode() {
-    const mode = (window.__graceDashPrefs && window.__graceDashPrefs.almanacMode) || 'calm';
+    const mode = getMode();
     return mode === 'classic' || mode === 'christ_austen' || mode === 'traditional';
   }
 
   function getPeriodKey() {
     const h = new Date().getHours();
-    if (h >= 5 && h < 12) return 'morning';
+    if (h >= 6 && h < 12) return 'morning';
     if (h >= 12 && h < 18) return 'afternoon';
-    if (h >= 18 && h < 23) return 'evening';
+    if (h >= 18 && h < 24) return 'evening';
     return 'night';
   }
 
@@ -1335,25 +1357,36 @@ window.addEventListener('DOMContentLoaded', function() {
       return;
     }
 
-    wl1.textContent = 'Foco & Clareza';
-    wl2.textContent = 'Ritmo & Calma';
-    kt.textContent = '"' + CALM_FOCUS_QUOTES[fIdx % CALM_FOCUS_QUOTES.length].t + '"';
-    if (kf) kf.textContent = '\u2014 ' + CALM_FOCUS_QUOTES[fIdx % CALM_FOCUS_QUOTES.length].r;
-    at.textContent = '"' + CALM_PACE_QUOTES[pIdx % CALM_PACE_QUOTES.length].t + '"';
-    if (af) af.textContent = '\u2014 ' + CALM_PACE_QUOTES[pIdx % CALM_PACE_QUOTES.length].r;
+    const mode = getMode();
+    const cq = (window.__graceDashPrefs && window.__graceDashPrefs.customQuotes) || {};
 
-    // Neutralizar rodape de periodo (Alvorada em Chawton / Lamentacoes) quando fora do modo classico
-    const footerEl = document.querySelector('.period-note, .day-period-note, #periodNote, .liturgical-note');
-    if (footerEl) {
-      footerEl.textContent = CALM_PERIODS[getPeriodKey()];
+    if (mode === 'custom' && cq.card1 && cq.card1.trim()) {
+      wl1.textContent = 'Foco Pessoal';
+      kt.textContent = '"' + cq.card1.trim() + '"';
+      if (kf) kf.textContent = '\u2014 Personalizado';
     } else {
-      document.querySelectorAll('div, p, span').forEach((el) => {
-        if (el.children.length === 0 && /Chawton|Lamenta\u00e7\u00f5es|miseric\u00f3rdias/i.test(el.textContent || '')) {
-          el.textContent = CALM_PERIODS[getPeriodKey()];
-        }
-      });
+      wl1.textContent = 'Foco & Clareza';
+      kt.textContent = '"' + CALM_FOCUS_QUOTES[fIdx % CALM_FOCUS_QUOTES.length].t + '"';
+      if (kf) kf.textContent = '\u2014 ' + CALM_FOCUS_QUOTES[fIdx % CALM_FOCUS_QUOTES.length].r;
+    }
+
+    if (mode === 'custom' && cq.card2 && cq.card2.trim()) {
+      wl2.textContent = 'Ritmo Pessoal';
+      at.textContent = '"' + cq.card2.trim() + '"';
+      if (af) af.textContent = '\u2014 Personalizado';
+    } else {
+      wl2.textContent = 'Ritmo & Calma';
+      at.textContent = '"' + CALM_PACE_QUOTES[pIdx % CALM_PACE_QUOTES.length].t + '"';
+      if (af) af.textContent = '\u2014 ' + CALM_PACE_QUOTES[pIdx % CALM_PACE_QUOTES.length].r;
+    }
+
+    const sealEl = document.getElementById('periodSeal');
+    if (sealEl) {
+      sealEl.textContent = CALM_PERIODS[getPeriodKey()];
     }
   }
+
+  window.__graceApplyNeutralCards = applyNeutralLayer;
 
   const krBtn = document.getElementById('kr');
   const arBtn = document.getElementById('ar');
@@ -1372,7 +1405,7 @@ window.addEventListener('DOMContentLoaded', function() {
     const _origAlmanac = window.__graceApplyAlmanacMode;
     window.__graceApplyAlmanacMode = function () {
       const res = _origAlmanac.apply(this, arguments);
-      setTimeout(applyNeutralLayer, 30);
+      setTimeout(applyNeutralLayer, 20);
       return res;
     };
   }
