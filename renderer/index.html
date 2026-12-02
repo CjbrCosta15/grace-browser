@@ -602,6 +602,12 @@
   </div>
 
   <script>
+window.addEventListener('error', function (ev) {
+  console.error('[Grace Renderer Error]', ev && (ev.message || ev.error || ev));
+});
+window.addEventListener('unhandledrejection', function (ev) {
+  console.error('[Grace Unhandled Rejection]', ev && (ev.reason || ev));
+});
     let tabs = [];
     let activeTabId = null;
     let isFocusMode = false;
@@ -644,7 +650,7 @@
         }
         // Garantir m?nimo seguro para nunca cobrir as barras
         if (totalHeight < 70) totalHeight = 70;
-        if (window.ninja.updateViewOffset) {
+        if (window.ninja && typeof window.ninja.updateViewOffset === "function") {
           window.ninja.updateViewOffset(totalHeight, isFocusMode);
         }
       });
@@ -1014,7 +1020,7 @@
       }
       const isOpen = historyPanel.classList.toggle('open');
       historyToggleBtn.classList.toggle('active', isOpen);
-      if (window.ninja.setSidePanelWidth) {
+      if (window.ninja && typeof window.ninja.setSidePanelWidth === "function") {
         window.ninja.setSidePanelWidth(isOpen ? 320 : 0);
       }
       if (isOpen) loadHistory();
@@ -1059,7 +1065,7 @@
     closeHistoryBtn.addEventListener('click', () => {
       historyPanel.classList.remove('open');
       historyToggleBtn.classList.remove('active');
-      if (window.ninja.setSidePanelWidth) window.ninja.setSidePanelWidth(0);
+      if (window.ninja && typeof window.ninja.setSidePanelWidth === "function") window.ninja.setSidePanelWidth(0);
     });
     clearHistoryBtn.addEventListener('click', async () => {
       await window.ninja.clearHistory();
@@ -1258,7 +1264,7 @@
           // Site externo: alternar modo leitura s?pia
           readerModeActive = !readerModeActive;
           readerModeBtn.classList.toggle('active', readerModeActive);
-          if (window.ninja.setReaderMode) {
+          if (window.ninja && typeof window.ninja.setReaderMode === "function") {
             await window.ninja.setReaderMode(activeTab.id, readerModeActive ? READER_CSS : '');
           }
         }
@@ -1467,7 +1473,7 @@
       }
       const isOpen = notebookPanel.classList.toggle('open');
       notebookBtn.classList.toggle('active', isOpen);
-      if (window.ninja.setSidePanelWidth) {
+      if (window.ninja && typeof window.ninja.setSidePanelWidth === "function") {
         window.ninja.setSidePanelWidth(isOpen ? 360 : 0);
       }
       if (isOpen && notebookContent) {
@@ -1480,7 +1486,7 @@
     closeNotebookBtn.addEventListener('click', () => {
       notebookPanel.classList.remove('open');
       notebookBtn.classList.remove('active');
-      if (window.ninja.setSidePanelWidth) window.ninja.setSidePanelWidth(0);
+      if (window.ninja && typeof window.ninja.setSidePanelWidth === "function") window.ninja.setSidePanelWidth(0);
       if (typeof syncViewOffset === 'function') syncViewOffset();
     });
 
@@ -1637,18 +1643,29 @@
     // === R?GUA DE LEITURA (ativa/desativa com Modo Leitura) ===
     let readingRulerActive = false;
     async function toggleReadingRuler(enable) {
-      if (!window.ninja) return;
       try {
+        const shouldEnable = Boolean(enable);
+        if (window.graceNeuroAPI && typeof window.graceNeuroAPI.getNeuroPrefs === 'function' && typeof window.graceNeuroAPI.setNeuroPrefs === 'function') {
+          const cur = await window.graceNeuroAPI.getNeuroPrefs();
+          const nextPrefs = Object.assign({}, cur || {}, {
+            master: shouldEnable ? true : (cur ? cur.master : true),
+            readingRuler: shouldEnable
+          });
+          await window.graceNeuroAPI.setNeuroPrefs(nextPrefs);
+          readingRulerActive = shouldEnable;
+          return;
+        }
+        if (!window.ninja) return;
         const currentTabs = await window.ninja.getTabs();
         const activeTab = currentTabs.find(t => t.active);
         if (!activeTab) return;
         const isNewTab = !activeTab.url || activeTab.url === '' ||
           activeTab.url.includes('newtab.html') || activeTab.url === 'grace://newtab';
-        if (isNewTab) return; // R?gua n?o se aplica ao Dashboard
-        if (enable && !readingRulerActive) {
+        if (isNewTab) return;
+        if (shouldEnable && !readingRulerActive) {
           await window.ninja.enableReadingRuler(activeTab.id);
           readingRulerActive = true;
-        } else if (!enable && readingRulerActive) {
+        } else if (!shouldEnable && readingRulerActive) {
           await window.ninja.disableReadingRuler(activeTab.id);
           readingRulerActive = false;
         }

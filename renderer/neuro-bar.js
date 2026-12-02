@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
   if (window.__graceNeuroBarV2) return;
   window.__graceNeuroBarV2 = true;
 
@@ -434,21 +434,76 @@
       });
     }
 
+    // === ANCORA DE INTENCAO VISIVEL FORA DO DRAWER + SYNC ===
+    var INTENT_KEY = 'grace_tdah_intent';
+    function readSavedIntent() {
+      try { return (localStorage.getItem(INTENT_KEY) || '').trim(); } catch (_e) { return ''; }
+    }
+    function syncIntentUI(val) {
+      var clean = typeof val === 'string' ? val.trim() : readSavedIntent();
+      var inpEl = document.getElementById('grace-intent-input');
+      if (inpEl && document.activeElement !== inpEl && inpEl.value.trim() !== clean) {
+        inpEl.value = clean;
+      }
+      var chip = document.getElementById('grace-intent-chip');
+      if (!clean) {
+        if (chip) chip.remove();
+        return;
+      }
+      if (!chip) {
+        chip = document.createElement('button');
+        chip.type = 'button';
+        chip.id = 'grace-intent-chip';
+        chip.className = 'grace-calm-btn';
+        chip.style.maxWidth = '210px';
+        chip.style.overflow = 'hidden';
+        chip.style.textOverflow = 'ellipsis';
+        chip.style.borderColor = 'rgba(197, 160, 89, 0.45)';
+        chip.style.color = '#f3e5ab';
+        chip.onclick = function () {
+          setDrawerState(true);
+          setTimeout(function () {
+            var targetInp = document.getElementById('grace-intent-input');
+            if (targetInp) targetInp.focus();
+          }, 40);
+        };
+        var rc = document.getElementById('grace-neuro-right-cluster');
+        if (rc && rc.parentElement) rc.parentElement.insertBefore(chip, rc);
+      }
+      chip.title = 'Intencao atual: ' + clean + ' (clique para editar)';
+      chip.textContent = '\uD83E\uDDED ' + clean;
+    }
+
     var intentInp = document.getElementById('grace-intent-input');
     var intentClr = document.getElementById('grace-intent-clear');
     if (intentInp) {
-      intentInp.value = localStorage.getItem('grace_tdah_intent') || '';
+      intentInp.value = readSavedIntent();
       intentInp.addEventListener('input', function () {
-        localStorage.setItem('grace_tdah_intent', intentInp.value.trim());
+        var trimmed = intentInp.value.trim();
+        try {
+          if (trimmed) localStorage.setItem(INTENT_KEY, trimmed);
+          else localStorage.removeItem(INTENT_KEY);
+        } catch (_e) {}
+        syncIntentUI(trimmed);
       });
     }
     if (intentClr && intentInp) {
       intentClr.onclick = function () {
         intentInp.value = '';
-        localStorage.removeItem('grace_tdah_intent');
+        try { localStorage.removeItem(INTENT_KEY); } catch (_e) {}
+        syncIntentUI('');
         intentInp.focus();
       };
     }
+    if (!window.__graceIntentStorageBound) {
+      window.__graceIntentStorageBound = true;
+      window.addEventListener('storage', function (ev) {
+        if (ev && ev.key === INTENT_KEY) {
+          syncIntentUI((ev.newValue || '').trim());
+        }
+      });
+    }
+    syncIntentUI();
 
     function updateGentleTabAlert() {
       var box = document.getElementById('grace-tab-gentle-alert');

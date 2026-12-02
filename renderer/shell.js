@@ -930,18 +930,29 @@ let tabs = [];
     // === RÉGUA DE LEITURA (ativa/desativa com Modo Leitura) ===
     let readingRulerActive = false;
     async function toggleReadingRuler(enable) {
-      if (!window.ninja) return;
       try {
+        const shouldEnable = Boolean(enable);
+        if (window.graceNeuroAPI && typeof window.graceNeuroAPI.getNeuroPrefs === 'function' && typeof window.graceNeuroAPI.setNeuroPrefs === 'function') {
+          const cur = await window.graceNeuroAPI.getNeuroPrefs();
+          const nextPrefs = Object.assign({}, cur || {}, {
+            master: shouldEnable ? true : (cur ? cur.master : true),
+            readingRuler: shouldEnable
+          });
+          await window.graceNeuroAPI.setNeuroPrefs(nextPrefs);
+          readingRulerActive = shouldEnable;
+          return;
+        }
+        if (!window.ninja) return;
         const currentTabs = await window.ninja.getTabs();
         const activeTab = currentTabs.find(t => t.active);
         if (!activeTab) return;
         const isNewTab = !activeTab.url || activeTab.url === '' ||
           activeTab.url.includes('newtab.html') || activeTab.url === 'grace://newtab';
-        if (isNewTab) return; // Régua não se aplica ao Dashboard
-        if (enable && !readingRulerActive) {
+        if (isNewTab) return;
+        if (shouldEnable && !readingRulerActive) {
           await window.ninja.enableReadingRuler(activeTab.id);
           readingRulerActive = true;
-        } else if (!enable && readingRulerActive) {
+        } else if (!shouldEnable && readingRulerActive) {
           await window.ninja.disableReadingRuler(activeTab.id);
           readingRulerActive = false;
         }
