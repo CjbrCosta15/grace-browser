@@ -2357,6 +2357,26 @@ app.whenReady().then(() => {
  createWindow();
  registerShortcuts();
 
+// === GRACE_CUSTOM_PIP_MAIN_V1 ===
+try {
+  const { registerPipIpc } = require('./src/pip/pip-main');
+  registerPipIpc(
+    () => mainWindow,
+    (wc) => {
+      if (typeof views !== 'undefined' && views && typeof views.entries === 'function') {
+        for (const [tabId, view] of views.entries()) {
+          if (view && view.webContents === wc) {
+            if (typeof switchTab === 'function') switchTab(tabId);
+            break;
+          }
+        }
+      }
+    }
+  );
+} catch (err) {
+  console.error('[Grace PiP] Falha ao registrar modulo PiP:', err);
+}
+
 // === GRACE_COMPANION_CORE_V2_START ===
  (function initGraceCompanionV2() {
    if (global.__graceCompanionV2Inited) return;

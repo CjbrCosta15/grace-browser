@@ -1,60 +1,61 @@
 {
-  "name": "grace-v2",
-  "version": "1.0.0",
-  "main": "main.js",
-  "scripts": {
-    "start": "electron . --disable-gpu --no-sandbox",
-    "check": "node --check main.js && node --check private-main.js && node --check preload.js",
-    "build:win": "electron-builder --win",
-    "audit": "node scripts/audit-pre-push.js"
-  },
-  "devDependencies": {
-    "electron": "^33.0.0",
-    "electron-builder": "^26.18.0"
-  },
-  "build": {
-    "appId": "com.grace.browser",
-    "productName": "Grace Browser",
-    "asar": false,
-    "files": [
-      "main.js",
-      "private-main.js",
-      "preload.js",
-      "renderer/**/*",
-      "assets/**/*",
-      "companion/**/*"
-    ],
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "icon": "assets/icon.ico",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "zip",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "Grace-Browser-Portable-${version}-win-${arch}.${ext}"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Grace Browser",
-      "artifactName": "Grace-Browser-Setup-${version}.${ext}"
-    }
-  },
-  "description": "Navegador desktop focado em conforto sensorial e acessibilidade para TEA/TDAH.",
-  "author": "Gabriel Costa",
-  "license": "MIT"
+    "name":  "grace-v2",
+    "version":  "1.1.0",
+    "main":  "main.js",
+    "scripts":  {
+                    "start":  "electron . --disable-gpu --no-sandbox",
+                    "check":  "node --check main.js \u0026\u0026 node --check private-main.js \u0026\u0026 node --check preload.js",
+                    "build:win":  "electron-builder --win",
+                    "audit":  "node scripts/audit-pre-push.js"
+                },
+    "devDependencies":  {
+                            "electron":  "^33.0.0",
+                            "electron-builder":  "^26.18.0"
+                        },
+    "build":  {
+                  "appId":  "com.grace.browser",
+                  "productName":  "Grace Browser",
+                  "asar":  false,
+                  "files":  [
+                                "main.js",
+                                "private-main.js",
+                                "preload.js",
+                                "renderer/**/*",
+                                "assets/**/*",
+                                "companion/**/*",
+                                "src/**/*"
+                            ],
+                  "directories":  {
+                                      "output":  "dist"
+                                  },
+                  "win":  {
+                              "icon":  "assets/icon.ico",
+                              "target":  [
+                                             {
+                                                 "target":  "nsis",
+                                                 "arch":  [
+                                                              "x64"
+                                                          ]
+                                             },
+                                             {
+                                                 "target":  "zip",
+                                                 "arch":  [
+                                                              "x64"
+                                                          ]
+                                             }
+                                         ],
+                              "artifactName":  "Grace-Browser-Portable-${version}-win-${arch}.${ext}"
+                          },
+                  "nsis":  {
+                               "oneClick":  false,
+                               "allowToChangeInstallationDirectory":  true,
+                               "createDesktopShortcut":  true,
+                               "createStartMenuShortcut":  true,
+                               "shortcutName":  "Grace Browser",
+                               "artifactName":  "Grace-Browser-Setup-${version}.${ext}"
+                           }
+              },
+    "description":  "Navegador desktop focado em conforto sensorial e acessibilidade para TEA/TDAH.",
+    "author":  "Gabriel Costa",
+    "license":  "MIT"
 }

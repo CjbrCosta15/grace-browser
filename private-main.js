@@ -355,6 +355,19 @@ app.whenReady().then(() => {
   const incogSes = session.fromPartition(INCOG_PARTITION);
   incogSes.setUserAgent(CHROME_UA);
 
+  // === GRACE_CUSTOM_PIP_PRIV_V1 ===
+  try {
+    const pipTabPreload = path.join(__dirname, 'preload.js');
+    const prevPreloads = incogSes.getPreloads ? incogSes.getPreloads() : [];
+    if (!prevPreloads.includes(pipTabPreload) && incogSes.setPreloads) {
+      incogSes.setPreloads([...prevPreloads, pipTabPreload]);
+    }
+    const { registerPipIpc } = require('./src/pip/pip-main');
+    registerPipIpc(() => privWin);
+  } catch (err) {
+    console.error('[Grace Private PiP] Falha ao registrar PiP:', err);
+  }
+
   privWin = new BrowserWindow({
     width: 1260,
     height: 840,

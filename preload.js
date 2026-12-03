@@ -254,3 +254,228 @@ contextBridge.exposeInMainWorld('ninja', {
   });
 }
 /* GRACE_ABOUT_PRELOAD_V1_END */
+
+/* GRACE_CUSTOM_PIP_PRELOAD_V1_START */
+{
+  const { ipcRenderer: _pipIpc, webFrame: _pipFrame } = require('electron');
+  if (typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+    const _pipToken = 'grace_pip_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+
+    window.addEventListener('message', (event) => {
+      if (event.source !== window || !event.data || event.data.__gracePipToken !== _pipToken) return;
+      const { channel, payload } = event.data;
+      if (
+        channel === 'grace-pip:open' ||
+        channel === 'grace-pip:state' ||
+        channel === 'grace-pip:rtc-to-pip' ||
+        channel === 'grace-pip:frame'
+      ) {
+        _pipIpc.send(channel, payload);
+      }
+    });
+
+    _pipIpc.on('grace-pip:rtc-from-pip', (_e, signal) => {
+      window.postMessage({ __gracePipToken: _pipToken, direction: 'to-page', channel: 'rtc', payload: signal }, '*');
+    });
+
+    _pipIpc.on('grace-pip:command', (_e, command) => {
+      window.postMessage({ __gracePipToken: _pipToken, direction: 'to-page', channel: 'command', payload: command }, '*');
+    });
+
+    const mainWorldHook = `
+      (function(TOKEN) {
+        if (window.__gracePipMainWorldInstalled) return;
+        window.__gracePipMainWorldInstalled = true;
+
+        let activeVideo = null;
+        let peer = null;
+        let pendingCandidates = [];
+        let cleanupListeners = null;
+        let fallbackTimer = null;
+        let fallbackInterval = null;
+
+        function sendToPreload(channel, payload) {
+          window.postMessage({ __gracePipToken: TOKEN, channel, payload }, '*');
+        }
+
+        function stopFallback() {
+          if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
+          if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
+        }
+
+        function startCanvasFallback(video) {
+          stopFallback();
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          fallbackInterval = setInterval(() => {
+            if (!activeVideo || !ctx || activeVideo.readyState < 2) return;
+            try {
+              const w = 480;
+              const ratio = (activeVideo.videoHeight || 9) / (activeVideo.videoWidth || 16);
+              canvas.width = w;
+              canvas.height = Math.max(180, Math.round(w * ratio));
+              ctx.drawImage(activeVideo, 0, 0, canvas.width, canvas.height);
+              sendToPreload('grace-pip:frame', canvas.toDataURL('image/jpeg', 0.72));
+            } catch (_) {
+              stopFallback();
+            }
+          }, 50);
+        }
+
+        function cleanupSession() {
+          stopFallback();
+          if (typeof cleanupListeners === 'function') {
+            cleanupListeners();
+            cleanupListeners = null;
+          }
+          if (peer) {
+            try { peer.close(); } catch (_) {}
+            peer = null;
+          }
+          pendingCandidates = [];
+          activeVideo = null;
+        }
+
+        async function startWebRtcStream(video) {
+          stopFallback();
+          if (peer) {
+            try { peer.close(); } catch (_) {}
+            peer = null;
+          }
+          pendingCandidates = [];
+
+          const stream = typeof video.captureStream === 'function'
+            ? video.captureStream(30)
+            : video.mozCaptureStream(30);
+
+          const videoTracks = stream.getVideoTracks();
+          if (!videoTracks.length) {
+            throw new Error('Sem faixa de video');
+          }
+
+          peer = new RTCPeerConnection({ iceServers: [] });
+          videoTracks.forEach((track) => peer.addTrack(track, stream));
+
+          peer.onicecandidate = (e) => {
+            if (e.candidate) {
+              sendToPreload('grace-pip:rtc-to-pip', {
+                type: 'candidate',
+                candidate: e.candidate.toJSON()
+              });
+            }
+          };
+
+          peer.onconnectionstatechange = () => {
+            if (!peer) return;
+            if (peer.connectionState === 'connected') {
+              stopFallback();
+            } else if (peer.connectionState === 'failed' || peer.connectionState === 'disconnected') {
+              if (activeVideo) startCanvasFallback(activeVideo);
+            }
+          };
+
+          fallbackTimer = setTimeout(() => {
+            if (activeVideo && (!peer || peer.connectionState !== 'connected')) {
+              startCanvasFallback(activeVideo);
+            }
+          }, 1500);
+
+          const offer = await peer.createOffer();
+          await peer.setLocalDescription(offer);
+          sendToPreload('grace-pip:rtc-to-pip', {
+            type: 'offer',
+            sdp: peer.localDescription.toJSON()
+          });
+        }
+
+        function bindVideoEvents(video) {
+          const pushState = () => {
+            if (!activeVideo) return;
+            sendToPreload('grace-pip:state', {
+              title: document.title || 'Grace Picture-in-Picture',
+              currentTime: activeVideo.currentTime || 0,
+              duration: activeVideo.duration || 0,
+              paused: activeVideo.paused
+            });
+          };
+          const events = ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked'];
+          events.forEach((evt) => video.addEventListener(evt, pushState));
+          pushState();
+          return () => events.forEach((evt) => video.removeEventListener(evt, pushState));
+        }
+
+        const nativeRequestPiP = HTMLVideoElement.prototype.requestPictureInPicture;
+
+        HTMLVideoElement.prototype.requestPictureInPicture = async function(...args) {
+          try {
+            cleanupSession();
+            activeVideo = this;
+
+            sendToPreload('grace-pip:open', {
+              title: document.title || 'Grace Picture-in-Picture',
+              currentTime: this.currentTime || 0,
+              duration: this.duration || 0,
+              paused: this.paused
+            });
+
+            cleanupListeners = bindVideoEvents(this);
+            await startWebRtcStream(this);
+            return {};
+          } catch (err) {
+            cleanupSession();
+            if (typeof nativeRequestPiP === 'function') {
+              return nativeRequestPiP.apply(this, args);
+            }
+            throw err;
+          }
+        };
+
+        window.addEventListener('message', async (event) => {
+          if (event.source !== window || !event.data || event.data.__gracePipToken !== TOKEN || event.data.direction !== 'to-page') return;
+          const { channel, payload } = event.data;
+
+          if (channel === 'rtc' && payload) {
+            if (payload.type === 'ready' && activeVideo) {
+              try { await startWebRtcStream(activeVideo); } catch (_) {}
+              return;
+            }
+            if (!peer) return;
+            try {
+              if (payload.type === 'answer' && payload.sdp) {
+                await peer.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+                for (const cand of pendingCandidates) {
+                  await peer.addIceCandidate(new RTCIceCandidate(cand));
+                }
+                pendingCandidates = [];
+              } else if (payload.type === 'candidate' && payload.candidate) {
+                if (peer.remoteDescription) {
+                  await peer.addIceCandidate(new RTCIceCandidate(payload.candidate));
+                } else {
+                  pendingCandidates.push(payload.candidate);
+                }
+              }
+            } catch (_) {}
+          } else if (channel === 'command' && payload) {
+            if (payload.action === 'cleanup') {
+              cleanupSession();
+              return;
+            }
+            if (!activeVideo) return;
+            if (payload.action === 'seek' && Number.isFinite(payload.value)) {
+              activeVideo.currentTime = Math.max(0, Math.min(payload.value, activeVideo.duration || payload.value));
+            } else if (payload.action === 'toggle-play') {
+              if (activeVideo.paused) activeVideo.play().catch(() => {});
+              else activeVideo.pause();
+            } else if (payload.action === 'skip' && Number.isFinite(payload.value)) {
+              const target = (activeVideo.currentTime || 0) + payload.value;
+              activeVideo.currentTime = Math.max(0, Math.min(target, activeVideo.duration || target));
+            }
+          }
+        });
+      })(${JSON.stringify(_pipToken)});
+    `;
+
+    _pipFrame.executeJavaScript(mainWorldHook, true).catch(() => {});
+  }
+}
+/* GRACE_CUSTOM_PIP_PRELOAD_V1_END */
