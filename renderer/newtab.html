@@ -17,6 +17,26 @@ body.t-r{--bg:radial-gradient(circle at 50% 30%,#2D1622,#1C0D15 65%,#12080E);--f
 body.t-n{--bg:radial-gradient(circle at 50% 30%,#172033,#0F1624 65%,#090D16);--fm:#818CF8;--fa:#C7D2FE;--lc:#64748B;--gs:#C5A059}
 body.t-a{--bg:radial-gradient(circle at 50% 30%,#241816,#140D0C 65%,#0E0908);--fm:#D97706;--fa:#C4B5FD;--lc:#B45309;--gs:#FBBF24}
 body.t-x{--bg:radial-gradient(circle at 50% 30%,#111F1A,#0A120F 65%,#060A08);--fm:#F87171;--fa:#E2E8F0;--lc:#34D399;--gs:#FBBF24}
+/* GRACE_SENSORY_WALLPAPER_V1 */
+body.t-solid-charcoal{--bg:#121316;--fm:#9CA3AF;--fa:#D1D5DB;--lc:#6B7280;--gs:#C5A059}
+body.t-solid-slate{--bg:#161B22;--fm:#93C5FD;--fa:#CBD5E1;--lc:#64748B;--gs:#C5A059}
+body.t-solid-warm{--bg:#1C1915;--fm:#D6BC94;--fa:#E7E0D5;--lc:#8C7A6B;--gs:#D4AF37}
+body.t-grad-calm{--bg:linear-gradient(180deg,#171D26 0%,#10141B 100%);--fm:#A5B4FC;--fa:#CBD5E1;--lc:#64748B;--gs:#C5A059}
+body.no-pattern #graceGardenSvg{display:none !important}
+#graceCustomBgLayer{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;display:none;pointer-events:none}
+#graceCustomBgDim{position:fixed;inset:0;z-index:0;background:#0b0c10;opacity:0.45;display:none;pointer-events:none}
+body.has-custom-bg #graceGardenSvg{display:none !important}
+body.has-custom-bg #graceCustomBgLayer,body.has-custom-bg #graceCustomBgDim{display:block}
+.dash-cfg-panel{max-height:84vh;overflow-y:auto}
+.dcp-wp-group{font-size:10px;color:#9ca3af;margin:6px 0 4px}
+.dcp-wp-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.dcp-wp-btn{display:flex;align-items:center;gap:6px;padding:5px 7px;border-radius:7px;border:1px solid rgba(195,177,225,.16);background:rgba(255,255,255,.03);color:#d1d5db;font-size:11px;cursor:pointer;text-align:left;transition:all .15s ease}
+.dcp-wp-btn:hover{border-color:rgba(197,160,89,.45);color:#fff}
+.dcp-wp-btn.active{border-color:#C5A059;background:rgba(197,160,89,.16);color:#F2EFE9;font-weight:600}
+.dcp-wp-dot{width:11px;height:11px;border-radius:50%;flex-shrink:0;border:1px solid rgba(255,255,255,.28)}
+.dcp-wp-actions{display:flex;gap:6px;margin-top:8px}
+.dcp-wp-dim-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:11px;color:#cbd5e1}
+.dcp-wp-dim-row input[type="range"]{flex:1;accent-color:#C5A059;cursor:pointer}
 /* Almanaque Sazonal */
 .almanac{width:100%;max-width:480px;margin-top:1px;background:rgba(26,22,36,.88);backdrop-filter:blur(12px);border:1px solid rgba(197,160,89,.25);border-radius:var(--radius-md);padding:4px 10px;font-family:Georgia,serif}
 .almanac-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
@@ -202,7 +222,7 @@ body.period-evening::after,body.period-night::after{content:'';position:fixed;in
 /* GRACE_MODULAR_PANEL_CSS_END */
 </style>  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%231b1628%27/%3E%3Cpath d=%27M16 5l2.6 7.4L26 15l-7.4 2.6L16 25l-2.6-7.4L6 15l7.4-2.6z%27 fill=%27%23c5a059%27/%3E%3C/svg%3E">
 </head><body class="t-l">
-<svg style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="p" width="260" height="260" patternUnits="userSpaceOnUse">
+<svg id="graceGardenSvg" style="position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="p" width="260" height="260" patternUnits="userSpaceOnUse">
 <path d="M20,240Q60,180 50,120Q40,60 80,20" fill="none" stroke="var(--gs)" stroke-width="1.8" opacity=".4"/>
 <path d="M180,250Q200,190 190,130Q180,70 220,30" fill="none" stroke="var(--gs)" stroke-width="1.5" opacity=".4"/>
 <ellipse cx="55" cy="160" rx="14" ry="6" fill="var(--lc)" opacity=".35" transform="rotate(-35,55,160)"/>
@@ -238,6 +258,8 @@ body.period-evening::after,body.period-night::after{content:'';position:fixed;in
 <ellipse cx="118" cy="200" rx="9" ry="4" fill="var(--lc)" opacity=".28" transform="rotate(-30,118,200)"/>
 <ellipse cx="112" cy="155" rx="8" ry="3.5" fill="var(--lc)" opacity=".28" transform="rotate(20,112,155)"/>
 </pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
+<div id="graceCustomBgLayer" aria-hidden="true"></div>
+<div id="graceCustomBgDim" aria-hidden="true"></div>
 <!-- GRACE_MODULAR_PANEL_HTML_START -->
 <button type="button" class="dash-cfg-btn" id="dashCfgBtn" title="Adaptar blocos da tela inicial ao seu conforto">
   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -289,6 +311,36 @@ body.period-evening::after,body.period-night::after{content:'';position:fixed;in
         <span class="dcp-status" id="dcpStatus"></span>
       </div>
     </div>
+  </div>
+  <div class="dcp-sec" id="dcpWallpaperSec">
+    <div class="dcp-sec-title">Papel de Parede &amp; Estímulo Visual (TEA)</div>
+    <div class="dcp-wp-group">Sem estampa (foco e baixo estímulo)</div>
+    <div class="dcp-wp-grid">
+      <button type="button" class="dcp-wp-btn" data-wp="carvao"><span class="dcp-wp-dot" style="background:#121316"></span>Carvão Fosco</button>
+      <button type="button" class="dcp-wp-btn" data-wp="ardosia"><span class="dcp-wp-dot" style="background:#161B22"></span>Ardósia Calma</button>
+      <button type="button" class="dcp-wp-btn" data-wp="papel"><span class="dcp-wp-dot" style="background:#1C1915"></span>Papel Quente</button>
+      <button type="button" class="dcp-wp-btn" data-wp="horizonte"><span class="dcp-wp-dot" style="background:linear-gradient(180deg,#232D3B,#10141B)"></span>Horizonte Suave</button>
+    </div>
+    <div class="dcp-wp-group" style="margin-top:8px">Jardins botânicos (estampa suave)</div>
+    <div class="dcp-wp-grid">
+      <button type="button" class="dcp-wp-btn" data-wp="lavanda"><span class="dcp-wp-dot" style="background:#261C38"></span>Lavanda</button>
+      <button type="button" class="dcp-wp-btn" data-wp="rosas"><span class="dcp-wp-dot" style="background:#2D1622"></span>Rosas Antigas</button>
+      <button type="button" class="dcp-wp-btn" data-wp="noite"><span class="dcp-wp-dot" style="background:#172033"></span>Noite Serena</button>
+      <button type="button" class="dcp-wp-btn" data-wp="outono"><span class="dcp-wp-dot" style="background:#241816"></span>Outono</button>
+      <button type="button" class="dcp-wp-btn" data-wp="natal"><span class="dcp-wp-dot" style="background:#111F1A"></span>Natal Pemberley</button>
+    </div>
+    <div class="dcp-wp-group" style="margin-top:8px">Imagem própria do computador</div>
+    <input type="file" id="dcpWpFileInput" accept="image/*" hidden>
+    <div class="dcp-wp-actions">
+      <button type="button" class="dcp-preset-btn" id="dcpWpPickBtn">Escolher Imagem...</button>
+      <button type="button" class="dcp-preset-btn" id="dcpWpClearBtn" disabled>Remover Foto</button>
+    </div>
+    <div class="dcp-wp-dim-row" id="dcpWpDimRow" style="display:none">
+      <span>Escurecer fundo</span>
+      <input type="range" id="dcpWpDimRange" min="0" max="85" step="5" value="45">
+      <span id="dcpWpDimVal">45%</span>
+    </div>
+    <div class="dcp-status" id="dcpWpStatus" style="margin-top:4px"></div>
   </div>
 </div>
 <!-- GRACE_MODULAR_PANEL_HTML_END -->
@@ -476,22 +528,189 @@ rS();
 // === BARRA DE PESQUISA ===
 document.getElementById('si2').addEventListener('keydown',function(e){if(e.key==='Enter'){var q=e.target.value.trim();if(q){var url;if(q.includes('.')&&!q.includes(' ')&&!q.startsWith('http')){url='https://'+q}else if(q.startsWith('http')){url=q}else{url='https://www.google.com/search?q='+encodeURIComponent(q)}if(window.ninja&&window.ninja.getTabs){window.ninja.getTabs().then(function(tabs){var a=tabs.find(function(t){return t.active});if(a){window.ninja.navigate(a.id,url)}else{window.location.href=url}})}else{window.location.href=url}}}});
 
-// === TEMAS DO JARDIM ===
+// === TEMAS DO JARDIM & FUNDOS SENSORIAIS (TEA) ===
 var GK='grace-garden-theme';
-var TH=['lavanda','rosas','noite','outono','natal'];
-var TL={'lavanda':'🌸 Jardim: Lavanda','rosas':'🌹 Jardim: Rosas Antigas','noite':'🌙 Jardim: Noite Serena','outono':'🍂 Jardim: Outono','natal':'🎄 Jardim: Natal em Pemberley'};
-var TC={'lavanda':'t-l','rosas':'t-r','noite':'t-n','outono':'t-a','natal':'t-x'};
+var CWK='grace-custom-wallpaper-v1';
+var TH=['carvao','ardosia','papel','horizonte','lavanda','rosas','noite','outono','natal'];
+var TL={
+  'carvao':'\uD83E\uDDF1 Fundo: Carv\u00e3o Fosco',
+  'ardosia':'\uD83E\uDEA8 Fundo: Ard\u00f3sia Calma',
+  'papel':'\uD83D\uDCDC Fundo: Papel Quente',
+  'horizonte':'\uD83C\uDF2B\uFE0F Fundo: Horizonte Suave',
+  'lavanda':'\uD83C\uDF38 Jardim: Lavanda',
+  'rosas':'\uD83C\uDF39 Jardim: Rosas Antigas',
+  'noite':'\uD83C\uDF19 Jardim: Noite Serena',
+  'outono':'\uD83C\uDF42 Jardim: Outono',
+  'natal':'\uD83C\uDF84 Jardim: Natal em Pemberley'
+};
+var TC={
+  'carvao':'t-solid-charcoal',
+  'ardosia':'t-solid-slate',
+  'papel':'t-solid-warm',
+  'horizonte':'t-grad-calm',
+  'lavanda':'t-l',
+  'rosas':'t-r',
+  'noite':'t-n',
+  'outono':'t-a',
+  'natal':'t-x'
+};
+var NO_PATTERN_THEMES={'carvao':1,'ardosia':1,'papel':1,'horizonte':1};
+var ALL_THEME_CLASSES=['t-l','t-r','t-n','t-a','t-x','t-solid-charcoal','t-solid-slate','t-solid-warm','t-grad-calm'];
 var sv=localStorage.getItem(GK)||'lavanda';
 if(!TC[sv])sv='lavanda';
-document.body.classList.remove('t-l','t-r','t-n','t-a','t-x');
-document.body.classList.add(TC[sv]);
-document.getElementById('gtb').textContent=TL[sv]||TL['lavanda'];
+
+function getCustomWallpaper(){
+  try{
+    var raw=localStorage.getItem(CWK);
+    if(!raw)return null;
+    var obj=JSON.parse(raw);
+    return (obj&&obj.dataUrl)?obj:null;
+  }catch(e){return null;}
+}
+
+function applySensoryWallpaper(themeKey,skipCustom){
+  if(themeKey&&TC[themeKey]){
+    sv=themeKey;
+    localStorage.setItem(GK,sv);
+  }
+  document.body.classList.remove.apply(document.body.classList,ALL_THEME_CLASSES);
+  document.body.classList.add(TC[sv]);
+  document.body.classList.toggle('no-pattern',Boolean(NO_PATTERN_THEMES[sv]));
+
+  var cw=skipCustom?null:getCustomWallpaper();
+  var bgLayer=document.getElementById('graceCustomBgLayer');
+  var bgDim=document.getElementById('graceCustomBgDim');
+  var gtb=document.getElementById('gtb');
+  var clearBtn=document.getElementById('dcpWpClearBtn');
+  var dimRow=document.getElementById('dcpWpDimRow');
+  var dimRange=document.getElementById('dcpWpDimRange');
+  var dimVal=document.getElementById('dcpWpDimVal');
+
+  if(cw&&cw.dataUrl){
+    var dimPct=(typeof cw.dim==='number')?cw.dim:45;
+    if(bgLayer)bgLayer.style.backgroundImage='url("'+cw.dataUrl+'")';
+    if(bgDim)bgDim.style.opacity=String(dimPct/100);
+    document.body.classList.add('has-custom-bg');
+    if(gtb)gtb.textContent='\uD83D\uDDBC\uFE0F Fundo: Imagem Pr\u00f3pria';
+    if(clearBtn)clearBtn.disabled=false;
+    if(dimRow)dimRow.style.display='flex';
+    if(dimRange)dimRange.value=String(dimPct);
+    if(dimVal)dimVal.textContent=dimPct+'%';
+  }else{
+    if(bgLayer)bgLayer.style.backgroundImage='';
+    document.body.classList.remove('has-custom-bg');
+    if(gtb)gtb.textContent=TL[sv]||TL['lavanda'];
+    if(clearBtn)clearBtn.disabled=true;
+    if(dimRow)dimRow.style.display='none';
+  }
+
+  document.querySelectorAll('.dcp-wp-btn[data-wp]').forEach(function(btn){
+    btn.classList.toggle('active',!cw&&btn.getAttribute('data-wp')===sv);
+  });
+}
+
+applySensoryWallpaper(sv,false);
+
 document.getElementById('gtb').addEventListener('click',function(){
- var idx=TH.indexOf(sv);idx=(idx+1)%TH.length;sv=TH[idx];
- document.body.classList.remove('t-l','t-r','t-n','t-a','t-x');
- document.body.classList.add(TC[sv]);
- localStorage.setItem(GK,sv);this.textContent=TL[sv];
+  if(getCustomWallpaper()){
+    localStorage.removeItem(CWK);
+  }
+  var idx=TH.indexOf(sv);
+  idx=(idx+1)%TH.length;
+  applySensoryWallpaper(TH[idx],true);
 });
+
+(function initSensoryWallpaperControls(){
+  var statusEl=document.getElementById('dcpWpStatus');
+  function flashWpStatus(txt){
+    if(!statusEl)return;
+    statusEl.textContent=txt||'';
+    if(txt)setTimeout(function(){if(statusEl.textContent===txt)statusEl.textContent='';},2600);
+  }
+
+  document.querySelectorAll('.dcp-wp-btn[data-wp]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var chosen=btn.getAttribute('data-wp');
+      if(getCustomWallpaper()){
+        localStorage.removeItem(CWK);
+      }
+      applySensoryWallpaper(chosen,true);
+      flashWpStatus('Fundo aplicado \u2713');
+    });
+  });
+
+  var pickBtn=document.getElementById('dcpWpPickBtn');
+  var fileInput=document.getElementById('dcpWpFileInput');
+  var clearBtn=document.getElementById('dcpWpClearBtn');
+  var dimRange=document.getElementById('dcpWpDimRange');
+  var dimVal=document.getElementById('dcpWpDimVal');
+
+  if(pickBtn&&fileInput){
+    pickBtn.addEventListener('click',function(){fileInput.click();});
+    fileInput.addEventListener('change',function(){
+      var file=fileInput.files&&fileInput.files[0];
+      if(!file)return;
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        var img=new Image();
+        img.onload=function(){
+          try{
+            var maxW=1920,maxH=1080;
+            var w=img.width,h=img.height;
+            if(w>maxW||h>maxH){
+              var ratio=Math.min(maxW/w,maxH/h);
+              w=Math.round(w*ratio);
+              h=Math.round(h*ratio);
+            }
+            var canvas=document.createElement('canvas');
+            canvas.width=w;
+            canvas.height=h;
+            var ctx=canvas.getContext('2d');
+            ctx.drawImage(img,0,0,w,h);
+            var dataUrl=canvas.toDataURL('image/jpeg',0.86);
+            var prev=getCustomWallpaper();
+            var dim=(prev&&typeof prev.dim==='number')?prev.dim:45;
+            localStorage.setItem(CWK,JSON.stringify({dataUrl:dataUrl,dim:dim}));
+            applySensoryWallpaper(sv,false);
+            flashWpStatus('Imagem aplicada \u2713');
+          }catch(err){
+            flashWpStatus('Imagem muito grande para salvar.');
+          }
+          fileInput.value='';
+        };
+        img.src=ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  if(clearBtn){
+    clearBtn.addEventListener('click',function(){
+      localStorage.removeItem(CWK);
+      applySensoryWallpaper(sv,true);
+      flashWpStatus('Imagem removida \u2713');
+    });
+  }
+
+  if(dimRange){
+    dimRange.addEventListener('input',function(){
+      var v=parseInt(dimRange.value,10);
+      if(isNaN(v))v=45;
+      if(dimVal)dimVal.textContent=v+'%';
+      var bgDim=document.getElementById('graceCustomBgDim');
+      if(bgDim)bgDim.style.opacity=String(v/100);
+    });
+    dimRange.addEventListener('change',function(){
+      var v=parseInt(dimRange.value,10);
+      if(isNaN(v))return;
+      var cw=getCustomWallpaper();
+      if(cw){
+        cw.dim=v;
+        try{localStorage.setItem(CWK,JSON.stringify(cw));}catch(e){}
+      }
+    });
+  }
+})();
 
 // === ALMANAQUE SAZONAL ===
 var ALMANAC_DATA=[
@@ -1282,7 +1501,7 @@ window.addEventListener('DOMContentLoaded', function() {
     allBtns.forEach(function(el) {
       var txt = (el.textContent || '').trim();
       var isClock = el.querySelector('canvas') || txt.indexOf('horas') !== -1 || txt.indexOf('passados') !== -1;
-      var isBottomWidget = (txt.indexOf('Jardim:') !== -1 || txt.indexOf('Auto (') !== -1 || txt.indexOf('Madrugada') !== -1 || txt.indexOf('Noite') !== -1 || txt.indexOf('Dia') !== -1);
+      var isBottomWidget = (el.id === 'gtb' || txt.indexOf('Fundo:') !== -1 || txt.indexOf('Jardim:') !== -1 || txt.indexOf('Auto (') !== -1 || txt.indexOf('Madrugada') !== -1 || txt.indexOf('Noite') !== -1 || txt.indexOf('Dia') !== -1);
       
       if (isBottomWidget && !isClock && el.parentNode !== dock) {
         dock.appendChild(el);
