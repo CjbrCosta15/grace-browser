@@ -15,7 +15,7 @@
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: radial-gradient(circle at top, #1e1b2e 0%, #0d0e12 72%);
+      background: var(--bg, radial-gradient(circle at top, #1e1b2e 0%, #0d0e12 72%));
       color: #e5e7eb;
       font-family: system-ui, -apple-system, sans-serif;
       display: flex;
@@ -27,6 +27,8 @@
       overflow-x: hidden;
     }
     .incog-wrap {
+      position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 480px;
       display: flex;
@@ -157,9 +159,145 @@
     .info-grid strong { color: #e9d5ff; display: block; margin-bottom: 5px; font-size: 11.5px; }
     .info-grid ul { padding-left: 15px; line-height: 1.5; }
       .grace-block-hidden { display: none !important; }
+
+    /* GRACE_INCOG_SENSORY_WALLPAPER_V1 */
+    body.t-incog-default { --bg: radial-gradient(circle at top, #1e1b2e 0%, #0d0e12 72%); --fm: #B794F4; --fa: #D6BCFA; --lc: #7FA998; --gs: #C5A059; }
+    body.t-solid-charcoal { --bg: #121316; --fm: #9CA3AF; --fa: #D1D5DB; --lc: #6B7280; --gs: #C5A059; }
+    body.t-solid-slate { --bg: #161B22; --fm: #93C5FD; --fa: #CBD5E1; --lc: #64748B; --gs: #C5A059; }
+    body.t-solid-warm { --bg: #1C1915; --fm: #D6BC94; --fa: #E7E0D5; --lc: #8C7A6B; --gs: #D4AF37; }
+    body.t-grad-calm { --bg: linear-gradient(180deg, #171D26 0%, #10141B 100%); --fm: #A5B4FC; --fa: #CBD5E1; --lc: #64748B; --gs: #C5A059; }
+    body.t-l { --bg: radial-gradient(circle at 50% 30%, #261C38, #171124 65%, #100B1A); --fm: #B794F4; --fa: #D6BCFA; --lc: #7FA998; --gs: #D4AF37; }
+    body.t-r { --bg: radial-gradient(circle at 50% 30%, #2D1622, #1C0D15 65%, #12080E); --fm: #F472B6; --fa: #FBCFE8; --lc: #84A98C; --gs: #E5B869; }
+    body.t-n { --bg: radial-gradient(circle at 50% 30%, #172033, #0F1624 65%, #090D16); --fm: #818CF8; --fa: #C7D2FE; --lc: #64748B; --gs: #C5A059; }
+    body.t-a { --bg: radial-gradient(circle at 50% 30%, #241816, #140D0C 65%, #0E0908); --fm: #D97706; --fa: #C4B5FD; --lc: #B45309; --gs: #FBBF24; }
+    body.t-x { --bg: radial-gradient(circle at 50% 30%, #111F1A, #0A120F 65%, #060A08); --fm: #F87171; --fa: #E2E8F0; --lc: #34D399; --gs: #FBBF24; }
+
+    #graceGardenSvg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+    body.no-pattern #graceGardenSvg { display: none !important; }
+    #graceCustomBgLayer { position: fixed; inset: 0; z-index: 0; background-size: cover; background-position: center; background-repeat: no-repeat; display: none; pointer-events: none; }
+    #graceCustomBgDim { position: fixed; inset: 0; z-index: 0; background: #0b0c10; opacity: 0.45; display: none; pointer-events: none; }
+    body.has-custom-bg #graceGardenSvg { display: none !important; }
+    body.has-custom-bg #graceCustomBgLayer, body.has-custom-bg #graceCustomBgDim { display: block; }
+
+    .incog-cfg-btn {
+      position: fixed; top: 14px; right: 16px; z-index: 20;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 11px; border-radius: 14px;
+      background: rgba(26, 22, 36, .86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(195, 177, 225, .2);
+      color: #d1d5db; font-size: 11px; cursor: pointer;
+      font-family: Georgia, serif; transition: all .15s ease;
+    }
+    .incog-cfg-btn:hover, .incog-cfg-btn.open { border-color: #C5A059; color: #F2EFE9; }
+
+    .incog-cfg-panel {
+      position: fixed; top: 48px; right: 16px; z-index: 30;
+      width: 274px; max-height: 82vh; overflow-y: auto;
+      background: rgba(20, 17, 29, .95); backdrop-filter: blur(16px);
+      border: 1px solid rgba(197, 160, 89, .32); border-radius: 12px;
+      padding: 12px; box-shadow: 0 14px 36px rgba(0, 0, 0, .65);
+      color: #e5e7eb; font-size: 11px; text-align: left;
+    }
+    .incog-cfg-panel[hidden] { display: none !important; }
+    .icp-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+    .icp-head strong { font-size: 12px; color: #C5A059; font-family: Georgia, serif; }
+    .icp-close { background: none; border: none; color: #9ca3af; font-size: 16px; cursor: pointer; line-height: 1; }
+    .icp-close:hover { color: #fff; }
+    .icp-group { font-size: 10px; color: #9ca3af; margin: 8px 0 4px; }
+    .icp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .icp-btn {
+      display: flex; align-items: center; gap: 6px; padding: 5px 7px;
+      border-radius: 7px; border: 1px solid rgba(195, 177, 225, .16);
+      background: rgba(255, 255, 255, .03); color: #d1d5db;
+      font-size: 11px; cursor: pointer; text-align: left; transition: all .15s ease;
+    }
+    .icp-btn:hover { border-color: rgba(197, 160, 89, .45); color: #fff; }
+    .icp-btn.active { border-color: #C5A059; background: rgba(197, 160, 89, .16); color: #F2EFE9; font-weight: 600; }
+    .icp-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, .28); }
+    .icp-actions { display: flex; gap: 6px; margin-top: 6px; }
+    .icp-act-btn {
+      flex: 1; padding: 6px 8px; border-radius: 7px;
+      border: 1px solid rgba(197, 160, 89, .3); background: rgba(197, 160, 89, .1);
+      color: #F2EFE9; font-size: 11px; cursor: pointer; text-align: center;
+    }
+    .icp-act-btn:hover:not(:disabled) { background: rgba(197, 160, 89, .22); }
+    .icp-act-btn:disabled { opacity: .45; cursor: not-allowed; }
+    .icp-dim-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; font-size: 11px; color: #cbd5e1; }
+    .icp-dim-row input[type="range"] { flex: 1; accent-color: #C5A059; cursor: pointer; }
+    .icp-status { font-size: 10px; color: #84A98C; min-height: 14px; margin-top: 4px; }
+    .icp-ram-note { font-size: 10px; color: #9ca3af; margin-top: 6px; line-height: 1.35; }
+
+    .incog-gt {
+      position: fixed; bottom: 16px; right: 20px; z-index: 20;
+      padding: 5px 11px; border-radius: 14px;
+      background: rgba(26, 22, 36, .86); backdrop-filter: blur(12px);
+      border: 1px solid rgba(195, 177, 225, .18);
+      color: #A0A4AB; font-size: 11px; cursor: pointer;
+      font-family: Georgia, serif; transition: color .15s ease, border-color .15s ease;
+    }
+    .incog-gt:hover { color: #C5A059; border-color: rgba(197, 160, 89, .35); }
   </style>
 </head>
 <body>
+  <svg id="graceGardenSvg" aria-hidden="true"><defs><pattern id="p" width="260" height="260" patternUnits="userSpaceOnUse">
+    <path d="M80,260Q75,180 82,110Q86,60 80,10" fill="none" stroke="var(--gs)" stroke-width="1.5" opacity=".32"/>
+    <path d="M220,260Q225,190 218,120Q214,70 220,20" fill="none" stroke="var(--gs)" stroke-width="1.5" opacity=".32"/>
+    <ellipse cx="80" cy="40" rx="5" ry="9" fill="var(--fm)" opacity=".55"/>
+    <ellipse cx="80" cy="28" rx="4.5" ry="8" fill="var(--fm)" opacity=".55"/>
+    <ellipse cx="80" cy="16" rx="4" ry="7" fill="var(--fm)" opacity=".55"/>
+    <ellipse cx="220" cy="38" rx="4.5" ry="8" fill="var(--fm)" opacity=".55"/>
+    <ellipse cx="220" cy="27" rx="3.5" ry="6.5" fill="var(--fm)" opacity=".55"/>
+    <circle cx="130" cy="140" r="8" fill="var(--fa)" opacity=".45"/><circle cx="130" cy="140" r="3.5" fill="var(--gs)" opacity=".45"/>
+    <circle cx="50" cy="200" r="9" fill="var(--fm)" opacity=".38"/><circle cx="50" cy="200" r="4" fill="var(--gs)" opacity=".4"/>
+    <circle cx="200" cy="210" r="8" fill="var(--fm)" opacity=".38"/><circle cx="200" cy="210" r="3.5" fill="var(--gs)" opacity=".4"/>
+    <ellipse cx="118" cy="200" rx="9" ry="4" fill="var(--lc)" opacity=".28" transform="rotate(-30,118,200)"/>
+    <ellipse cx="112" cy="155" rx="8" ry="3.5" fill="var(--lc)" opacity=".28" transform="rotate(20,112,155)"/>
+  </pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>
+  <div id="graceCustomBgLayer" aria-hidden="true"></div>
+  <div id="graceCustomBgDim" aria-hidden="true"></div>
+
+  <button type="button" class="incog-cfg-btn" id="incogCfgBtn" title="Personalizar papel de parede sensorial (TEA)">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Personalizar</span>
+  </button>
+
+  <div class="incog-cfg-panel" id="incogCfgPanel" hidden>
+    <div class="icp-head">
+      <strong>Fundo Sensorial (Guia Privada)</strong>
+      <button type="button" class="icp-close" id="incogCfgClose" title="Fechar">&times;</button>
+    </div>
+    <div class="icp-group">Sem estampa (foco e baixo estímulo TEA)</div>
+    <div class="icp-grid">
+      <button type="button" class="icp-btn" data-iwp="privada"><span class="icp-dot" style="background:#1e1b2e"></span>Privada Padrão</button>
+      <button type="button" class="icp-btn" data-iwp="carvao"><span class="icp-dot" style="background:#121316"></span>Carvão Fosco</button>
+      <button type="button" class="icp-btn" data-iwp="ardosia"><span class="icp-dot" style="background:#161B22"></span>Ardósia Calma</button>
+      <button type="button" class="icp-btn" data-iwp="papel"><span class="icp-dot" style="background:#1C1915"></span>Papel Quente</button>
+      <button type="button" class="icp-btn" data-iwp="horizonte"><span class="icp-dot" style="background:linear-gradient(180deg,#232D3B,#10141B)"></span>Horizonte Suave</button>
+    </div>
+    <div class="icp-group">Jardins botânicos (estampa suave)</div>
+    <div class="icp-grid">
+      <button type="button" class="icp-btn" data-iwp="lavanda"><span class="icp-dot" style="background:#261C38"></span>Lavanda</button>
+      <button type="button" class="icp-btn" data-iwp="rosas"><span class="icp-dot" style="background:#2D1622"></span>Rosas Antigas</button>
+      <button type="button" class="icp-btn" data-iwp="noite"><span class="icp-dot" style="background:#172033"></span>Noite Serena</button>
+      <button type="button" class="icp-btn" data-iwp="outono"><span class="icp-dot" style="background:#241816"></span>Outono</button>
+      <button type="button" class="icp-btn" data-iwp="natal"><span class="icp-dot" style="background:#111F1A"></span>Natal Pemberley</button>
+    </div>
+    <div class="icp-group">Imagem própria do computador</div>
+    <input type="file" id="incogWpFileInput" accept="image/*" hidden>
+    <div class="icp-actions">
+      <button type="button" class="icp-act-btn" id="incogWpPickBtn">Escolher Imagem...</button>
+      <button type="button" class="icp-act-btn" id="incogWpClearBtn" disabled>Remover Foto</button>
+    </div>
+    <div class="icp-dim-row" id="incogWpDimRow" style="display:none">
+      <span>Escurecer fundo</span>
+      <input type="range" id="incogWpDimRange" min="0" max="85" step="5" value="45">
+      <span id="incogWpDimVal">45%</span>
+    </div>
+    <div class="icp-status" id="incogWpStatus"></div>
+    <div class="icp-ram-note">🔒 Sessão privada: o fundo e a imagem ficam apenas na memória RAM desta janela e são apagados ao fechá-la.</div>
+  </div>
+
+  <button type="button" class="incog-gt" id="incogGtb" title="Alternar fundo sensorial">🔒 Fundo: Privada Padrão</button>
   <div class="incog-wrap">
     <div class="ck">
       <svg class="cf" viewBox="0 0 100 100">
@@ -429,6 +567,226 @@ function renderAlmanac(monthIdx) {
         window.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(val);
       }
     });
+  </script>
+  <script>
+  // === MOTOR DE PAPEL DE PAREDE SENSORIAL TEA (GUIA PRIVADA - RAM) ===
+  (function () {
+    var IGK = 'grace-incog-wallpaper-theme';
+    var ICWK = 'grace-incog-custom-wallpaper';
+    var ITH = ['privada', 'carvao', 'ardosia', 'papel', 'horizonte', 'lavanda', 'rosas', 'noite', 'outono', 'natal'];
+    var ITL = {
+      'privada': '\uD83D\uDD12 Fundo: Privada Padr\u00e3o',
+      'carvao': '\uD83E\uDDF1 Fundo: Carv\u00e3o Fosco',
+      'ardosia': '\uD83E\uDEA8 Fundo: Ard\u00f3sia Calma',
+      'papel': '\uD83D\uDCDC Fundo: Papel Quente',
+      'horizonte': '\uD83C\uDF2B\uFE0F Fundo: Horizonte Suave',
+      'lavanda': '\uD83C\uDF38 Jardim: Lavanda',
+      'rosas': '\uD83C\uDF39 Jardim: Rosas Antigas',
+      'noite': '\uD83C\uDF19 Jardim: Noite Serena',
+      'outono': '\uD83C\uDF42 Jardim: Outono',
+      'natal': '\uD83C\uDF84 Jardim: Natal em Pemberley'
+    };
+    var ITC = {
+      'privada': 't-incog-default',
+      'carvao': 't-solid-charcoal',
+      'ardosia': 't-solid-slate',
+      'papel': 't-solid-warm',
+      'horizonte': 't-grad-calm',
+      'lavanda': 't-l',
+      'rosas': 't-r',
+      'noite': 't-n',
+      'outono': 't-a',
+      'natal': 't-x'
+    };
+    var NO_PATTERN = { 'privada': 1, 'carvao': 1, 'ardosia': 1, 'papel': 1, 'horizonte': 1 };
+    var ALL_CLASSES = ['t-incog-default', 't-solid-charcoal', 't-solid-slate', 't-solid-warm', 't-grad-calm', 't-l', 't-r', 't-n', 't-a', 't-x'];
+    var currentTheme = 'privada';
+    try {
+      var saved = localStorage.getItem(IGK);
+      if (saved && ITC[saved]) currentTheme = saved;
+    } catch (e) {}
+
+    function getCustomBg() {
+      try {
+        var raw = localStorage.getItem(ICWK);
+        if (!raw) return null;
+        var obj = JSON.parse(raw);
+        return (obj && obj.dataUrl) ? obj : null;
+      } catch (e) { return null; }
+    }
+
+    function applyIncogWallpaper(themeKey, skipCustom) {
+      if (themeKey && ITC[themeKey]) {
+        currentTheme = themeKey;
+        try { localStorage.setItem(IGK, currentTheme); } catch (e) {}
+      }
+      document.body.classList.remove.apply(document.body.classList, ALL_CLASSES);
+      document.body.classList.add(ITC[currentTheme]);
+      document.body.classList.toggle('no-pattern', Boolean(NO_PATTERN[currentTheme]));
+
+      var cw = skipCustom ? null : getCustomBg();
+      var bgLayer = document.getElementById('graceCustomBgLayer');
+      var bgDim = document.getElementById('graceCustomBgDim');
+      var gtb = document.getElementById('incogGtb');
+      var clearBtn = document.getElementById('incogWpClearBtn');
+      var dimRow = document.getElementById('incogWpDimRow');
+      var dimRange = document.getElementById('incogWpDimRange');
+      var dimVal = document.getElementById('incogWpDimVal');
+
+      if (cw && cw.dataUrl) {
+        var dimPct = (typeof cw.dim === 'number') ? cw.dim : 45;
+        if (bgLayer) bgLayer.style.backgroundImage = 'url("' + cw.dataUrl + '")';
+        if (bgDim) bgDim.style.opacity = String(dimPct / 100);
+        document.body.classList.add('has-custom-bg');
+        if (gtb) gtb.textContent = '\uD83D\uDDBC\uFE0F Fundo: Imagem Pr\u00f3pria';
+        if (clearBtn) clearBtn.disabled = false;
+        if (dimRow) dimRow.style.display = 'flex';
+        if (dimRange) dimRange.value = String(dimPct);
+        if (dimVal) dimVal.textContent = dimPct + '%';
+      } else {
+        if (bgLayer) bgLayer.style.backgroundImage = '';
+        document.body.classList.remove('has-custom-bg');
+        if (gtb) gtb.textContent = ITL[currentTheme] || ITL['privada'];
+        if (clearBtn) clearBtn.disabled = true;
+        if (dimRow) dimRow.style.display = 'none';
+      }
+
+      document.querySelectorAll('.icp-btn[data-iwp]').forEach(function (btn) {
+        btn.classList.toggle('active', !cw && btn.getAttribute('data-iwp') === currentTheme);
+      });
+    }
+
+    applyIncogWallpaper(currentTheme, false);
+
+    var cfgBtn = document.getElementById('incogCfgBtn');
+    var cfgPanel = document.getElementById('incogCfgPanel');
+    var cfgClose = document.getElementById('incogCfgClose');
+    var statusEl = document.getElementById('incogWpStatus');
+
+    function flashStatus(txt) {
+      if (!statusEl) return;
+      statusEl.textContent = txt || '';
+      if (txt) setTimeout(function () { if (statusEl.textContent === txt) statusEl.textContent = ''; }, 2400);
+    }
+
+    if (cfgBtn && cfgPanel) {
+      cfgBtn.addEventListener('click', function () {
+        var nextOpen = cfgPanel.hidden;
+        cfgPanel.hidden = !nextOpen;
+        cfgBtn.classList.toggle('open', nextOpen);
+      });
+    }
+    if (cfgClose && cfgPanel && cfgBtn) {
+      cfgClose.addEventListener('click', function () {
+        cfgPanel.hidden = true;
+        cfgBtn.classList.remove('open');
+      });
+    }
+
+    var gtbBtn = document.getElementById('incogGtb');
+    if (gtbBtn) {
+      gtbBtn.addEventListener('click', function () {
+        if (getCustomBg()) {
+          try { localStorage.removeItem(ICWK); } catch (e) {}
+        }
+        var idx = (ITH.indexOf(currentTheme) + 1) % ITH.length;
+        applyIncogWallpaper(ITH[idx], true);
+      });
+    }
+
+    document.querySelectorAll('.icp-btn[data-iwp]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var chosen = btn.getAttribute('data-iwp');
+        try { localStorage.removeItem(ICWK); } catch (e) {}
+        applyIncogWallpaper(chosen, true);
+        flashStatus('Fundo aplicado \u2713');
+      });
+    });
+
+    var pickBtn = document.getElementById('incogWpPickBtn');
+    var fileInput = document.getElementById('incogWpFileInput');
+    var clearBtn = document.getElementById('incogWpClearBtn');
+    var dimRange = document.getElementById('incogWpDimRange');
+    var dimVal = document.getElementById('incogWpDimVal');
+
+    if (pickBtn && fileInput) {
+      pickBtn.addEventListener('click', function () { fileInput.click(); });
+      fileInput.addEventListener('change', function () {
+        var file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var maxW = 1920, maxH = 1080;
+              var w = img.width, h = img.height;
+              if (w > maxW || h > maxH) {
+                var ratio = Math.min(maxW / w, maxH / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              var canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              var dataUrl = canvas.toDataURL('image/jpeg', 0.86);
+              var prev = getCustomBg();
+              var dim = (prev && typeof prev.dim === 'number') ? prev.dim : 45;
+              localStorage.setItem(ICWK, JSON.stringify({ dataUrl: dataUrl, dim: dim }));
+              applyIncogWallpaper(currentTheme, false);
+              flashStatus('Imagem aplicada na sess\u00e3o \u2713');
+            } catch (err) {
+              flashStatus('Imagem muito grande para a sess\u00e3o.');
+            }
+            fileInput.value = '';
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        try { localStorage.removeItem(ICWK); } catch (e) {}
+        applyIncogWallpaper(currentTheme, true);
+        flashStatus('Imagem removida \u2713');
+      });
+    }
+
+    if (dimRange) {
+      dimRange.addEventListener('input', function () {
+        var v = parseInt(dimRange.value, 10);
+        if (isNaN(v)) v = 45;
+        if (dimVal) dimVal.textContent = v + '%';
+        var bgDim = document.getElementById('graceCustomBgDim');
+        if (bgDim) bgDim.style.opacity = String(v / 100);
+      });
+      dimRange.addEventListener('change', function () {
+        var v = parseInt(dimRange.value, 10);
+        if (isNaN(v)) return;
+        var cw = getCustomBg();
+        if (cw) {
+          cw.dim = v;
+          try { localStorage.setItem(ICWK, JSON.stringify(cw)); } catch (e) {}
+        }
+      });
+    }
+
+    // Sincronizar em tempo real entre todas as abas privadas abertas
+    window.addEventListener('storage', function (e) {
+      if (e.key === IGK || e.key === ICWK) {
+        var latest = currentTheme;
+        try {
+          var s = localStorage.getItem(IGK);
+          if (s && ITC[s]) latest = s;
+        } catch (err) {}
+        applyIncogWallpaper(latest, false);
+      }
+    });
+  })();
   </script>
 </body>
 </html>
