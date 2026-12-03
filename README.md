@@ -1,80 +1,58 @@
 # Grace Browser
 
-> Navegador desktop em Electron projetado para **conforto sensorial, previsibilidade e acessibilidade (TEA & TDAH)** - com personalização local e Janela Privada em processo isolado 100% em RAM.
->
-> *Desktop web browser built with Electron focused on **sensory comfort, predictability, and accessibility (Autism / ADHD)** - featuring local customization and an isolated RAM-only Private Window.*
+Navegador desktop em **Electron** projetado com foco em **conforto sensorial, previsibilidade e acessibilidade cognitiva**, reduzindo estímulos visuais excessivos sem comprometer a compatibilidade com sites modernos.
+
+- **Documentação Interativa (Online):** [Abrir Manual Interativo (TEA)](https://cjbrcosta15.github.io/Manual-Interativo-TEA-Grace-Browser.html)
+- **Portfólio do Autor:** [cjbrcosta15.github.io](https://cjbrcosta15.github.io/)
 
 ---
 
-## Português (PT-BR)
+## Motivação Técnica
 
-### Por que o Grace Browser existe?
-Navegadores tradicionais expõem pessoas com **TEA (Transtorno do Espectro Autista)** e **TDAH** a estímulos agressivos: animações contínuas, autoplay sonoro inesperado, telas excessivamente brancas e excesso de elementos competindo por atenção. Como não existe uma pessoa neurodivergente igual à outra, o Grace Browser foi desenhado como um ambiente **modular e adaptável à rotina de cada usuário**.
+A maioria dos navegadores prioriza densidade visual, animações contínuas e notificações competitivas. O **Grace Browser** nasceu da necessidade prática de construir um ambiente de navegação estável e configurável para pessoas neurodivergentes (especialmente no Transtorno do Espectro Autista - TEA) e profissionais que precisam de foco sustentado durante longas jornadas.
 
-### Principais Recursos
-- **Painel de Conforto Sensorial (TEA/TDAH):** chaves independentes com aplicação imediata em qualquer site (compatível com CSP estrita do YouTube):
-  - **Trava de Animações:** congela transições CSS e pausa vídeos de prévia fora do player principal.
-  - **Filtro Papel Quente (`Alt+Shift+W`):** reduz brilho agressivo e fadiga ocular.
-  - **Régua de Leitura (`Alt+Shift+R`):** faixa-guia ajustável (*Fina*, *Média*, *Larga*) que acompanha o cursor.
-  - **Tipografia Calma:** fonte aberta com maior espaçamento entre letras, palavras e linhas.
-  - **Abas Silenciosas:** bloqueia sustos de autoplay e devolve o áudio sem recarregar a página ao desativar.
-- **Nova Aba Modular & Personalizável:**
-  - Botão **Personalizar** para ligar/desligar cada bloco (*Relógio, Foto/Banner, Âncora do Mês, Missões, Contas, Pensamento Rápido e Citações*), além do **Modo Minimalista**.
-  - **4 modos de Âncora/Almanaque do Mês:** *Calma & Foco* (padrão), *Cristão & Clássicos*, *Personalizado* (editável por mês) e *Oculto*.
-  - **Banner editável por mês:** escolha qualquer imagem local e ajuste o enquadramento vertical com slider ao vivo (salvo em `%APPDATA%\grace-browser\custom-banners\`).
-- **Janela Privada em Processo Isolado (`--grace-private-only`):** roda em processo filho dedicado com `--user-data-dir` temporário descartado ao fechar, partição em RAM e Conforto Sensorial independente da janela principal.
-- **Apoio à Função Executiva:** Âncora de Intenção (TDAH), Modo Dividir Tela (Split View), Modo Leitura, Timer de Foco, Cofre de Sessão e Cofre de Credenciais criptografado via DPAPI (`safeStorage`).
-- **Manual Interativo TEA/TDAH:** abra [`docs/Manual-Interativo-TEA-Grace-Browser.html`](docs/Manual-Interativo-TEA-Grace-Browser.html) no navegador para fazer o tour visual interativo com controles sensoriais ao vivo.
+## Recursos Principais
 
-### Arquitetura Técnica
-| Camada | Implementação |
-| :--- | :--- |
-| **Processo Principal** | `main.js` - `BrowserWindow` + `WebContentsView` por aba (`sandbox: true`, `contextIsolation: true`, `webSecurity: true`) |
-| **Processo Privado Isolado** | `private-main.js` - spawn isolado com `--grace-private-only`, leitura *read-only* de favoritos/banners e motor sensorial V3 100% em RAM |
-| **Motor Sensorial (CSP-safe)** | Fila assíncrona serializada com `insertCSS` / `removeInsertedCSS` e overlays via DOM puro (`document.createElement`) |
-| **Estabilidade & Segurança** | Guarda anti-encolhimento de bounds (`V4`), whitelist `ALLOWED_FILE_PATHS` para `file://`, sanitizador de rastreadores UTM e escudo de downloads |
-| **Separação Core vs. Perfil** | Código público 100% limpo; dados e mídias do usuário persistem exclusivamente em `%APPDATA%\grace-browser\` |
+- **Motor Sensorial CSP-safe:** Aplicação de ajustes visuais e comportamentais sem violar políticas rígidas de *Content Security Policy* das páginas:
+  - **Trava de Animações:** Reduz movimento contínuo e transições abruptas.
+  - **Filtro Papel Quente:** Atenua o brilho frio de telas brancas para leitura prolongada.
+  - **Régua de Leitura & Tipografia Calma:** Auxilia o rastreamento ocular e a legibilidade.
+  - **Abas Silenciosas:** Controle previsível de mídia e estímulos sonoros.
+- **Arquitetura Electron + IPC:** Separação explícita entre processo principal (`main`), camada de ponte segura (`preload` / IPC) e interface modular.
+- **Privacidade & Isolamento:** Sessão privada isolada em memória e persistência local enxuta das preferências do usuário.
+- **Distribuição Windows:** Empacotamento preparado para instalador **NSIS** e versão **Portable**.
 
-### Como Rodar Localmente (Desenvolvimento)
+## Arquitetura em Alto Nível
+
+```text
++---------------------------------------------------------------+
+|                     Interface (Renderer)                      |
+|   Barra de Navegação  |  Nova Aba Modular  |  Painel Sensorial|
++-------------------------------+-------------------------------+
+                                | IPC (ContextBridge / Preload)
++-------------------------------v-------------------------------+
+|                     Processo Principal (Main)                 |
+|  Gerenciamento de Janelas  |  Sessoes Isoladas  |  Persistencia|
++-------------------------------+-------------------------------+
+                                | Injecao Controlada (CSP-safe)
++-------------------------------v-------------------------------+
+|                     WebContents / Paginas Web                 |
++---------------------------------------------------------------+
+```
+
+## Executando Localmente
+
 ```bash
-git clone https://github.com/cjbrcosta15/grace-browser.git
-cd grace-browser
+# Instalar dependencias
 npm install
-npm run audit
+
+# Iniciar em modo de desenvolvimento
 npm start
 ```
 
-### Aviso sobre o Windows SmartScreen
-Os executáveis disponibilizados em **GitHub Releases** são compilados de forma independente e open-source, sem certificado digital comercial pago (EV Code Signing). Por isso, o Windows pode exibir o alerta *"O Windows protegeu o computador"*.
-- Para abrir: clique em **Mais informações** → **Executar assim mesmo**.
-- Se preferir máxima transparência, valide o hash **SHA-256** publicado na Release ou compile você mesmo direto do código-fonte (`npm install && npm run build:win`).
+## Autor
 
----
-
-## English
-
-### Overview
-**Grace Browser** is an open-source Electron desktop browser engineered for **sensory comfort, low cognitive load, and neurodivergent accessibility (Autism & ADHD)**. Every user can tailor both web pages and the New Tab dashboard to their own sensory thresholds without touching code.
-
-### Key Highlights
-- **Disjoint Sensory Comfort Engine (CSP-safe):** independent toggles for *Animation Freeze*, *Warm Paper Filter* (`Alt+Shift+W`), *Reading Ruler* (`Alt+Shift+R`), *Calm Typography*, and *Silent Tabs* (autoplay mute with instant DOM unmute without page reload).
-- **Modular New Tab Dashboard:** toggle individual widgets (*Clock, Monthly Banner, Anchor/Almanac, Missions, Bills, Quick Thought, Quotes*), switch between *Calm & Focus*, *Christian & Classics*, *Custom*, or *Hidden* modes, and upload/frame custom monthly banners stored locally in `%APPDATA%\grace-browser\`.
-- **Truly Isolated Private Window:** spawned as a dedicated child process (`--grace-private-only`) with an ephemeral temporary user-data directory wiped on exit, RAM-only session partition, and independent sensory toggles.
-- **Security & Robustness:** `WebContentsView` tab isolation (`sandbox` + `contextIsolation`), `file://` path whitelist, download shield, DPAPI-encrypted credential vault (`safeStorage`), and automated pre-push privacy audit (`npm run audit`).
-
-### Quick Start
-```bash
-git clone https://github.com/cjbrcosta15/grace-browser.git
-cd grace-browser
-npm install
-npm run audit
-npm start
-```
-
-> **Windows SmartScreen Notice:** Because this is an independent open-source project without a paid EV code-signing certificate, Windows Defender SmartScreen may show an *"Unknown publisher"* prompt on Release binaries. You can verify the SHA-256 checksum on the Release page or build directly from source with `npm run build:win`.
-
----
-
-## Autor / Author
-**Gabriel Costa** - Portfólio: [cjbrcosta15.github.io](https://cjbrcosta15.github.io)  
-Licença / License: [MIT](LICENSE)
+Desenvolvido por **Gabriel Costa** - Analista de Suporte a Sistemas, Dados & Desenvolvimento.
+- GitHub: [@CjbrCosta15](https://github.com/CjbrCosta15)
+- LinkedIn: [Gabriel Costa](https://www.linkedin.com/in/gabriel-costa-17bb7bb3/)
+- Portfólio: [cjbrcosta15.github.io](https://cjbrcosta15.github.io/)
