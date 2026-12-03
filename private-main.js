@@ -362,8 +362,61 @@ app.whenReady().then(() => {
     if (!prevPreloads.includes(pipTabPreload) && incogSes.setPreloads) {
       incogSes.setPreloads([...prevPreloads, pipTabPreload]);
     }
+    /* GRACE_PRIVATE_AUTO_PIP_V1 */
+    const { webContents } = require('electron');
     const { registerPipIpc } = require('./src/pip/pip-main');
-    registerPipIpc(() => privWin);
+    registerPipIpc(() => privWin, {
+      onReturnToTab: () => {
+        if (privWin && !privWin.isDestroyed()) {
+          if (privWin.isMinimized()) privWin.restore();
+          privWin.focus();
+          privWin.webContents.send('priv-pip-return-tab');
+        }
+      }
+    });
+
+    try { ipcMain.removeHandler('priv-pip-status'); } catch {}
+    ipcMain.handle('priv-pip-status', () => {
+      const ctrl = global.__gracePipCtrl;
+      return {
+        open: !!(ctrl && typeof ctrl.isPipOpenFor === 'function' && ctrl.isPipOpenFor()),
+        sourceWcId: ctrl && typeof ctrl.getSourceWebContentsId === 'function' ? ctrl.getSourceWebContentsId() : null
+      };
+    });
+
+    try { ipcMain.removeHandler('priv-pip-close'); } catch {}
+    ipcMain.handle('priv-pip-close', () => {
+      const ctrl = global.__gracePipCtrl;
+      if (ctrl && typeof ctrl.closePip === 'function') ctrl.closePip();
+      return true;
+    });
+
+    try { ipcMain.removeHandler('priv-pip-toggle-wc'); } catch {}
+    ipcMain.handle('priv-pip-toggle-wc', async (_e, wcId) => {
+      const wc = webContents.fromId(Number(wcId));
+      if (!wc || wc.isDestroyed()) return false;
+      const ctrl = global.__gracePipCtrl;
+      if (ctrl && typeof ctrl.isPipOpenFor === 'function' && ctrl.isPipOpenFor(wc)) {
+        ctrl.closePip();
+        return true;
+      }
+      await wc.executeJavaScript(`
+        (async () => {
+          const videos = Array.from(document.querySelectorAll('video'))
+            .filter(v => v.readyState >= 2 && v.videoWidth >= 120 && v.videoHeight >= 90);
+          if (!videos.length) return false;
+          videos.sort((a, b) => {
+            const aPlaying = (!a.paused && !a.ended) ? 1 : 0;
+            const bPlaying = (!b.paused && !b.ended) ? 1 : 0;
+            if (aPlaying !== bPlaying) return bPlaying - aPlaying;
+            return (b.clientWidth * b.clientHeight) - (a.clientWidth * a.clientHeight);
+          });
+          await videos[0].requestPictureInPicture();
+          return true;
+        })()
+      `, true).catch(() => false);
+      return true;
+    });
   } catch (err) {
     console.error('[Grace Private PiP] Falha ao registrar PiP:', err);
   }

@@ -1,4 +1,4 @@
-// GRACE_PRIVATE_ISOLATED_PROCESS_V1
+﻿// GRACE_PRIVATE_ISOLATED_PROCESS_V1
 if (process.argv.includes('--grace-private-only')) {
   require('./private-main.js');
 } else {
@@ -658,7 +658,8 @@ function createTabView(id, url, isActive) {
       partition: 'persist:grace',       // Sessão persistente criptografada (cookies/logins salvos)
       contextIsolation: true,           // Isolamento de contexto obrigatório
       nodeIntegration: false,           // Sem acesso ao Node.js no renderer
-      sandbox: true,                    // Sandbox do Chromium ativado
+      sandbox: true,
+        backgroundThrottling: false,      // Mantem video/PiP fluindo ao trocar de aba                    // Sandbox do Chromium ativado
       webSecurity: true,                // CORS e políticas de segurança ativas
       allowRunningInsecureContent: false, // Bloqueia conteúdo misto HTTP/HTTPS
       preload: path.join(__dirname, 'preload.js')
@@ -758,30 +759,29 @@ function createTabView(id, url, isActive) {
 
   // === FUNÇÃƒO INFALÍVEL DE PICTURE-IN-PICTURE (userGesture=true) ===
   async function togglePictureInPicture(targetView) {
-    try {
-      const result = await targetView.webContents.executeJavaScript(`
-        (async () => {
-          const videos = Array.from(document.querySelectorAll('video'));
-          const video = videos.find(v => !v.paused && v.readyState >= 2) || videos.find(v => v.readyState >= 1) || videos[0];
-          if (!video) return { ok: false, reason: 'no-video' };
-          video.removeAttribute('disablePictureInPicture');
-          video.disablePictureInPicture = false;
-          if (document.pictureInPictureElement) {
-            await document.exitPictureInPicture();
-            return { ok: true, mode: 'exited' };
-          } else {
+      try {
+        if (global.__gracePipCtrl && typeof global.__gracePipCtrl.isPipOpenFor === 'function' && global.__gracePipCtrl.isPipOpenFor(targetView.webContents)) {
+          global.__gracePipCtrl.closePip();
+          return { ok: true, mode: 'exited' };
+        }
+        const result = await targetView.webContents.executeJavaScript(`
+          (async () => {
+            const videos = Array.from(document.querySelectorAll('video'));
+            const video = videos.find(v => !v.paused && v.readyState >= 2) || videos.find(v => v.readyState >= 1) || videos[0];
+            if (!video) return { ok: false, reason: 'no-video' };
+            video.removeAttribute('disablePictureInPicture');
+            video.disablePictureInPicture = false;
             await video.requestPictureInPicture();
             return { ok: true, mode: 'entered' };
-          }
-        })()
-      `, true);
-      return result;
-    } catch (err) {
-      return { ok: false, reason: err.message };
+          })()
+        `, true);
+        return result;
+      } catch (err) {
+        return { ok: false, reason: err.message };
+      }
     }
-  }
 
-  // === MENU DE CONTEXTO COMPLETO (botão direito) — ASYNC para detectar vídeo sob overlay ===
+    // === MENU DE CONTEXTO COMPLETO (botão direito) — ASYNC para detectar vídeo sob overlay ===
   view.webContents.on('context-menu', async (_event, params) => {
     const template = [];
     const wc = view.webContents;
@@ -2360,7 +2360,7 @@ app.whenReady().then(() => {
 // === GRACE_CUSTOM_PIP_MAIN_V1 ===
 try {
   const { registerPipIpc } = require('./src/pip/pip-main');
-  registerPipIpc(
+  global.__gracePipCtrl = registerPipIpc(
     () => mainWindow,
     (wc) => {
       if (typeof views !== 'undefined' && views && typeof views.entries === 'function') {
@@ -3828,3 +3828,4 @@ app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) creat
 }
 /* GRACE_DASHBOARD_PREFS_V1_END */
 }
+

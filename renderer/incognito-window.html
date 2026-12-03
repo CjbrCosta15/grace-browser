@@ -292,6 +292,7 @@
     <button class="priv-nav-btn" id="priv-reload" title="Recarregar">↻</button>
     <input id="priv-url-input" type="text" placeholder="Pesquisar de forma privada (DuckDuckGo) ou digitar URL..." spellcheck="false" />
     <div class="priv-ram-status">🔒 Sessão Isolada em RAM (Zero Histórico)</div>
+    <button class="priv-nav-btn" id="priv-pip-btn" title="Picture-in-Picture (Alt+P)" style="font-size:14px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:auto"><rect x="2" y="4" width="20" height="16" rx="2.5"/><rect x="11" y="11" width="9" height="7" rx="1.2" fill="rgba(216,180,254,0.35)"/></svg></button>
     <button id="priv-menu-btn" title="Menu & Conforto Sensorial (TEA/TDAH)">☰</button>
   </div>
   <div class="priv-bookmarks-bar" id="priv-bookmarks-bar"></div>
@@ -393,13 +394,73 @@
       });
     }
 
+    /* GRACE_INCOG_AUTO_PIP_V1 */
+    function getWebviewIdSafe(wv) {
+      try { return wv && typeof wv.getWebContentsId === "function" ? wv.getWebContentsId() : null; } catch { return null; }
+    }
+
+    async function toggleActiveTabPip() {
+      const t = getActiveTab();
+      const wcId = t ? getWebviewIdSafe(t.wv) : null;
+      if (wcId && api && api.togglePipForWc) {
+        await api.togglePipForWc(wcId);
+      }
+    }
+
+    const privPipBtn = document.getElementById("priv-pip-btn");
+    if (privPipBtn) privPipBtn.addEventListener("click", () => { toggleActiveTabPip(); });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.altKey && !e.ctrlKey && !e.shiftKey && (e.key === "p" || e.key === "P")) {
+        e.preventDefault();
+        toggleActiveTabPip();
+      }
+    });
+
+    if (api && api.onPipReturnTab) {
+      api.onPipReturnTab(async () => {
+        if (!api.getPipStatus) return;
+        const st = await api.getPipStatus();
+        if (st && st.sourceWcId) {
+          const target = tabs.find(t => getWebviewIdSafe(t.wv) === st.sourceWcId);
+          if (target && target.id !== activeId) switchTab(target.id);
+        }
+        if (api.closePip) await api.closePip();
+      });
+    }
+
     function switchTab(id) {
+      const prevTab = tabs.find(t => t.id === activeId);
+      const nextTab = tabs.find(t => t.id === id);
       activeId = id;
       tabs.forEach(t => {
         if (t.wv) t.wv.classList.toggle("active", t.id === id);
       });
       renderTabs();
       syncUrlBar();
+
+      (async () => {
+        try {
+          if (!api || !api.getPipStatus) return;
+          const st = await api.getPipStatus();
+          const nextWcId = nextTab ? getWebviewIdSafe(nextTab.wv) : null;
+          const prevWcId = prevTab ? getWebviewIdSafe(prevTab.wv) : null;
+
+          if (st && st.open) {
+            if (nextWcId && st.sourceWcId === nextWcId && api.closePip) {
+              await api.closePip();
+            }
+          } else if (prevTab && prevTab.id !== id && prevTab.wv && prevWcId && api.togglePipForWc) {
+            const leftTabId = prevTab.id;
+            const isPlaying = await prevTab.wv.executeJavaScript(
+              "Array.from(document.querySelectorAll('video')).some(v => !v.paused && !v.ended && v.readyState >= 2 && v.videoWidth >= 160 && v.videoHeight >= 90)"
+            ).catch(() => false);
+            if (isPlaying && activeId !== leftTabId) {
+              await api.togglePipForWc(prevWcId);
+            }
+          }
+        } catch {}
+      })();
     }
 
     function createTab(rawUrl) {
@@ -440,6 +501,12 @@
       const idx = tabs.findIndex(t => t.id === id);
       if (idx === -1) return;
       const [removed] = tabs.splice(idx, 1);
+      const removedWcId = removed ? getWebviewIdSafe(removed.wv) : null;
+      if (removedWcId && api && api.getPipStatus && api.closePip) {
+        api.getPipStatus().then(st => {
+          if (st && st.open && st.sourceWcId === removedWcId) api.closePip();
+        }).catch(() => {});
+      }
       try { if (removed.wv) removed.wv.remove(); } catch {}
       if (tabs.length === 0) {
         if (api && api.closeWindow) api.closeWindow();

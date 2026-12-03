@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+﻿const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('ninja', {
   // Abas
@@ -256,226 +256,357 @@ contextBridge.exposeInMainWorld('ninja', {
 /* GRACE_ABOUT_PRELOAD_V1_END */
 
 /* GRACE_CUSTOM_PIP_PRELOAD_V1_START */
-{
-  const { ipcRenderer: _pipIpc, webFrame: _pipFrame } = require('electron');
-  if (typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-    const _pipToken = 'grace_pip_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  {
+    const { ipcRenderer: _pipIpc, webFrame: _pipFrame } = require('electron');
+    if (typeof window !== 'undefined' && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+      const _pipToken = 'grace_pip_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
 
-    window.addEventListener('message', (event) => {
-      if (event.source !== window || !event.data || event.data.__gracePipToken !== _pipToken) return;
-      const { channel, payload } = event.data;
-      if (
-        channel === 'grace-pip:open' ||
-        channel === 'grace-pip:state' ||
-        channel === 'grace-pip:rtc-to-pip' ||
-        channel === 'grace-pip:frame'
-      ) {
-        _pipIpc.send(channel, payload);
-      }
-    });
-
-    _pipIpc.on('grace-pip:rtc-from-pip', (_e, signal) => {
-      window.postMessage({ __gracePipToken: _pipToken, direction: 'to-page', channel: 'rtc', payload: signal }, '*');
-    });
-
-    _pipIpc.on('grace-pip:command', (_e, command) => {
-      window.postMessage({ __gracePipToken: _pipToken, direction: 'to-page', channel: 'command', payload: command }, '*');
-    });
-
-    const mainWorldHook = `
-      (function(TOKEN) {
-        if (window.__gracePipMainWorldInstalled) return;
-        window.__gracePipMainWorldInstalled = true;
-
-        let activeVideo = null;
-        let peer = null;
-        let pendingCandidates = [];
-        let cleanupListeners = null;
-        let fallbackTimer = null;
-        let fallbackInterval = null;
-
-        function sendToPreload(channel, payload) {
-          window.postMessage({ __gracePipToken: TOKEN, channel, payload }, '*');
+      window.addEventListener('message', (event) => {
+        if (event.source !== window || !event.data || event.data.__gracePipToken !== _pipToken) return;
+        const { channel, payload } = event.data;
+        if (
+          channel === 'grace-pip:open' ||
+          channel === 'grace-pip:state' ||
+          channel === 'grace-pip:rtc-to-pip' ||
+          channel === 'grace-pip:need-fallback' ||
+          channel === 'grace-pip:close-request'
+        ) {
+          _pipIpc.send(channel, payload);
         }
+      });
 
-        function stopFallback() {
-          if (fallbackTimer) { clearTimeout(fallbackTimer); fallbackTimer = null; }
-          if (fallbackInterval) { clearInterval(fallbackInterval); fallbackInterval = null; }
-        }
+      _pipIpc.on('grace-pip:rtc-from-pip', (_e, signal) => {
+        window.postMessage({ __gracePipToken: _pipToken, direction: 'to-page', channel: 'rtc', payload: signal }, '*');
+      });
 
-        function startCanvasFallback(video) {
-          stopFallback();
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          fallbackInterval = setInterval(() => {
-            if (!activeVideo || !ctx || activeVideo.readyState < 2) return;
-            try {
-              const w = 480;
-              const ratio = (activeVideo.videoHeight || 9) / (activeVideo.videoWidth || 16);
-              canvas.width = w;
-              canvas.height = Math.max(180, Math.round(w * ratio));
-              ctx.drawImage(activeVideo, 0, 0, canvas.width, canvas.height);
-              sendToPreload('grace-pip:frame', canvas.toDataURL('image/jpeg', 0.72));
-            } catch (_) {
-              stopFallback();
-            }
-          }, 50);
-        }
+      _pipIpc.on('grace-pip:command', (_e, command) => {
+        window.postMessage({ __gracePipToken: _pipToken, direction: 'to-page', channel: 'command', payload: command }, '*');
+      });
 
-        function cleanupSession() {
-          stopFallback();
-          if (typeof cleanupListeners === 'function') {
-            cleanupListeners();
-            cleanupListeners = null;
-          }
-          if (peer) {
-            try { peer.close(); } catch (_) {}
-            peer = null;
-          }
-          pendingCandidates = [];
-          activeVideo = null;
-        }
+      const mainWorldHook = `
+        (function(TOKEN) {
+          if (window.__gracePipMainWorldInstalled) return;
+          window.__gracePipMainWorldInstalled = true;
 
-        async function startWebRtcStream(video) {
-          stopFallback();
-          if (peer) {
-            try { peer.close(); } catch (_) {}
-            peer = null;
-          }
-          pendingCandidates = [];
+          let activeVideo = null;
+          let maskedVideo = null;
+          let maskedHost = null;
+          let peer = null;
+          let pendingCandidates = [];
+          let cleanupListeners = null;
 
-          const stream = typeof video.captureStream === 'function'
-            ? video.captureStream(30)
-            : video.mozCaptureStream(30);
-
-          const videoTracks = stream.getVideoTracks();
-          if (!videoTracks.length) {
-            throw new Error('Sem faixa de video');
+          function sendToPreload(channel, payload) {
+            window.postMessage({ __gracePipToken: TOKEN, channel, payload }, '*');
           }
 
-          peer = new RTCPeerConnection({ iceServers: [] });
-          videoTracks.forEach((track) => peer.addTrack(track, stream));
+          function removePagePipOverlay() {
+            const oldOverlay = document.getElementById('__grace_pip_stage_placeholder');
+            if (oldOverlay) oldOverlay.remove();
 
-          peer.onicecandidate = (e) => {
-            if (e.candidate) {
-              sendToPreload('grace-pip:rtc-to-pip', {
-                type: 'candidate',
-                candidate: e.candidate.toJSON()
-              });
+            if (maskedVideo) {
+              if (maskedVideo.dataset.gracePrevOpacity) {
+                maskedVideo.style.opacity = maskedVideo.dataset.gracePrevOpacity;
+              } else {
+                maskedVideo.style.removeProperty('opacity');
+              }
+              delete maskedVideo.dataset.gracePrevOpacity;
+              maskedVideo = null;
             }
-          };
 
-          peer.onconnectionstatechange = () => {
-            if (!peer) return;
-            if (peer.connectionState === 'connected') {
-              stopFallback();
-            } else if (peer.connectionState === 'failed' || peer.connectionState === 'disconnected') {
-              if (activeVideo) startCanvasFallback(activeVideo);
+            if (maskedHost) {
+              if (maskedHost.dataset.gracePrevPos !== undefined) {
+                if (maskedHost.dataset.gracePrevPos) {
+                  maskedHost.style.position = maskedHost.dataset.gracePrevPos;
+                } else {
+                  maskedHost.style.removeProperty('position');
+                }
+                delete maskedHost.dataset.gracePrevPos;
+              }
+              maskedHost = null;
             }
-          };
+          }
 
-          fallbackTimer = setTimeout(() => {
-            if (activeVideo && (!peer || peer.connectionState !== 'connected')) {
-              startCanvasFallback(activeVideo);
+          function mountPagePipOverlay(video) {
+            removePagePipOverlay();
+            if (!video) return;
+
+            const host = video.closest('#movie_player, .html5-video-player') || video.parentElement;
+            if (!host) return;
+
+            maskedVideo = video;
+            maskedHost = host;
+
+            video.dataset.gracePrevOpacity = video.style.opacity || '';
+            video.style.setProperty('opacity', '0', 'important');
+
+            const computedPos = window.getComputedStyle(host).position;
+            if (computedPos === 'static') {
+              host.dataset.gracePrevPos = host.style.position || '';
+              host.style.position = 'relative';
             }
-          }, 1500);
 
-          const offer = await peer.createOffer();
-          await peer.setLocalDescription(offer);
-          sendToPreload('grace-pip:rtc-to-pip', {
-            type: 'offer',
-            sdp: peer.localDescription.toJSON()
-          });
-        }
+            const overlay = document.createElement('div');
+            overlay.id = '__grace_pip_stage_placeholder';
+            overlay.style.cssText = [
+              'position:absolute',
+              'inset:0',
+              'z-index:2147483646',
+              'background:#0E0D11',
+              'color:#E2E8F0',
+              'display:flex',
+              'flex-direction:column',
+              'align-items:center',
+              'justify-content:center',
+              'gap:12px',
+              'font-family:"Segoe UI",system-ui,sans-serif',
+              'text-align:center',
+              'padding:16px',
+              'pointer-events:auto'
+            ].join(';');
 
-        function bindVideoEvents(video) {
-          const pushState = () => {
-            if (!activeVideo) return;
-            sendToPreload('grace-pip:state', {
-              title: document.title || 'Grace Picture-in-Picture',
-              currentTime: activeVideo.currentTime || 0,
-              duration: activeVideo.duration || 0,
-              paused: activeVideo.paused
+            const svgNS = 'http://www.w3.org/2000/svg';
+            const svg = document.createElementNS(svgNS, 'svg');
+            svg.setAttribute('width', '36');
+            svg.setAttribute('height', '36');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', '#A78BFA');
+            svg.setAttribute('stroke-width', '1.75');
+
+            const rectOuter = document.createElementNS(svgNS, 'rect');
+            rectOuter.setAttribute('x', '2');
+            rectOuter.setAttribute('y', '4');
+            rectOuter.setAttribute('width', '20');
+            rectOuter.setAttribute('height', '16');
+            rectOuter.setAttribute('rx', '2.5');
+
+            const rectInner = document.createElementNS(svgNS, 'rect');
+            rectInner.setAttribute('x', '11');
+            rectInner.setAttribute('y', '11');
+            rectInner.setAttribute('width', '9');
+            rectInner.setAttribute('height', '7');
+            rectInner.setAttribute('rx', '1.2');
+            rectInner.setAttribute('fill', 'rgba(139,92,246,0.28)');
+
+            svg.appendChild(rectOuter);
+            svg.appendChild(rectInner);
+
+            const titleDiv = document.createElement('div');
+            titleDiv.style.cssText = 'font-size:14px;font-weight:600;color:#F5F2EB;';
+            titleDiv.textContent = 'Reproduzindo em Picture-in-Picture';
+
+            const restoreBtn = document.createElement('button');
+            restoreBtn.type = 'button';
+            restoreBtn.id = '__grace_pip_restore_btn';
+            restoreBtn.style.cssText = [
+              'background:#282532',
+              'color:#F5F2EB',
+              'border:1px solid #4C4463',
+              'border-radius:8px',
+              'padding:7px 14px',
+              'font-size:12.5px',
+              'font-weight:500',
+              'cursor:pointer'
+            ].join(';');
+            restoreBtn.textContent = 'Voltar v\u00eddeo para a guia';
+
+            overlay.appendChild(svg);
+            overlay.appendChild(titleDiv);
+            overlay.appendChild(restoreBtn);
+
+            overlay.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (e.target && e.target.id === '__grace_pip_restore_btn') {
+                sendToPreload('grace-pip:close-request', {});
+              }
             });
-          };
-          const events = ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked'];
-          events.forEach((evt) => video.addEventListener(evt, pushState));
-          pushState();
-          return () => events.forEach((evt) => video.removeEventListener(evt, pushState));
-        }
 
-        const nativeRequestPiP = HTMLVideoElement.prototype.requestPictureInPicture;
+            host.appendChild(overlay);
+          }
 
-        HTMLVideoElement.prototype.requestPictureInPicture = async function(...args) {
-          try {
+          function cleanupSession() {
+            removePagePipOverlay();
+            if (typeof cleanupListeners === 'function') {
+              cleanupListeners();
+              cleanupListeners = null;
+            }
+            if (peer) {
+              try { peer.close(); } catch (_) {}
+              peer = null;
+            }
+            pendingCandidates = [];
+            activeVideo = null;
+          }
+
+          async function waitForVideoReady(video) {
+            if (video.readyState >= 2 && video.videoWidth > 0) return;
+            await new Promise((resolve) => {
+              let done = false;
+              const finish = () => {
+                if (done) return;
+                done = true;
+                video.removeEventListener('loadeddata', finish);
+                video.removeEventListener('playing', finish);
+                resolve();
+              };
+              video.addEventListener('loadeddata', finish);
+              video.addEventListener('playing', finish);
+              setTimeout(finish, 900);
+            });
+          }
+
+          async function startWebRtcStream(video) {
+            if (peer) {
+              try { peer.close(); } catch (_) {}
+              peer = null;
+            }
+            pendingCandidates = [];
+
+            await waitForVideoReady(video);
+
+            const stream = typeof video.captureStream === 'function'
+              ? video.captureStream(30)
+              : (typeof video.mozCaptureStream === 'function' ? video.mozCaptureStream(30) : null);
+
+            if (!stream) {
+              removePagePipOverlay();
+              sendToPreload('grace-pip:need-fallback', {});
+              return;
+            }
+
+            const videoTracks = stream.getVideoTracks();
+            if (!videoTracks.length) {
+              removePagePipOverlay();
+              sendToPreload('grace-pip:need-fallback', {});
+              return;
+            }
+
+            peer = new RTCPeerConnection({ iceServers: [] });
+            videoTracks.forEach((track) => peer.addTrack(track, stream));
+
+            peer.onicecandidate = (e) => {
+              if (e.candidate) {
+                sendToPreload('grace-pip:rtc-to-pip', {
+                  type: 'candidate',
+                  candidate: e.candidate.toJSON()
+                });
+              }
+            };
+
+            peer.onconnectionstatechange = () => {
+              if (!peer) return;
+              if (peer.connectionState === 'failed' || peer.connectionState === 'disconnected') {
+                removePagePipOverlay();
+                sendToPreload('grace-pip:need-fallback', {});
+              }
+            };
+
+            const offer = await peer.createOffer();
+            await peer.setLocalDescription(offer);
+            sendToPreload('grace-pip:rtc-to-pip', {
+              type: 'offer',
+              sdp: peer.localDescription.toJSON()
+            });
+          }
+
+          function buildStatePayload(video) {
+            return {
+              title: document.title || 'Grace Picture-in-Picture',
+              currentTime: video.currentTime || 0,
+              duration: video.duration || 0,
+              paused: video.paused,
+              muted: video.muted,
+              playbackRate: video.playbackRate || 1
+            };
+          }
+
+          function bindVideoEvents(video) {
+            const pushState = () => {
+              if (!activeVideo) return;
+              sendToPreload('grace-pip:state', buildStatePayload(activeVideo));
+            };
+            const events = ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked', 'volumechange', 'ratechange'];
+            events.forEach((evt) => video.addEventListener(evt, pushState));
+            pushState();
+            return () => events.forEach((evt) => video.removeEventListener(evt, pushState));
+          }
+
+          HTMLVideoElement.prototype.requestPictureInPicture = async function() {
             cleanupSession();
             activeVideo = this;
+            try { mountPagePipOverlay(this); } catch (_) { removePagePipOverlay(); }
 
-            sendToPreload('grace-pip:open', {
-              title: document.title || 'Grace Picture-in-Picture',
-              currentTime: this.currentTime || 0,
-              duration: this.duration || 0,
-              paused: this.paused
-            });
-
+            sendToPreload('grace-pip:open', buildStatePayload(this));
             cleanupListeners = bindVideoEvents(this);
-            await startWebRtcStream(this);
-            return {};
-          } catch (err) {
-            cleanupSession();
-            if (typeof nativeRequestPiP === 'function') {
-              return nativeRequestPiP.apply(this, args);
-            }
-            throw err;
-          }
-        };
 
-        window.addEventListener('message', async (event) => {
-          if (event.source !== window || !event.data || event.data.__gracePipToken !== TOKEN || event.data.direction !== 'to-page') return;
-          const { channel, payload } = event.data;
-
-          if (channel === 'rtc' && payload) {
-            if (payload.type === 'ready' && activeVideo) {
-              try { await startWebRtcStream(activeVideo); } catch (_) {}
-              return;
-            }
-            if (!peer) return;
             try {
-              if (payload.type === 'answer' && payload.sdp) {
-                await peer.setRemoteDescription(new RTCSessionDescription(payload.sdp));
-                for (const cand of pendingCandidates) {
-                  await peer.addIceCandidate(new RTCIceCandidate(cand));
-                }
-                pendingCandidates = [];
-              } else if (payload.type === 'candidate' && payload.candidate) {
-                if (peer.remoteDescription) {
-                  await peer.addIceCandidate(new RTCIceCandidate(payload.candidate));
-                } else {
-                  pendingCandidates.push(payload.candidate);
-                }
-              }
-            } catch (_) {}
-          } else if (channel === 'command' && payload) {
-            if (payload.action === 'cleanup') {
-              cleanupSession();
-              return;
+              await startWebRtcStream(this);
+            } catch (_) {
+              removePagePipOverlay();
+              sendToPreload('grace-pip:need-fallback', {});
             }
-            if (!activeVideo) return;
-            if (payload.action === 'seek' && Number.isFinite(payload.value)) {
-              activeVideo.currentTime = Math.max(0, Math.min(payload.value, activeVideo.duration || payload.value));
-            } else if (payload.action === 'toggle-play') {
-              if (activeVideo.paused) activeVideo.play().catch(() => {});
-              else activeVideo.pause();
-            } else if (payload.action === 'skip' && Number.isFinite(payload.value)) {
-              const target = (activeVideo.currentTime || 0) + payload.value;
-              activeVideo.currentTime = Math.max(0, Math.min(target, activeVideo.duration || target));
-            }
-          }
-        });
-      })(${JSON.stringify(_pipToken)});
-    `;
+            return {};
+          };
 
-    _pipFrame.executeJavaScript(mainWorldHook, true).catch(() => {});
+          window.addEventListener('message', async (event) => {
+            if (event.source !== window || !event.data || event.data.__gracePipToken !== TOKEN || event.data.direction !== 'to-page') return;
+            const { channel, payload } = event.data;
+
+            if (channel === 'rtc' && payload) {
+              if (payload.type === 'ready' && activeVideo) {
+                try {
+                  await startWebRtcStream(activeVideo);
+                } catch (_) {
+                  removePagePipOverlay();
+                  sendToPreload('grace-pip:need-fallback', {});
+                }
+                return;
+              }
+              if (!peer) return;
+              try {
+                if (payload.type === 'answer' && payload.sdp) {
+                  await peer.setRemoteDescription(new RTCSessionDescription(payload.sdp));
+                  for (const cand of pendingCandidates) {
+                    await peer.addIceCandidate(new RTCIceCandidate(cand));
+                  }
+                  pendingCandidates = [];
+                } else if (payload.type === 'candidate' && payload.candidate) {
+                  if (peer.remoteDescription) {
+                    await peer.addIceCandidate(new RTCIceCandidate(payload.candidate));
+                  } else {
+                    pendingCandidates.push(payload.candidate);
+                  }
+                }
+              } catch (_) {}
+            } else if (channel === 'command' && payload) {
+              if (payload.action === 'cleanup') {
+                cleanupSession();
+                return;
+              }
+              if (payload.action === 'fallback-active') {
+                removePagePipOverlay();
+                return;
+              }
+              if (!activeVideo) return;
+              if (payload.action === 'seek' && Number.isFinite(payload.value)) {
+                activeVideo.currentTime = Math.max(0, Math.min(payload.value, activeVideo.duration || payload.value));
+              } else if (payload.action === 'toggle-play') {
+                if (activeVideo.paused) activeVideo.play().catch(() => {});
+                else activeVideo.pause();
+              } else if (payload.action === 'skip' && Number.isFinite(payload.value)) {
+                const target = (activeVideo.currentTime || 0) + payload.value;
+                activeVideo.currentTime = Math.max(0, Math.min(target, activeVideo.duration || target));
+              } else if (payload.action === 'toggle-mute') {
+                activeVideo.muted = !activeVideo.muted;
+              } else if (payload.action === 'set-rate' && Number.isFinite(payload.value)) {
+                activeVideo.playbackRate = payload.value;
+              }
+            }
+          });
+        })(${JSON.stringify(_pipToken)});
+      `;
+
+      _pipFrame.executeJavaScript(mainWorldHook, true).catch(() => {});
+    }
   }
-}
-/* GRACE_CUSTOM_PIP_PRELOAD_V1_END */
+  /* GRACE_CUSTOM_PIP_PRELOAD_V1_END */

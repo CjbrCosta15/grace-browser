@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -31,19 +31,30 @@
       background: #0E0D11;
     }
     img.fallback-frame { display: none; }
+    .status-badge {
+      position: absolute;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(23, 22, 26, 0.88);
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      color: #D6D2E0;
+      font-size: 11.5px;
+      pointer-events: none;
+    }
     .top-bar {
       position: absolute;
       top: 0; left: 0; right: 0;
-      height: 34px;
+      height: 36px;
       padding: 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: linear-gradient(to bottom, rgba(14, 13, 17, 0.9), transparent);
+      background: linear-gradient(to bottom, rgba(14, 13, 17, 0.94), transparent);
       -webkit-app-region: drag;
       opacity: 0;
       transition: opacity 0.16s ease;
+      z-index: 10;
     }
     body:hover .top-bar, body:focus-within .top-bar { opacity: 1; }
     .video-title {
@@ -60,13 +71,14 @@
       -webkit-app-region: no-drag;
     }
     .pill-btn {
-      background: rgba(33, 30, 45, 0.92);
+      background: rgba(33, 30, 45, 0.95);
       color: #F5F2EB;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       border-radius: 6px;
       padding: 3px 8px;
       font-size: 11px;
       cursor: pointer;
+      -webkit-app-region: no-drag;
     }
     .pill-btn:hover { background: #6D28D9; border-color: #8B5CF6; }
     .controls {
@@ -76,6 +88,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      -webkit-app-region: no-drag;
     }
     .scrubber-row {
       display: flex;
@@ -113,16 +126,21 @@
     .transport {
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .transport-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
     .ctrl-btn {
       background: #282532;
       color: #F5F2EB;
       border: 1px solid #3B364A;
       border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
+      padding: 4px 9px;
+      font-size: 11.5px;
       cursor: pointer;
     }
     .ctrl-btn:hover { background: #363144; }
@@ -130,7 +148,7 @@
       background: #6D28D9;
       border-color: #8B5CF6;
       font-weight: 600;
-      min-width: 78px;
+      min-width: 82px;
     }
     .ctrl-btn.primary:hover { background: #7C3AED; }
   </style>
@@ -139,6 +157,7 @@
   <div class="stage">
     <video id="pipVideo" autoplay muted playsinline></video>
     <img id="fallbackImg" class="fallback-frame" alt="" />
+    <div class="status-badge" id="statusBadge">Conectando vídeo...</div>
     <div class="top-bar">
       <span class="video-title" id="videoTitle">Grace Picture-in-Picture</span>
       <div class="top-actions">
@@ -154,27 +173,36 @@
       <span class="time-label" id="timeLabel">0:00 / 0:00</span>
     </div>
     <div class="transport">
-      <button class="ctrl-btn" id="btnBack">-10s</button>
-      <button class="ctrl-btn primary" id="btnPlay">Pausar</button>
-      <button class="ctrl-btn" id="btnForward">+10s</button>
+      <button class="ctrl-btn" id="btnMute" title="Alternar mudo">Som</button>
+      <div class="transport-center">
+        <button class="ctrl-btn" id="btnBack">-10s</button>
+        <button class="ctrl-btn primary" id="btnPlay">Pausar</button>
+        <button class="ctrl-btn" id="btnForward">+10s</button>
+      </div>
+      <button class="ctrl-btn" id="btnRate" title="Velocidade de reprodução">1x</button>
     </div>
   </div>
 
   <script>
     const videoEl = document.getElementById('pipVideo');
     const fallbackImg = document.getElementById('fallbackImg');
+    const statusBadge = document.getElementById('statusBadge');
     const titleEl = document.getElementById('videoTitle');
     const scrubber = document.getElementById('scrubber');
     const timeLabel = document.getElementById('timeLabel');
     const btnPlay = document.getElementById('btnPlay');
     const btnBack = document.getElementById('btnBack');
     const btnForward = document.getElementById('btnForward');
+    const btnMute = document.getElementById('btnMute');
+    const btnRate = document.getElementById('btnRate');
     const btnReturn = document.getElementById('btnReturn');
     const btnClose = document.getElementById('btnClose');
 
     let isSeeking = false;
     let currentDuration = 0;
     let hasWebRtcVideo = false;
+    const RATES = [1, 1.25, 1.5, 2];
+    let currentRate = 1;
 
     function formatTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return '0:00';
@@ -194,6 +222,11 @@
       if (!state) return;
       if (state.title) titleEl.textContent = state.title;
       btnPlay.textContent = state.paused ? 'Reproduzir' : 'Pausar';
+      btnMute.textContent = state.muted ? 'Mudo' : 'Som';
+      if (Number.isFinite(state.playbackRate) && state.playbackRate > 0) {
+        currentRate = state.playbackRate;
+        btnRate.textContent = `${state.playbackRate}x`;
+      }
 
       if (Number.isFinite(state.duration) && state.duration > 0) {
         currentDuration = state.duration;
@@ -214,6 +247,7 @@
 
     window.gracePipWindow.onFrame((dataUrl) => {
       if (hasWebRtcVideo || !dataUrl) return;
+      statusBadge.style.display = 'none';
       videoEl.style.display = 'none';
       fallbackImg.style.display = 'block';
       fallbackImg.src = dataUrl;
@@ -234,11 +268,18 @@
     scrubber.addEventListener('change', finishSeek);
     window.addEventListener('pointerup', finishSeek);
 
-    btnPlay.addEventListener('click', () => window.gracePipWindow.sendControl({ action: 'toggle-play' }));
-    btnBack.addEventListener('click', () => window.gracePipWindow.sendControl({ action: 'skip', value: -10 }));
-    btnForward.addEventListener('click', () => window.gracePipWindow.sendControl({ action: 'skip', value: 10 }));
-    btnReturn.addEventListener('click', () => window.gracePipWindow.sendControl({ action: 'return-to-tab' }));
-    btnClose.addEventListener('click', () => window.close());
+    btnPlay.addEventListener('click', (e) => { e.stopPropagation(); window.gracePipWindow.sendControl({ action: 'toggle-play' }); });
+    btnBack.addEventListener('click', (e) => { e.stopPropagation(); window.gracePipWindow.sendControl({ action: 'skip', value: -10 }); });
+    btnForward.addEventListener('click', (e) => { e.stopPropagation(); window.gracePipWindow.sendControl({ action: 'skip', value: 10 }); });
+    btnMute.addEventListener('click', (e) => { e.stopPropagation(); window.gracePipWindow.sendControl({ action: 'toggle-mute' }); });
+    btnRate.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = RATES.indexOf(currentRate);
+      const next = RATES[(idx + 1) % RATES.length];
+      window.gracePipWindow.sendControl({ action: 'set-rate', value: next });
+    });
+    btnReturn.addEventListener('click', (e) => { e.stopPropagation(); window.gracePipWindow.sendControl({ action: 'return-to-tab' }); });
+    btnClose.addEventListener('click', (e) => { e.stopPropagation(); window.close(); });
 
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space') { e.preventDefault(); window.gracePipWindow.sendControl({ action: 'toggle-play' }); }
@@ -249,6 +290,22 @@
     let receiverPeer = null;
     let queuedCandidates = [];
 
+    function markWebRtcReady() {
+      if (hasWebRtcVideo) return;
+      hasWebRtcVideo = true;
+      statusBadge.style.display = 'none';
+      fallbackImg.style.display = 'none';
+      videoEl.style.display = 'block';
+      window.gracePipWindow.notifyRtcConnected();
+    }
+
+    videoEl.addEventListener('loadeddata', () => {
+      if (videoEl.videoWidth > 0) markWebRtcReady();
+    });
+    videoEl.addEventListener('playing', () => {
+      if (videoEl.videoWidth > 0) markWebRtcReady();
+    });
+
     function setupReceiver() {
       if (receiverPeer) {
         try { receiverPeer.close(); } catch (_) {}
@@ -257,12 +314,13 @@
       receiverPeer = new RTCPeerConnection({ iceServers: [] });
 
       receiverPeer.ontrack = (event) => {
-        if (event.streams && event.streams[0]) {
-          hasWebRtcVideo = true;
-          fallbackImg.style.display = 'none';
-          videoEl.style.display = 'block';
-          videoEl.srcObject = event.streams[0];
+        const stream = (event.streams && event.streams[0])
+          ? event.streams[0]
+          : (event.track ? new MediaStream([event.track]) : null);
+        if (stream) {
+          videoEl.srcObject = stream;
           videoEl.play().catch(() => {});
+          if (videoEl.videoWidth > 0) markWebRtcReady();
         }
       };
 
@@ -302,7 +360,14 @@
       } catch (_) {}
     });
 
-    window.gracePipWindow.sendSignal({ type: 'ready' });
+    // Ativa fallback do compositor caso o WebRTC nao entregue frames em 1.4s
+    setTimeout(() => {
+      if (!hasWebRtcVideo) {
+        window.gracePipWindow.requestFallback();
+      }
+    }, 1400);
+
+    window.gracePipWindow.notifyReady();
   </script>
 </body>
 </html>
