@@ -98,6 +98,7 @@ function setupChildPipWindow(childWin, sourceWc) {
   activeSourceWc = sourceWc;
   try {
     childWin.setMenuBarVisibility(false);
+    childWin.setMaximizable(false);
     childWin.setAlwaysOnTop(true, "floating");
     childWin.setAspectRatio(16 / 9);
     if (childWin.webContents && !childWin.webContents.isDestroyed()) {
@@ -106,11 +107,28 @@ function setupChildPipWindow(childWin, sourceWc) {
     }
   } catch (_) {}
 
+  const hoverInterval = setInterval(function () {
+    if (!childWin || childWin.isDestroyed()) {
+      clearInterval(hoverInterval);
+      return;
+    }
+    try {
+      const pt = screen.getCursorScreenPoint();
+      const b = childWin.getBounds();
+      if (pt.x >= b.x && pt.x <= b.x + b.width && pt.y >= b.y && pt.y <= b.y + b.height) {
+        if (childWin.webContents && !childWin.webContents.isDestroyed()) {
+          childWin.webContents.executeJavaScript("if (window.__gracePipShowHud) window.__gracePipShowHud();").catch(function () {});
+        }
+      }
+    } catch (_) {}
+  }, 120);
+
   injectHudIntoChild(childWin);
   setTimeout(function () { injectHudIntoChild(childWin); }, 120);
   setTimeout(function () { injectHudIntoChild(childWin); }, 400);
 
   childWin.on("closed", function () {
+    clearInterval(hoverInterval);
     if (activePipWindow === childWin) {
       activePipWindow = null;
     }

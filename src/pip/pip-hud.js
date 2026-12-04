@@ -3,6 +3,15 @@
     targetDoc = targetDoc || document;
     bridge = bridge || window.__graceBridge;
     if (!targetDoc || !targetDoc.documentElement || !bridge) return;
+
+    var oldNativeStyle = targetDoc.getElementById("grace-pip-native-drag-style");
+    if (oldNativeStyle) oldNativeStyle.remove();
+    var nativeDragStyle = targetDoc.createElement("style");
+    nativeDragStyle.id = "grace-pip-native-drag-style";
+    nativeDragStyle.textContent = "html, body, video { -webkit-app-region: drag !important; user-select: none !important; }";
+    var styleHost = targetDoc.head || targetDoc.documentElement;
+    if (styleHost) styleHost.appendChild(nativeDragStyle);
+
     var oldHost = targetDoc.getElementById("grace-pip-hud-host");
     if (oldHost) oldHost.remove();
 
@@ -15,33 +24,33 @@
     var style = targetDoc.createElement("style");
     style.textContent = [
       "* { box-sizing: border-box; user-select: none; }",
-      ".hud { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; transition: opacity 0.16s ease; pointer-events: none; }",
+      ".hud { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; opacity: 0; transition: opacity 0.16s ease; pointer-events: none; -webkit-app-region: drag; }",
       ".hud.visible { opacity: 1; }",
-      ".top-bar { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: linear-gradient(180deg, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0) 100%); cursor: grab; }",
-      ".top-bar:active { cursor: grabbing; }",
+      ".top-bar { pointer-events: auto; -webkit-app-region: drag; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: linear-gradient(180deg, rgba(0,0,0,0.84) 0%, rgba(0,0,0,0) 100%); }",
       ".site-info { display: flex; align-items: center; gap: 6px; color: #f4f4f6; font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
       ".yt-badge { width: 16px; height: 12px; border-radius: 3px; background: #ff0033; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }",
-      ".top-actions { display: flex; align-items: center; gap: 3px; }",
-      ".icon-btn { pointer-events: auto; border: none; background: transparent; color: #ffffff; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.14s ease, transform 0.1s ease; }",
+      ".top-actions { display: flex; align-items: center; gap: 3px; -webkit-app-region: no-drag; }",
+      ".icon-btn { pointer-events: auto; -webkit-app-region: no-drag; border: none; background: transparent; color: #ffffff; width: 28px; height: 28px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.14s ease, transform 0.1s ease; }",
       ".icon-btn:hover { background: rgba(255,255,255,0.22); }",
       ".icon-btn:active { transform: scale(0.94); }",
       ".center-controls { pointer-events: none; display: flex; align-items: center; justify-content: center; gap: 18px; }",
-      ".circle-btn { pointer-events: auto; border: 1px solid rgba(255,255,255,0.2); background: rgba(18,18,22,0.76); backdrop-filter: blur(6px); color: #ffffff; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s ease, transform 0.12s ease; }",
+      ".circle-btn { pointer-events: auto; -webkit-app-region: no-drag; border: 1px solid rgba(255,255,255,0.2); background: rgba(18,18,22,0.76); backdrop-filter: blur(6px); color: #ffffff; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s ease, transform 0.12s ease; }",
       ".circle-btn:hover { background: rgba(36,36,44,0.94); transform: scale(1.06); }",
       ".circle-btn.play-main { width: 48px; height: 48px; }",
-      ".bottom-bar { pointer-events: auto; padding: 14px 12px 9px 12px; background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0) 100%); display: flex; flex-direction: column; gap: 6px; }",
-      ".timeline-wrap { position: relative; width: 100%; height: 14px; display: flex; align-items: center; cursor: pointer; }",
+      ".bottom-bar { pointer-events: auto; -webkit-app-region: drag; padding: 14px 12px 9px 12px; background: linear-gradient(0deg, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0) 100%); display: flex; flex-direction: column; gap: 6px; }",
+      ".timeline-wrap { position: relative; width: 100%; height: 14px; display: flex; align-items: center; cursor: pointer; -webkit-app-region: no-drag; }",
       ".timeline-track { position: relative; width: 100%; height: 3px; background: rgba(255,255,255,0.3); border-radius: 99px; transition: height 0.12s ease; }",
       ".timeline-wrap:hover .timeline-track { height: 5px; }",
       ".timeline-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: #ffffff; border-radius: 99px; }",
       ".timeline-thumb { position: absolute; top: 50%; left: 0%; width: 11px; height: 11px; border-radius: 50%; background: #ffffff; transform: translate(-50%, -50%); box-shadow: 0 0 6px rgba(0,0,0,0.65); }",
       ".bottom-row { display: flex; align-items: center; justify-content: space-between; color: #f4f4f6; font-size: 11.5px; font-variant-numeric: tabular-nums; }",
       ".left-meta, .right-meta { display: flex; align-items: center; gap: 6px; }",
+      ".right-meta { -webkit-app-region: no-drag; }",
       ".hd-pill { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: rgba(255,255,255,0.18); color: #ffffff; letter-spacing: 0.3px; }",
-      ".vol-group { display: flex; align-items: center; gap: 4px; }",
-      ".vol-slider { width: 0px; opacity: 0; transition: width 0.16s ease, opacity 0.16s ease; accent-color: #ffffff; cursor: pointer; }",
+      ".vol-group { display: flex; align-items: center; gap: 4px; -webkit-app-region: no-drag; }",
+      ".vol-slider { width: 0px; opacity: 0; transition: width 0.16s ease, opacity 0.16s ease; accent-color: #ffffff; cursor: pointer; -webkit-app-region: no-drag; }",
       ".vol-group:hover .vol-slider { width: 58px; opacity: 1; }",
-      ".click-surface { position: fixed; inset: 38px 0 54px 0; pointer-events: auto; z-index: -1; }"
+      ".drag-surface { position: fixed; inset: 38px 0 54px 0; pointer-events: auto; -webkit-app-region: drag; z-index: -1; }"
     ].join("\n");
     shadow.appendChild(style);
 
@@ -66,9 +75,9 @@
     var hud = targetDoc.createElement("div");
     hud.className = "hud visible";
 
-    var clickSurface = targetDoc.createElement("div");
-    clickSurface.className = "click-surface";
-    hud.appendChild(clickSurface);
+    var dragSurface = targetDoc.createElement("div");
+    dragSurface.className = "drag-surface";
+    hud.appendChild(dragSurface);
 
     var topBar = targetDoc.createElement("div");
     topBar.className = "top-bar";
@@ -230,38 +239,14 @@
       clearTimeout(hideTimer);
       var v = getSrcVid();
       if (v && !v.paused) {
-        hideTimer = setTimeout(function () { hud.classList.remove("visible"); }, 2600);
+        hideTimer = setTimeout(function () { hud.classList.remove("visible"); }, 2400);
       }
     }
 
     var win = targetDoc.defaultView || window;
+    win.__gracePipShowHud = showHud;
     targetDoc.addEventListener("mousemove", showHud, { passive: true });
     targetDoc.addEventListener("mouseenter", showHud, { passive: true });
-    targetDoc.addEventListener("mouseleave", function () {
-      var v = getSrcVid();
-      if (v && !v.paused) hud.classList.remove("visible");
-    }, { passive: true });
-
-    var dragging = false;
-    var lastX = 0;
-    var lastY = 0;
-    topBar.addEventListener("mousedown", function (e) {
-      if (e.target.closest("button")) return;
-      dragging = true;
-      lastX = e.screenX;
-      lastY = e.screenY;
-    });
-    win.addEventListener("mousemove", function (e) {
-      if (!dragging) return;
-      var dx = e.screenX - lastX;
-      var dy = e.screenY - lastY;
-      if (dx !== 0 || dy !== 0) {
-        lastX = e.screenX;
-        lastY = e.screenY;
-        if (bridge.onMove) bridge.onMove(dx, dy);
-      }
-    });
-    win.addEventListener("mouseup", function () { dragging = false; });
 
     minBtn.addEventListener("click", function (e) { e.stopPropagation(); if (bridge.onMinimize) bridge.onMinimize(); });
     backBtn.addEventListener("click", function (e) { e.stopPropagation(); if (bridge.onReturn) bridge.onReturn(); });
@@ -276,7 +261,6 @@
     }
 
     playBtn.addEventListener("click", function (e) { e.stopPropagation(); togglePlay(); });
-    clickSurface.addEventListener("click", function (e) { e.stopPropagation(); togglePlay(); });
     back10Btn.addEventListener("click", function (e) {
       e.stopPropagation();
       var v = getSrcVid();
