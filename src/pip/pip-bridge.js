@@ -81,7 +81,7 @@
     }
   }
 
-  window.__startGraceStreamPip = function (hudScriptCode) {
+  window.__startGraceStreamPip = function () {
     var video = findPrimaryVideo();
     if (!video) return { ok: false, reason: "no-video" };
 
@@ -120,9 +120,14 @@
     window.__gracePipChildWin = pipWin;
 
     var pDoc = pipWin.document;
-    pDoc.open();
-    pDoc.write("<!DOCTYPE html><html><head><meta charset='utf-8'><title>Grace PiP</title></head><body style='margin:0;padding:0;background:#000;overflow:hidden;width:100vw;height:100vh;'></body></html>");
-    pDoc.close();
+    pDoc.title = "Grace PiP";
+    if (pDoc.documentElement) {
+      pDoc.documentElement.style.cssText = "margin:0;padding:0;background:#000;overflow:hidden;width:100vw;height:100vh;";
+    }
+    if (pDoc.body) {
+      pDoc.body.style.cssText = "margin:0;padding:0;background:#000;overflow:hidden;width:100vw;height:100vh;";
+      while (pDoc.body.firstChild) pDoc.body.removeChild(pDoc.body.firstChild);
+    }
 
     var pipVideo = pDoc.createElement("video");
     pipVideo.id = "grace-pip-video";
@@ -131,36 +136,36 @@
     pipVideo.muted = true;
     pipVideo.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;background:#000;display:block;";
     pipVideo.srcObject = stream;
-    pDoc.body.appendChild(pipVideo);
+    (pDoc.body || pDoc.documentElement).appendChild(pipVideo);
     pipVideo.play().catch(function () {});
 
-    try {
-      (0, eval)(hudScriptCode);
-      if (typeof window.__mountGracePipHud === "function") {
-        window.__mountGracePipHud(pDoc, findPrimaryVideo, {
-          domain: location.hostname.replace(/^www\./, "") || "youtube.com",
-          onMove: function (dx, dy) {
-            try { pipWin.moveBy(dx, dy); } catch (_) {}
-            console.debug("__GRACE_PIP_CMD__:move:" + dx + ":" + dy);
-          },
-          onMinimize: function () {
-            console.debug("__GRACE_PIP_CMD__:minimize");
-          },
-          onReturn: function () {
-            window.__gracePipCleanup();
-            console.debug("__GRACE_PIP_CMD__:return");
-          },
-          onClose: function () {
-            window.__gracePipCleanup();
-            console.debug("__GRACE_PIP_CMD__:close");
-          },
-          onToggleCaptions: function () {
-            var subBtn = document.querySelector(".ytp-subtitles-button");
-            if (subBtn) subBtn.click();
-          }
-        });
+    var bridge = {
+      getSourceVideo: findPrimaryVideo,
+      domain: location.hostname.replace(/^www\./, "") || "youtube.com",
+      onMove: function (dx, dy) {
+        try { pipWin.moveBy(dx, dy); } catch (_) {}
+        console.debug("__GRACE_PIP_CMD__:move:" + dx + ":" + dy);
+      },
+      onMinimize: function () {
+        console.debug("__GRACE_PIP_CMD__:minimize");
+      },
+      onReturn: function () {
+        window.__gracePipCleanup();
+        console.debug("__GRACE_PIP_CMD__:return");
+      },
+      onClose: function () {
+        window.__gracePipCleanup();
+        console.debug("__GRACE_PIP_CMD__:close");
+      },
+      onToggleCaptions: function () {
+        var subBtn = document.querySelector(".ytp-subtitles-button");
+        if (subBtn) subBtn.click();
       }
-    } catch (_) {}
+    };
+    pipWin.__graceBridge = bridge;
+    if (typeof pipWin.__mountGracePipHud === "function") {
+      pipWin.__mountGracePipHud(pDoc, bridge);
+    }
 
     showPlayerPlaceholder(video);
 

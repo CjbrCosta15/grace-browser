@@ -1,6 +1,8 @@
 (function () {
-  window.__mountGracePipHud = function (targetDoc, getSourceVideo, callbacks) {
-    if (!targetDoc || !targetDoc.documentElement) return;
+  window.__mountGracePipHud = function (targetDoc, bridge) {
+    targetDoc = targetDoc || document;
+    bridge = bridge || window.__graceBridge;
+    if (!targetDoc || !targetDoc.documentElement || !bridge) return;
     var oldHost = targetDoc.getElementById("grace-pip-hud-host");
     if (oldHost) oldHost.remove();
 
@@ -77,7 +79,7 @@
     ytBadge.className = "yt-badge";
     ytBadge.appendChild(makeSvg(8, 8, "0 0 24 24", [{ d: "M8 5v14l11-7z", fill: "#fff" }]));
     var domainLabel = targetDoc.createElement("span");
-    domainLabel.textContent = (callbacks && callbacks.domain) || "youtube.com";
+    domainLabel.textContent = bridge.domain || "youtube.com";
     siteInfo.append(ytBadge, domainLabel);
 
     var topActions = targetDoc.createElement("div");
@@ -208,6 +210,10 @@
     hud.append(topBar, centerControls, bottomBar);
     shadow.appendChild(hud);
 
+    function getSrcVid() {
+      return typeof bridge.getSourceVideo === "function" ? bridge.getSourceVideo() : null;
+    }
+
     function fmtTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return "0:00";
       var s = Math.floor(sec);
@@ -222,7 +228,7 @@
     function showHud() {
       hud.classList.add("visible");
       clearTimeout(hideTimer);
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (v && !v.paused) {
         hideTimer = setTimeout(function () { hud.classList.remove("visible"); }, 2600);
       }
@@ -232,7 +238,7 @@
     targetDoc.addEventListener("mousemove", showHud, { passive: true });
     targetDoc.addEventListener("mouseenter", showHud, { passive: true });
     targetDoc.addEventListener("mouseleave", function () {
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (v && !v.paused) hud.classList.remove("visible");
     }, { passive: true });
 
@@ -252,26 +258,17 @@
       if (dx !== 0 || dy !== 0) {
         lastX = e.screenX;
         lastY = e.screenY;
-        if (callbacks && callbacks.onMove) callbacks.onMove(dx, dy);
+        if (bridge.onMove) bridge.onMove(dx, dy);
       }
     });
     win.addEventListener("mouseup", function () { dragging = false; });
 
-    minBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (callbacks && callbacks.onMinimize) callbacks.onMinimize();
-    });
-    backBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (callbacks && callbacks.onReturn) callbacks.onReturn();
-    });
-    closeBtn.addEventListener("click", function (e) {
-      e.stopPropagation();
-      if (callbacks && callbacks.onClose) callbacks.onClose();
-    });
+    minBtn.addEventListener("click", function (e) { e.stopPropagation(); if (bridge.onMinimize) bridge.onMinimize(); });
+    backBtn.addEventListener("click", function (e) { e.stopPropagation(); if (bridge.onReturn) bridge.onReturn(); });
+    closeBtn.addEventListener("click", function (e) { e.stopPropagation(); if (bridge.onClose) bridge.onClose(); });
 
     function togglePlay() {
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (!v) return;
       if (v.paused) v.play().catch(function () {});
       else v.pause();
@@ -282,19 +279,19 @@
     clickSurface.addEventListener("click", function (e) { e.stopPropagation(); togglePlay(); });
     back10Btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (v) v.currentTime = Math.max(0, (v.currentTime || 0) - 10);
       showHud();
     });
     fwd10Btn.addEventListener("click", function (e) {
       e.stopPropagation();
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (v) v.currentTime = Math.min(v.duration || Infinity, (v.currentTime || 0) + 10);
       showHud();
     });
 
     function seekFromEvent(e) {
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (!v || !Number.isFinite(v.duration) || v.duration <= 0) return;
       var rect = timelineWrap.getBoundingClientRect();
       var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -307,21 +304,21 @@
 
     muteBtn.addEventListener("click", function (e) {
       e.stopPropagation();
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (!v) return;
       v.muted = !v.muted;
       if (!v.muted && v.volume === 0) v.volume = 0.8;
     });
     volSlider.addEventListener("input", function (e) {
       e.stopPropagation();
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (!v) return;
       v.volume = parseFloat(volSlider.value);
       v.muted = v.volume === 0;
     });
     ccBtn.addEventListener("click", function (e) {
       e.stopPropagation();
-      if (callbacks && callbacks.onToggleCaptions) callbacks.onToggleCaptions();
+      if (bridge.onToggleCaptions) bridge.onToggleCaptions();
     });
 
     var syncTimer = setInterval(function () {
@@ -329,7 +326,7 @@
         clearInterval(syncTimer);
         return;
       }
-      var v = getSourceVideo();
+      var v = getSrcVid();
       if (!v) return;
       playBtn.replaceChildren(v.paused ? playIcon : pauseIcon);
       muteBtn.replaceChildren((v.muted || v.volume === 0) ? volOffIcon : volOnIcon);
@@ -344,4 +341,7 @@
 
     showHud();
   };
+  if (window.__graceBridge) {
+    window.__mountGracePipHud(document, window.__graceBridge);
+  }
 })();

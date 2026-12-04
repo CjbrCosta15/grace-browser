@@ -1,6 +1,6 @@
 const fs = require("fs");
 const path = require("path");
-const { app, BrowserWindow, WebContents, screen } = require("electron");
+const { app, BrowserWindow, webContents, screen } = require("electron");
 
 const HUD_PATH = path.join(__dirname, "pip-hud.js");
 const BRIDGE_PATH = path.join(__dirname, "pip-bridge.js");
@@ -25,6 +25,7 @@ function getPipWindowOptions() {
       minHeight: 180,
       useContentSize: true,
       frame: false,
+      transparent: false,
       alwaysOnTop: true,
       skipTaskbar: false,
       resizable: true,
@@ -83,6 +84,14 @@ function bindSourceCommands(wc, getMainWindow, onReturnToTab) {
   });
 }
 
+function injectHudIntoChild(childWin) {
+  if (!childWin || childWin.isDestroyed() || !childWin.webContents || childWin.webContents.isDestroyed()) return;
+  try {
+    const hudCode = fs.readFileSync(HUD_PATH, "utf8");
+    childWin.webContents.executeJavaScript(hudCode, true).catch(function () {});
+  } catch (_) {}
+}
+
 function setupChildPipWindow(childWin, sourceWc) {
   if (!childWin || childWin.isDestroyed()) return;
   activePipWindow = childWin;
@@ -91,7 +100,15 @@ function setupChildPipWindow(childWin, sourceWc) {
     childWin.setMenuBarVisibility(false);
     childWin.setAlwaysOnTop(true, "floating");
     childWin.setAspectRatio(16 / 9);
+    if (childWin.webContents && !childWin.webContents.isDestroyed()) {
+      childWin.webContents.setBackgroundThrottling(false);
+    }
   } catch (_) {}
+
+  injectHudIntoChild(childWin);
+  setTimeout(function () { injectHudIntoChild(childWin); }, 120);
+  setTimeout(function () { injectHudIntoChild(childWin); }, 400);
+
   childWin.on("closed", function () {
     if (activePipWindow === childWin) {
       activePipWindow = null;
@@ -102,24 +119,19 @@ function setupChildPipWindow(childWin, sourceWc) {
   });
 }
 
-if (WebContents && WebContents.prototype && WebContents.prototype.setWindowOpenHandler) {
-  const origSetWindowOpenHandler = WebContents.prototype.setWindowOpenHandler;
-  WebContents.prototype.setWindowOpenHandler = function (handler) {
-    const wc = this;
-    wc.__graceWrappedOpenHandler = true;
-    const wrapped = function (details) {
-      if (isGracePipRequest(details)) {
-        return getPipWindowOptions();
-      }
-      return typeof handler === "function" ? handler(details) : { action: "allow" };
-    };
-    return origSetWindowOpenHandler.call(wc, wrapped);
-  };
-}
-
 function attachOpenInterceptor(wc) {
   if (!wc || wc.isDestroyed()) return;
-  if (!wc.__graceWrappedOpenHandler) {
+  if (!wc.__graceOpenHandlerPatched && typeof wc.setWindowOpenHandler === "function") {
+    wc.__graceOpenHandlerPatched = true;
+    const origSet = wc.setWindowOpenHandler.bind(wc);
+    wc.setWindowOpenHandler = function (handler) {
+      return origSet(function (details) {
+        if (isGracePipRequest(details)) {
+          return getPipWindowOptions();
+        }
+        return typeof handler === "function" ? handler(details) : { action: "allow" };
+      });
+    };
     wc.setWindowOpenHandler(function () { return { action: "allow" }; });
   }
   if (!wc.__graceChildListenerBound) {
@@ -135,6 +147,12 @@ function attachOpenInterceptor(wc) {
 app.on("web-contents-created", function (_ev, wc) {
   attachOpenInterceptor(wc);
 });
+
+try {
+  if (webContents && typeof webContents.getAllWebContents === "function") {
+    webContents.getAllWebContents().forEach(attachOpenInterceptor);
+  }
+} catch (_) {}
 
 async function launchStreamPip(targetView, getMainWindow, onReturnToTab) {
   if (!targetView || !targetView.webContents || targetView.webContents.isDestroyed()) {
@@ -152,8 +170,7 @@ async function launchStreamPip(targetView, getMainWindow, onReturnToTab) {
   }
 
   const bridgeCode = fs.readFileSync(BRIDGE_PATH, "utf8");
-  const hudCode = fs.readFileSync(HUD_PATH, "utf8");
-  const invoke = bridgeCode + "\n;window.__startGraceStreamPip(" + JSON.stringify(hudCode) + ");";
+  const invoke = bridgeCode + "\n;window.__startGraceStreamPip();";
   const res = await wc.executeJavaScript(invoke, true);
   return res || { ok: false, reason: "unknown" };
 }
