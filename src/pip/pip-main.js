@@ -29,6 +29,9 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
     };
     pipView._lastBounds = bounds;
     try {
+      if (typeof pipView.setAutoResize === 'function') {
+        pipView.setAutoResize({ width: false, height: false, horizontal: false, vertical: false });
+      }
       pipView.setBounds(bounds);
     } catch (_) {}
   }
@@ -60,12 +63,14 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
           });
           video.setAttribute('data-grace-pip-active', '1');
           video.controls = false;
+
           document.querySelectorAll('[data-grace-pip-anc]').forEach(el => el.removeAttribute('data-grace-pip-anc'));
           let anc = video.parentElement;
           while (anc && anc !== document.body && anc !== document.documentElement) {
             anc.setAttribute('data-grace-pip-anc', '1');
             anc = anc.parentElement;
           }
+
           let st = document.getElementById('__grace_pip_fill_style');
           if (!st) {
             st = document.createElement('style');
@@ -76,8 +81,21 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
             'html, body { overflow: hidden !important; background: #0E0D11 !important; margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; }',
             '[data-grace-pip-anc="1"] { transform: none !important; contain: none !important; filter: none !important; perspective: none !important; overflow: visible !important; }',
             'video[data-grace-pip-active="1"] { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: contain !important; background: #0E0D11 !important; z-index: 2147483647 !important; display: block !important; opacity: 1 !important; visibility: visible !important; }',
-            '#masthead-container, ytd-masthead, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-bezel, .ytp-pause-overlay, .ytp-ce-element, .ytp-paid-content-overlay { display: none !important; opacity: 0 !important; pointer-events: none !important; }'
+            '#masthead-container, ytd-masthead, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-bezel, .ytp-pause-overlay, .ytp-ce-element, .ytp-paid-content-overlay, .iv-branding, .annotation, .ytp-cards-button, .ytp-watermark { display: none !important; opacity: 0 !important; pointer-events: none !important; }'
           ].join(' ');
+
+          try {
+            const mp = document.getElementById('movie_player');
+            if (mp && typeof mp.getAvailableQualityLevels === 'function') {
+              const levels = mp.getAvailableQualityLevels() || [];
+              const best = levels.find(q => q !== 'auto') || levels[0];
+              if (best) {
+                if (typeof mp.setPlaybackQualityRange === 'function') mp.setPlaybackQualityRange(best, best);
+                if (typeof mp.setPlaybackQuality === 'function') mp.setPlaybackQuality(best);
+              }
+            }
+          } catch (_) {}
+
           if (!wasPaused && video.paused) video.play().catch(() => {});
           return true;
         })()`
@@ -95,6 +113,15 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
             delete v.dataset.gracePipStyle;
             delete v.dataset.gracePipControls;
           });
+          try {
+            const mp = document.getElementById('movie_player');
+            if (mp && typeof mp.getAvailableQualityLevels === 'function' && typeof mp.setPlaybackQualityRange === 'function') {
+              const levels = mp.getAvailableQualityLevels() || [];
+              const best = levels.find(q => q !== 'auto') || 'hd1080';
+              const lowest = levels.filter(q => q !== 'auto').pop() || 'tiny';
+              mp.setPlaybackQualityRange(lowest, best);
+            }
+          } catch (_) {}
           window.dispatchEvent(new Event('resize'));
           return true;
         })()`;
@@ -210,11 +237,12 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
 
     try { wc.setBackgroundThrottling(false); } catch (_) {}
 
+    // Proporcao exata 16:9 (460x259 video) + 32px topo + 68px controles = 460x359
     pipWindow = new BrowserWindow({
       width: 460,
-      height: 324,
-      minWidth: 340,
-      minHeight: 230,
+      height: 359,
+      minWidth: 360,
+      minHeight: 260,
       frame: false,
       alwaysOnTop: true,
       skipTaskbar: false,
@@ -231,16 +259,14 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
     });
 
     pipWindow.setAlwaysOnTop(true, 'floating');
-    pipWindow.loadFile(path.join(__dirname, 'pip.html'));
+    await pipWindow.loadFile(path.join(__dirname, 'pip.html'));
 
     pipWindow.contentView.addChildView(targetView);
     syncPipViewBounds();
+    setTimeout(syncPipViewBounds, 60);
+    setTimeout(syncPipViewBounds, 200);
     await setVideoFillMode(wc, true);
-
-    pipWindow.webContents.once('did-finish-load', () => {
-      syncPipViewBounds();
-      pollVideoState();
-    });
+    pollVideoState();
 
     pipWindow.on('resize', syncPipViewBounds);
     pipWindow.on('closed', () => {
@@ -252,7 +278,6 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
 
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(pollVideoState, 250);
-    setTimeout(pollVideoState, 120);
 
     return { ok: true, mode: 'entered' };
   }
