@@ -385,38 +385,7 @@
           const [moved] = tabs.splice(fromIdx, 1);
           tabs.splice(toIdx, 0, moved);
           draggedTabId = null;
-          const privAudioRow = document.getElementById("priv-audio-boost-row");
-    const privAudioPill = document.getElementById("priv-audio-boost-pill");
-    function updatePrivAudioPill(st) {
-      if (!privAudioPill || !st) return;
-      const pct = Math.round((st.gain || 1.0) * 100);
-      privAudioPill.textContent = pct + "%";
-      if (pct > 100) {
-        privAudioPill.style.background = "linear-gradient(135deg, #9333ea, #c084fc)";
-        privAudioPill.style.color = "#ffffff";
-        privAudioPill.style.boxShadow = "0 0 10px rgba(168, 85, 247, 0.55)";
-      } else {
-        privAudioPill.style.background = "rgba(168, 85, 247, 0.22)";
-        privAudioPill.style.color = "#e9d5ff";
-        privAudioPill.style.boxShadow = "none";
-      }
-    }
-    async function triggerPrivAudioBoostCycle() {
-      if (!api || !api.cycleAudioBoost) return;
-      const st = await api.cycleAudioBoost();
-      updatePrivAudioPill(st);
-    }
-    if (privAudioRow && api && api.cycleAudioBoost) {
-      privAudioRow.addEventListener("click", triggerPrivAudioBoostCycle);
-      if (api.getAudioBoost) api.getAudioBoost().then(updatePrivAudioPill).catch(() => {});
-    }
-    window.addEventListener("keydown", (ev) => {
-      if (ev.altKey && !ev.ctrlKey && !ev.shiftKey && (ev.key === "b" || ev.key === "B")) {
-        ev.preventDefault();
-        triggerPrivAudioBoostCycle();
-      }
-    });
-    renderTabs();
+          renderTabs();
         };
         const titleEl = document.createElement("span");
         titleEl.className = "priv-tab-title";
