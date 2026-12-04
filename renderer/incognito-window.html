@@ -385,6 +385,30 @@
           const [moved] = tabs.splice(fromIdx, 1);
           tabs.splice(toIdx, 0, moved);
           draggedTabId = null;
+          const privAudioRow = document.getElementById("priv-audio-boost-row");
+    const privAudioPill = document.getElementById("priv-audio-boost-pill");
+    function updatePrivAudioPill(st) {
+      if (!privAudioPill || !st) return;
+      const pct = Math.round((st.gain || 1.0) * 100);
+      privAudioPill.textContent = pct + "%";
+      if (pct > 100) {
+        privAudioPill.style.background = "linear-gradient(135deg, #9333ea, #c084fc)";
+        privAudioPill.style.color = "#ffffff";
+        privAudioPill.style.boxShadow = "0 0 10px rgba(168, 85, 247, 0.55)";
+      } else {
+        privAudioPill.style.background = "rgba(168, 85, 247, 0.22)";
+        privAudioPill.style.color = "#e9d5ff";
+        privAudioPill.style.boxShadow = "none";
+      }
+    }
+    async function triggerPrivAudioBoostCycle() {
+      if (!api || !api.cycleAudioBoost) return;
+      const st = await api.cycleAudioBoost();
+      updatePrivAudioPill(st);
+    }
+    if (privAudioRow && api && api.cycleAudioBoost) {
+      privAudioRow.addEventListener("click", triggerPrivAudioBoostCycle);
+      if (api.getAudioBoost) api.getAudioBoost().then(updatePrivAudioPill).catch(() => {});
     }
     window.addEventListener("keydown", (ev) => {
       if (ev.altKey && !ev.ctrlKey && !ev.shiftKey && (ev.key === "b" || ev.key === "B")) {
@@ -805,52 +829,54 @@
       }
       createTab((typeof INIT_URL === "string" && INIT_URL) ? INIT_URL : "");
     })();
-const drawer = document.getElementById("priv-neuro-drawer");
-    function updatePrivAudioPill(st) {
-      const pill = document.getElementById("priv-audio-boost-pill");
-      if (!pill || !st) return;
-      const pct = Math.round((st.gain || 1.0) * 100);
-      pill.textContent = pct + "%";
-      if (pct > 100) {
-        pill.style.background = "linear-gradient(135deg, #9333ea, #c084fc)";
-        pill.style.color = "#ffffff";
-        pill.style.boxShadow = "0 0 10px rgba(168, 85, 247, 0.55)";
-      } else {
-        pill.style.background = "rgba(168, 85, 247, 0.22)";
-        pill.style.color = "#e9d5ff";
-        pill.style.boxShadow = "none";
+    (function initPrivAudioBoostUi() {
+      const drawerEl = document.getElementById("priv-neuro-drawer");
+      function updatePrivAudioPill(st) {
+        const pill = document.getElementById("priv-audio-boost-pill");
+        if (!pill || !st) return;
+        const pct = Math.round((st.gain || 1.0) * 100);
+        pill.textContent = pct + "%";
+        if (pct > 100) {
+          pill.style.background = "linear-gradient(135deg, #9333ea, #c084fc)";
+          pill.style.color = "#ffffff";
+          pill.style.boxShadow = "0 0 10px rgba(168, 85, 247, 0.55)";
+        } else {
+          pill.style.background = "rgba(168, 85, 247, 0.22)";
+          pill.style.color = "#e9d5ff";
+          pill.style.boxShadow = "none";
+        }
       }
-    }
-    async function triggerPrivAudioBoostCycle() {
-      if (!api || !api.cycleAudioBoost) return;
-      try {
-        const st = await api.cycleAudioBoost();
-        updatePrivAudioPill(st);
-      } catch (err) {
-        console.error("[Grace Private Audio Boost]", err);
+      async function cycleBoost() {
+        if (!api || !api.cycleAudioBoost) return;
+        try {
+          const st = await api.cycleAudioBoost();
+          updatePrivAudioPill(st);
+        } catch (err) {
+          console.error("[Grace Private Audio Boost]", err);
+        }
       }
-    }
-    if (drawer) {
-      drawer.addEventListener("click", (ev) => {
-        if (ev.target && ev.target.closest("#priv-audio-boost-row")) {
+      if (drawerEl) {
+        drawerEl.addEventListener("click", (ev) => {
+          if (ev.target && ev.target.closest("#priv-audio-boost-row")) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            cycleBoost();
+          }
+        });
+      }
+      if (api && api.getAudioBoost) {
+        api.getAudioBoost().then(updatePrivAudioPill).catch(() => {});
+      }
+      if (api && api.onAudioBoostChanged) {
+        api.onAudioBoostChanged(updatePrivAudioPill);
+      }
+      window.addEventListener("keydown", (ev) => {
+        if (ev.altKey && !ev.ctrlKey && !ev.shiftKey && (ev.key === "b" || ev.key === "B")) {
           ev.preventDefault();
-          ev.stopPropagation();
-          triggerPrivAudioBoostCycle();
+          cycleBoost();
         }
       });
-    }
-    if (api && api.getAudioBoost) {
-      api.getAudioBoost().then(updatePrivAudioPill).catch(() => {});
-    }
-    if (api && api.onAudioBoostChanged) {
-      api.onAudioBoostChanged(updatePrivAudioPill);
-    }
-    window.addEventListener("keydown", (ev) => {
-      if (ev.altKey && !ev.ctrlKey && !ev.shiftKey && (ev.key === "b" || ev.key === "B")) {
-        ev.preventDefault();
-        triggerPrivAudioBoostCycle();
-      }
-    });
+    })();
   </script>
 </body>
 </html>
