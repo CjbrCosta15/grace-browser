@@ -2447,5 +2447,31 @@ window.addEventListener('unhandledrejection', function (ev) {
 })();
 </script>
 <!-- GRACE_ABOUT_CLICK_V1_END -->
+
+  <div id="gracePipPlaceholder" style="display:none;position:fixed;inset:84px 0 0 0;align-items:center;justify-content:center;background:#121116;color:#F5F2EB;font-family:'Segoe UI',sans-serif;z-index:5;">
+    <div style="padding:24px 30px;border-radius:14px;background:#1A1822;border:1px solid #2F2B3E;text-align:center;max-width:420px;box-shadow:0 12px 32px rgba(0,0,0,0.45);">
+      <div style="font-size:15px;font-weight:600;margin-bottom:8px;">Esta guia est&aacute; sendo reproduzida em Picture-in-Picture</div>
+      <div style="font-size:12.5px;color:#A6A0B8;margin-bottom:18px;">O v&iacute;deo continua flutuando em 1080p / 60 FPS na GPU enquanto voc&ecirc; navega em outras abas.</div>
+      <button id="gracePipReturnBtn" style="background:#6D28D9;color:#F5F2EB;border:1px solid #8B5CF6;border-radius:8px;padding:9px 18px;font-size:12.5px;font-weight:600;cursor:pointer;">Trazer v&iacute;deo de volta para esta guia</button>
+    </div>
+  </div>
+  <script>
+    (function() {
+      const el = document.getElementById('gracePipPlaceholder');
+      const btn = document.getElementById('gracePipReturnBtn');
+      if (btn) {
+        btn.addEventListener('click', () => {
+          if (window.grace && typeof window.grace.togglePip === 'function') {
+            window.grace.togglePip();
+          }
+        });
+      }
+      window.addEventListener('grace:pip-status', (ev) => {
+        if (!el) return;
+        const active = Boolean(ev && ev.detail && ev.detail.active);
+        el.style.display = active ? 'flex' : 'none';
+      });
+    })();
+  </script>
 </body>
 </html>

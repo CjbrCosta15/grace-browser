@@ -1,4 +1,4 @@
-const { BrowserWindow, ipcMain } = require('electron');
+const { BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 
 const TOP_BAR_H = 32;
@@ -237,12 +237,20 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
 
     try { wc.setBackgroundThrottling(false); } catch (_) {}
 
-    // Proporcao exata 16:9 (460x259 video) + 32px topo + 68px controles = 460x359
+    const wa = screen.getPrimaryDisplay().workArea;
+    const winW = 460;
+    const winH = 359;
+    const winX = Math.max(wa.x + 16, wa.x + wa.width - winW - 24);
+    const winY = Math.max(wa.y + 16, wa.y + wa.height - winH - 24);
+
     pipWindow = new BrowserWindow({
-      width: 460,
-      height: 359,
+      x: winX,
+      y: winY,
+      width: winW,
+      height: winH,
       minWidth: 360,
-      minHeight: 260,
+      minHeight: 270,
+      useContentSize: true,
       frame: false,
       alwaysOnTop: true,
       skipTaskbar: false,
