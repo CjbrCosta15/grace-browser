@@ -492,7 +492,7 @@ app.whenReady().then(() => {
     if (!prevPreloads.includes(pipTabPreload) && incogSes.setPreloads) {
       incogSes.setPreloads([...prevPreloads, pipTabPreload]);
     }
-    /* GRACE_PRIVATE_AUDIO_BOOST_V2 */
+    /* GRACE_PRIVATE_AUDIO_BOOST_V3 */
     let privAudioBoostLevel = 0;
     const PRIV_AUDIO_GAINS = [1.0, 1.5, 2.0, 2.5];
     function getPrivAudioBoostScript(gainValue) {
@@ -548,17 +548,21 @@ app.whenReady().then(() => {
     }
     function applyPrivAudioBoostToAll() {
       const gain = PRIV_AUDIO_GAINS[privAudioBoostLevel];
+      const payload = { level: privAudioBoostLevel, gain };
       const script = getPrivAudioBoostScript(gain);
       for (const wc of webContents.getAllWebContents()) {
         if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') continue;
         try { wc.executeJavaScript(script, true).catch(() => {}); } catch {}
       }
+      if (privWin && !privWin.isDestroyed() && privWin.webContents && !privWin.webContents.isDestroyed()) {
+        try { privWin.webContents.send('priv-audio-boost-changed', payload); } catch {}
+      }
+      return payload;
     }
     try { ipcMain.removeHandler('priv-cycle-audio-boost'); } catch {}
     ipcMain.handle('priv-cycle-audio-boost', () => {
       privAudioBoostLevel = (privAudioBoostLevel + 1) % 4;
-      applyPrivAudioBoostToAll();
-      return { level: privAudioBoostLevel, gain: PRIV_AUDIO_GAINS[privAudioBoostLevel] };
+      return applyPrivAudioBoostToAll();
     });
     try { ipcMain.removeHandler('priv-get-audio-boost'); } catch {}
     ipcMain.handle('priv-get-audio-boost', () => ({

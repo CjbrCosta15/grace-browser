@@ -6,6 +6,11 @@ contextBridge.exposeInMainWorld('gracePrivateAPI', {
   closeWindow: () => ipcRenderer.invoke('priv-close-window'),
   cycleAudioBoost: () => ipcRenderer.invoke('priv-cycle-audio-boost'),
   getAudioBoost: () => ipcRenderer.invoke('priv-get-audio-boost'),
+  onAudioBoostChanged: (cb) => {
+    const fn = (_e, st) => { if (typeof cb === 'function') cb(st); };
+    ipcRenderer.on('priv-audio-boost-changed', fn);
+    return () => ipcRenderer.removeListener('priv-audio-boost-changed', fn);
+  },
   getPipStatus: () => ipcRenderer.invoke('priv-pip-status'),
   closePip: () => ipcRenderer.invoke('priv-pip-close'),
   togglePipForWc: (wcId) => ipcRenderer.invoke('priv-pip-toggle-wc', wcId),
