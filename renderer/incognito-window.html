@@ -319,7 +319,7 @@
       </div>
       <div class="pdr-card" style="margin-top:8px;">
         <div class="pdr-row" id="priv-audio-boost-row" style="cursor:pointer;">
-          <div>Amplificador de ?udio<small>Ganho est?reo limpo (at? 250%)</small></div>
+          <div>Amplificador de &Aacute;udio<small>Ganho est&eacute;reo limpo (at&eacute; 250%) &middot; Alt+B</small></div>
           <span class="pdr-pill" id="priv-audio-boost-pill" style="background:rgba(168,85,247,0.22);color:#e9d5ff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">100%</span>
         </div>
       </div>
@@ -391,15 +391,31 @@
       if (!privAudioPill || !st) return;
       const pct = Math.round((st.gain || 1.0) * 100);
       privAudioPill.textContent = pct + "%";
-      privAudioPill.style.background = pct > 100 ? "rgba(168, 85, 247, 0.55)" : "rgba(168, 85, 247, 0.22)";
+      if (pct > 100) {
+        privAudioPill.style.background = "linear-gradient(135deg, #9333ea, #c084fc)";
+        privAudioPill.style.color = "#ffffff";
+        privAudioPill.style.boxShadow = "0 0 10px rgba(168, 85, 247, 0.55)";
+      } else {
+        privAudioPill.style.background = "rgba(168, 85, 247, 0.22)";
+        privAudioPill.style.color = "#e9d5ff";
+        privAudioPill.style.boxShadow = "none";
+      }
+    }
+    async function triggerPrivAudioBoostCycle() {
+      if (!api || !api.cycleAudioBoost) return;
+      const st = await api.cycleAudioBoost();
+      updatePrivAudioPill(st);
     }
     if (privAudioRow && api && api.cycleAudioBoost) {
-      privAudioRow.addEventListener("click", async () => {
-        const st = await api.cycleAudioBoost();
-        updatePrivAudioPill(st);
-      });
+      privAudioRow.addEventListener("click", triggerPrivAudioBoostCycle);
       if (api.getAudioBoost) api.getAudioBoost().then(updatePrivAudioPill).catch(() => {});
     }
+    window.addEventListener("keydown", (ev) => {
+      if (ev.altKey && !ev.ctrlKey && !ev.shiftKey && (ev.key === "b" || ev.key === "B")) {
+        ev.preventDefault();
+        triggerPrivAudioBoostCycle();
+      }
+    });
     renderTabs();
         };
         const titleEl = document.createElement("span");

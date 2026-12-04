@@ -492,36 +492,56 @@ app.whenReady().then(() => {
     if (!prevPreloads.includes(pipTabPreload) && incogSes.setPreloads) {
       incogSes.setPreloads([...prevPreloads, pipTabPreload]);
     }
-    /* GRACE_PRIVATE_AUDIO_BOOST_V1 */
+    /* GRACE_PRIVATE_AUDIO_BOOST_V2 */
     let privAudioBoostLevel = 0;
     const PRIV_AUDIO_GAINS = [1.0, 1.5, 2.0, 2.5];
     function getPrivAudioBoostScript(gainValue) {
       return `(function(){
-        var GAIN=${gainValue};
-        window.__graceAudioBoostLevel=GAIN;
-        var els=document.querySelectorAll('video,audio');
-        for(var i=0;i<els.length;i++){
-          var el=els[i];
-          if(el._graceGainNode){
-            el._graceGainNode.gain.value=GAIN;
-            el.dataset.graceBoosted=GAIN>1?'1':'0';
-            continue;
+        var GAIN = ${gainValue};
+        window.__graceAudioBoostLevel = GAIN;
+        function applyGainToMedia(el) {
+          if (!el) return;
+          if (el._graceGainNode) {
+            el._graceGainNode.gain.value = GAIN;
+            if (window.__graceAudioCtx && window.__graceAudioCtx.state === 'suspended') {
+              window.__graceAudioCtx.resume().catch(function(){});
+            }
+            el.dataset.graceBoosted = GAIN > 1 ? '1' : '0';
+            return;
           }
-          try{
-            el.volume=1.0;el.muted=false;
-            if(GAIN<=1.0){el.dataset.graceBoosted='0';continue;}
-            var ctx=window.__graceAudioCtx||(window.__graceAudioCtx=new(window.AudioContext||window.webkitAudioContext)());
-            if(ctx.state==='suspended')ctx.resume();
-            var src=ctx.createMediaElementSource(el);
-            var gain=ctx.createGain();
-            gain.gain.value=GAIN;
-            gain.channelCount=2;
+          if (GAIN <= 1.0) {
+            el.dataset.graceBoosted = '0';
+            return;
+          }
+          try {
+            el.volume = 1.0;
+            el.muted = false;
+            var AudioCtx = window.AudioContext || window.webkitAudioContext;
+            var ctx = window.__graceAudioCtx || (window.__graceAudioCtx = new AudioCtx());
+            if (ctx.state === 'suspended') ctx.resume().catch(function(){});
+            var src = ctx.createMediaElementSource(el);
+            var gain = ctx.createGain();
+            gain.gain.value = GAIN;
+            gain.channelCount = 2;
             src.connect(gain);
             gain.connect(ctx.destination);
-            el._graceGainNode=gain;
-            el.dataset.graceBoosted='1';
-          }catch(e){
-            try{el.volume=Math.min(GAIN,1.0);}catch(e2){}
+            el._graceGainNode = gain;
+            el.dataset.graceBoosted = '1';
+          } catch (e) {
+            try { el.volume = Math.min(GAIN, 1.0); } catch (_) {}
+          }
+        }
+        document.querySelectorAll('video,audio').forEach(applyGainToMedia);
+        if (!window.__graceAudioObserverInstalled) {
+          window.__graceAudioObserverInstalled = true;
+          var obs = new MutationObserver(function() {
+            var g = window.__graceAudioBoostLevel || 1.0;
+            if (g > 1.0) {
+              document.querySelectorAll('video,audio').forEach(applyGainToMedia);
+            }
+          });
+          if (document.documentElement) {
+            obs.observe(document.documentElement, { childList: true, subtree: true });
           }
         }
       })()`;
@@ -549,6 +569,12 @@ app.whenReady().then(() => {
       if (createdWc && createdWc.getType && createdWc.getType() === 'webview') {
         createdWc.on('did-finish-load', () => {
           if (privAudioBoostLevel > 0) applyPrivAudioBoostToAll();
+        });
+        createdWc.on('before-input-event', (_e, input) => {
+          if (input.type === 'keyDown' && input.alt && !input.control && !input.shift && (input.key === 'b' || input.key === 'B')) {
+            privAudioBoostLevel = (privAudioBoostLevel + 1) % 4;
+            applyPrivAudioBoostToAll();
+          }
         });
       }
     });
