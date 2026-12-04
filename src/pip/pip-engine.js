@@ -116,6 +116,9 @@ function setupChildPipWindow(childWin, sourceWc) {
     if (sourceWc && !sourceWc.isDestroyed()) {
       sourceWc.executeJavaScript("if (window.__gracePipCleanup) window.__gracePipCleanup();").catch(function () {});
     }
+    if (typeof global.__graceOnPipClosed === "function") {
+      setTimeout(function () { global.__graceOnPipClosed(sourceWc); }, 60);
+    }
   });
 }
 

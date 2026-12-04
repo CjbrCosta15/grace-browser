@@ -4,7 +4,9 @@ if (process.argv.includes('--grace-private-only')) {
 } else {
 const { app: __graceApp } = require('electron');
 __graceApp.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
-__graceApp.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+__graceApp.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion,MediaRouter,DialMediaRouteProvider');
+__graceApp.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+__graceApp.commandLine.appendSwitch('disable-renderer-backgrounding');
 const { app, BrowserWindow, WebContentsView, ipcMain, globalShortcut, session, dialog, Menu, MenuItem, clipboard, nativeImage, safeStorage, shell, nativeTheme } = require('electron');
 const __graceIsPrivateChild = process.argv.includes('--grace-private-only');
 const path = require('path');
@@ -1011,23 +1013,54 @@ function syncTabThrottling() {
 }
 global.__graceSyncTabThrottling = syncTabThrottling;
 
+function isViewKeepingAliveForPip(v) {
+  if (!v || !v.webContents || v.webContents.isDestroyed()) return false;
+  const pipCtrl = global.__gracePipCtrl;
+  return Boolean(pipCtrl && typeof pipCtrl.isPipOpenFor === 'function' && pipCtrl.isPipOpenFor(v.webContents));
+}
+
+global.__graceOnPipClosed = function (closedWc) {
+  if (!mainWindow || mainWindow.isDestroyed() || typeof views === 'undefined' || !views) return;
+  const activeTab = state.tabs.find(t => t.active);
+  const children = mainWindow.contentView.children || [];
+  for (const [tabId, v] of views.entries()) {
+    if (!v || !v.webContents || v.webContents.isDestroyed()) continue;
+    const isTarget = !closedWc || v.webContents === closedWc;
+    const isActive = Boolean(activeTab && activeTab.id === tabId);
+    if (isTarget && !isActive && children.includes(v)) {
+      try { mainWindow.contentView.removeChildView(v); } catch {}
+    }
+  }
+  if (typeof syncTabThrottling === 'function') syncTabThrottling();
+};
+
 function switchToTab(id) {
   const view = views.get(id);
   if (!view || !mainWindow || mainWindow.isDestroyed()) return;
   state.tabs.forEach(t => t.active = (t.id === id));
   const children = mainWindow.contentView.children || [];
   for (const [, v] of views) {
-    if (v !== view && children.includes(v)) {
+    if (v !== view && children.includes(v) && !isViewKeepingAliveForPip(v)) {
       try { mainWindow.contentView.removeChildView(v); } catch {}
     }
   }
-  const isInPip = Boolean(global.__gracePipCtrl && typeof global.__gracePipCtrl.isPipOpenFor === 'function' && global.__gracePipCtrl.isPipOpenFor(view.webContents));
-  if (!isInPip && !children.includes(view)) {
-    mainWindow.contentView.addChildView(view);
+  const updatedChildren = mainWindow.contentView.children || [];
+  if (!updatedChildren.includes(view) || updatedChildren[updatedChildren.length - 1] !== view) {
+    try { mainWindow.contentView.addChildView(view); } catch {}
   }
   global.__graceActiveView = view;
   view._lastBounds = null;
   updateAllViewBounds();
+  try {
+    const activeBounds = view.getBounds();
+    if (activeBounds && activeBounds.width > 0 && activeBounds.height > 0) {
+      for (const [, v] of views) {
+        if (v !== view && isViewKeepingAliveForPip(v)) {
+          try { v.setBounds(activeBounds); } catch {}
+        }
+      }
+    }
+  } catch {}
   syncTabThrottling();
   saveState(state);
   broadcastState();
@@ -1683,7 +1716,7 @@ app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 
 // === HARDENING: Zero portas abertas desnecessárias em produção ===
 // Desativa MediaRouter/DialMediaRouteProvider para evitar portas UDP (Chromecast discovery)
-app.commandLine.appendSwitch('disable-features', 'MediaRouter,DialMediaRouteProvider');
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion,MediaRouter,DialMediaRouteProvider');
 // NOTA: removeSwitch('remote-debugging-port') removido pois conflita com Playwright E2E tests
 // Em produção, o Electron não expõe debugging port por padrão (apenas se --inspect for passado)
 
