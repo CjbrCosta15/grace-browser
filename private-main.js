@@ -234,6 +234,79 @@ app.on('web-contents-created', (_ev, wc) => {
   bindShortcuts(wc);
   if (wc.getType && wc.getType() === 'webview') {
     wc.setUserAgent(CHROME_UA);
+    if (!wc.__gracePrivCtxBound) {
+      wc.__gracePrivCtxBound = true;
+      wc.on('context-menu', async (_event, params) => {
+        const { Menu } = require('electron');
+        const template = [];
+        let hasVideo = params.mediaType === 'video';
+        if (!hasVideo) {
+          try {
+            hasVideo = await wc.executeJavaScript(
+              '(function(){var els=document.elementsFromPoint(' + Math.round(params.x) + ',' + Math.round(params.y) + ');return els.some(function(el){return el.tagName==="VIDEO"||Boolean(el.closest&&el.closest("#movie_player,.html5-video-player"));});})()',
+              true
+            );
+          } catch {}
+        }
+        if (hasVideo) {
+          template.push({
+            label: '\uD83D\uDCFA Picture-in-picture',
+            click: async () => {
+              const ctrl = global.__gracePipCtrl;
+              if (!ctrl || wc.isDestroyed()) return;
+              if (typeof ctrl.isPipOpenFor === 'function' && ctrl.isPipOpenFor(wc)) {
+                ctrl.closePip(false);
+              } else if (typeof ctrl.openPipForView === 'function') {
+                await ctrl.openPipForView({ webContents: wc });
+              }
+            }
+          });
+          template.push({
+            label: '\uD83D\uDD01 Repetir',
+            type: 'checkbox',
+            checked: false,
+            click: async () => {
+              try { await wc.executeJavaScript('(function(){var v=document.querySelector("video");if(v)v.loop=!v.loop;})()', true); } catch {}
+            }
+          });
+          template.push({
+            label: '\uD83C\uDF9B\uFE0F Mostrar todos os controles',
+            click: async () => {
+              try { await wc.executeJavaScript('(function(){document.querySelectorAll("video").forEach(function(v){v.controls=true;});})()', true); } catch {}
+            }
+          });
+          template.push({ type: 'separator' });
+        }
+        if (params.linkURL) {
+          template.push({
+            label: 'Abrir link em nova guia privada',
+            click: () => { if (privWin && !privWin.isDestroyed()) privWin.webContents.send('priv-open-tab-url', params.linkURL); }
+          });
+          template.push({
+            label: 'Copiar endere\u00e7o do link',
+            click: () => { require('electron').clipboard.writeText(params.linkURL); }
+          });
+          template.push({ type: 'separator' });
+        }
+        if (params.selectionText) {
+          template.push({ role: 'copy', label: 'Copiar' });
+          template.push({ type: 'separator' });
+        }
+        if (params.isEditable) {
+          template.push({ role: 'cut', label: 'Recortar' });
+          template.push({ role: 'copy', label: 'Copiar' });
+          template.push({ role: 'paste', label: 'Colar' });
+          template.push({ type: 'separator' });
+        }
+        template.push({ label: 'Voltar', enabled: wc.navigationHistory ? wc.navigationHistory.canGoBack() : wc.canGoBack(), click: () => wc.goBack() });
+        template.push({ label: 'Avan\u00e7ar', enabled: wc.navigationHistory ? wc.navigationHistory.canGoForward() : wc.canGoForward(), click: () => wc.goForward() });
+        template.push({ label: 'Recarregar', click: () => wc.reload() });
+        template.push({ type: 'separator' });
+        template.push({ label: 'Inspecionar elemento', click: () => wc.inspectElement(params.x, params.y) });
+        const menu = Menu.buildFromTemplate(template);
+        if (privWin && !privWin.isDestroyed()) menu.popup({ window: privWin });
+      });
+    }
     wc.setWindowOpenHandler(({ url }) => {
       if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
         if (privWin && !privWin.isDestroyed()) privWin.webContents.send('priv-open-tab-url', url);

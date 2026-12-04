@@ -282,6 +282,88 @@ contextBridge.exposeInMainWorld('ninja', {
       window.postMessage({ __gracePipToken: TOKEN, channel: 'grace-pip:request-close' }, '*');
     };
   }
+
+  /* GRACE_YT_CTX_PIP_ITEM_V1 */
+  function injectGracePipIntoYouTubeMenu(menuEl) {
+    if (!menuEl || menuEl.querySelector('.grace-ytp-pip-item')) return;
+    const panel = menuEl.classList.contains('ytp-panel-menu') ? menuEl : menuEl.querySelector('.ytp-panel-menu');
+    if (!panel) return;
+    const items = Array.from(panel.querySelectorAll('.ytp-menuitem'));
+    const isPlayerMenu = items.some(it => /miniplayer|loop|estat|stats|nerd|url/i.test(it.textContent || ''));
+    if (!isPlayerMenu) return;
+
+    const row = document.createElement('div');
+    row.className = 'ytp-menuitem grace-ytp-pip-item';
+    row.setAttribute('role', 'menuitem');
+    row.setAttribute('tabindex', '0');
+
+    const iconWrap = document.createElement('div');
+    iconWrap.className = 'ytp-menuitem-icon';
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('height', '24');
+    svg.setAttribute('width', '24');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    const pathEl = document.createElementNS(svgNS, 'path');
+    pathEl.setAttribute('fill', '#ffffff');
+    pathEl.setAttribute('d', 'M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z');
+    svg.appendChild(pathEl);
+    iconWrap.appendChild(svg);
+
+    const label = document.createElement('div');
+    label.className = 'ytp-menuitem-label';
+    label.textContent = 'Picture-in-Picture';
+
+    const content = document.createElement('div');
+    content.className = 'ytp-menuitem-content';
+
+    row.appendChild(iconWrap);
+    row.appendChild(label);
+    row.appendChild(content);
+
+    row.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      const popup = row.closest('.ytp-contextmenu');
+      if (popup) popup.style.display = 'none';
+      const v = document.querySelector('#movie_player video') || document.querySelector('video');
+      if (v && typeof v.requestPictureInPicture === 'function') {
+        v.requestPictureInPicture().catch(function () {});
+      } else {
+        window.postMessage({ __gracePipToken: TOKEN, channel: 'grace-pip:request-open' }, '*');
+      }
+    }, true);
+
+    const miniItem = items.find(it => /miniplayer/i.test(it.textContent || ''));
+    if (miniItem && miniItem.nextSibling) {
+      panel.insertBefore(row, miniItem.nextSibling);
+    } else {
+      panel.appendChild(row);
+    }
+  }
+
+  const ytCtxObserver = new MutationObserver(function (mutations) {
+    for (const m of mutations) {
+      for (const node of m.addedNodes) {
+        if (!(node instanceof HTMLElement)) continue;
+        if (node.classList.contains('ytp-contextmenu') || node.classList.contains('ytp-panel-menu')) {
+          injectGracePipIntoYouTubeMenu(node);
+        } else if (node.querySelector) {
+          const found = node.querySelector('.ytp-contextmenu');
+          if (found) injectGracePipIntoYouTubeMenu(found);
+        }
+      }
+      if (m.type === 'attributes' && m.target instanceof HTMLElement && m.target.classList.contains('ytp-contextmenu')) {
+        injectGracePipIntoYouTubeMenu(m.target);
+      }
+    }
+  });
+  const startObserver = () => {
+    if (!document.documentElement) return;
+    ytCtxObserver.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+  };
+  if (document.documentElement) startObserver();
+  else window.addEventListener('DOMContentLoaded', startObserver, { once: true });
 }).toString() + ")(" + JSON.stringify(_pipToken) + ");";
       _pipFrame.executeJavaScript(bridgeScript, true).catch(() => {});
     }

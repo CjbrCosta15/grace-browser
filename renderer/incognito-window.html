@@ -490,7 +490,7 @@
       const wv = document.createElement("webview");
       wv.className = "priv-wv";
       wv.setAttribute("partition", PARTITION);
-      wv.setAttribute("allowpopups", "false");
+      wv.setAttribute("allowpopups", "true");
       wv.src = targetUrl;
 
       const tab = { id, url: targetUrl, title: "Guia Privada", wv };

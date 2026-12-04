@@ -7,8 +7,14 @@ contextBridge.exposeInMainWorld('gracePrivateAPI', {
   getPipStatus: () => ipcRenderer.invoke('priv-pip-status'),
   closePip: () => ipcRenderer.invoke('priv-pip-close'),
   togglePipForWc: (wcId) => ipcRenderer.invoke('priv-pip-toggle-wc', wcId),
+  syncThrottling: (wcId) => ipcRenderer.invoke('priv-sync-throttling', wcId),
+  onPipStateChanged: (cb) => {
+    const fn = (_e, st) => { if (typeof cb === 'function') cb(st); };
+    ipcRenderer.on('priv-pip-state-changed', fn);
+    return () => ipcRenderer.removeListener('priv-pip-state-changed', fn);
+  },
   onPipReturnTab: (cb) => {
-    const fn = () => { if (typeof cb === 'function') cb(); };
+    const fn = (_e, targetWcId) => { if (typeof cb === 'function') cb(targetWcId); };
     ipcRenderer.on('priv-pip-return-tab', fn);
     return () => ipcRenderer.removeListener('priv-pip-return-tab', fn);
   },
