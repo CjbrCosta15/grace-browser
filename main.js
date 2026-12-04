@@ -579,7 +579,7 @@ function updateAllViewBounds() {
   }
   const activeView = global.__graceActiveView;
   if (activeView && activeView.webContents && !activeView.webContents.isDestroyed()) {
-    const nb = rect;
+    /* GRACE_PIP_ANTI_OCCLUSION_1PX */ const nb = (pipActive && pipCtrl && !pipCtrl.isPipOpenFor(activeView.webContents)) ? { x: rect.x, y: rect.y, width: Math.max(200, rect.width - 1), height: rect.height } : rect;
     const lb = activeView._lastBounds;
     if (!lb || lb.x !== nb.x || lb.y !== nb.y || lb.width !== nb.width || lb.height !== nb.height) {
       activeView._lastBounds = nb;
