@@ -1,8 +1,8 @@
 const { BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 
-const TOP_BAR_H = 28;
-const CONTROLS_H = 0;
+const TOP_BAR_H = 32;
+const CONTROLS_H = 68;
 
 let pipWindow = null;
 let pipView = null;
@@ -73,6 +73,14 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
           video.setAttribute('data-grace-pip-active', '1');
           video.controls = false;
 
+          document.addEventListener('enterpictureinpicture', (e) => {
+            try { e.preventDefault(); } catch (_) {}
+            if (document.pictureInPictureElement && document.exitPictureInPicture) {
+              document.exitPictureInPicture().catch(() => {});
+            }
+          }, true);
+  
+
           document.querySelectorAll('[data-grace-pip-anc]').forEach(el => el.removeAttribute('data-grace-pip-anc'));
           let anc = video.parentElement;
           while (anc && anc !== document.body && anc !== document.documentElement) {
@@ -89,7 +97,7 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
           st.textContent = [
             'html, body { overflow: hidden !important; background: #0E0D11 !important; margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; }',
             '[data-grace-pip-anc="1"] { transform: none !important; contain: none !important; filter: none !important; perspective: none !important; overflow: visible !important; }',
-            'video[data-grace-pip-active="1"] { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: cover !important; background: #0E0D11 !important; z-index: 2147483647 !important; display: block !important; opacity: 1 !important; visibility: visible !important; }',
+            'video[data-grace-pip-active="1"] { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: contain !important; background: #0E0D11 !important; z-index: 2147483647 !important; display: block !important; opacity: 1 !important; visibility: visible !important; }',
             '#masthead-container, ytd-masthead, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-bezel, .ytp-pause-overlay, .ytp-ce-element, .ytp-paid-content-overlay, .iv-branding, .annotation, .ytp-cards-button, .ytp-watermark { display: none !important; opacity: 0 !important; pointer-events: none !important; }'
           ].join(' ');
 
@@ -248,7 +256,7 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
 
     const wa = screen.getPrimaryDisplay().workArea;
     const winW = 460;
-    const winH = 287;
+    const winH = 359;
     const winX = Math.max(wa.x + 16, wa.x + wa.width - winW - 24);
     const winY = Math.max(wa.y + 16, wa.y + wa.height - winH - 24);
 
