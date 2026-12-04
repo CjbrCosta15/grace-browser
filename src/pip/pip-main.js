@@ -30,7 +30,12 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
       return;
     }
     const [cw, ch] = pipWindow.getContentSize();
-    const bounds = { x: 0, y: 0, width: Math.max(240, cw), height: Math.max(135, ch) };
+    const bounds = {
+      x: 0,
+      y: 0,
+      width: Math.max(240, cw),
+      height: Math.max(135, ch)
+    };
     pipView._lastBounds = bounds;
     try {
       if (typeof pipView.setAutoResize === 'function') {
@@ -391,89 +396,4 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
 module.exports = { registerPipIpc };
 
 
-// === GRACE BRAVE-STYLE PIP HUD AUTO-HOOK ===
-(function () {
-  try {
-    const { app, BrowserWindow } = require("electron");
-    const hudFile = path.join(__dirname, "pip-hud.js");
-    function attachHudToWebContents(wc, win) {
-      if (!wc || wc.isDestroyed()) return;
-      try { wc.setBackgroundThrottling(false); } catch (_) {}
-      const inject = function () {
-        if (!wc || wc.isDestroyed()) return;
-        if (!win || win.isDestroyed()) return;
-        const b = win.getBounds();
-        if (b.width > 960) return;
-        try {
-          const code = fs.readFileSync(hudFile, "utf8");
-          wc.executeJavaScript(code).catch(function () {});
-        } catch (_) {}
-      };
-      if (!wc.__graceBraveHudAttached) {
-        wc.__graceBraveHudAttached = true;
-        wc.on("did-finish-load", inject);
-        wc.on("did-navigate-in-page", inject);
-        wc.on("dom-ready", inject);
-        wc.on("console-message", function () {
-          const args = Array.prototype.slice.call(arguments);
-          const msg = (typeof args[0] === "object" && args[0] !== null && "message" in args[0]) ? args[0].message : args[2];
-          if (typeof msg !== "string" || msg.indexOf("__GRACE_PIP_CMD__:") !== 0) return;
-          const parts = msg.slice("__GRACE_PIP_CMD__:".length).split(":");
-          const cmd = parts[0];
-          const targetWin = BrowserWindow.fromWebContents(wc) || win;
-          if (!targetWin || targetWin.isDestroyed()) return;
-          if (cmd === "close" || cmd === "return") {
-            wc.executeJavaScript("if (window.__graceCleanupPip) window.__graceCleanupPip();").catch(function () {});
-            targetWin.close();
-          } else if (cmd === "minimize") {
-            targetWin.minimize();
-          } else if (cmd === "move") {
-            const dx = parseInt(parts[1] || "0", 10);
-            const dy = parseInt(parts[2] || "0", 10);
-            if (!Number.isNaN(dx) && !Number.isNaN(dy)) {
-              const pos = targetWin.getPosition();
-              targetWin.setPosition(pos[0] + dx, pos[1] + dy);
-            }
-          }
-        });
-      }
-      inject();
-      setTimeout(inject, 350);
-      setTimeout(inject, 1000);
-    }
-    app.on("browser-window-created", function (_ev, win) {
-      setTimeout(function () {
-        if (!win || win.isDestroyed()) return;
-        const b = win.getBounds();
-        if (b.width <= 960 && b.height <= 620) {
-          try { win.setAspectRatio(16 / 9); } catch (_) {}
-          const scanViews = function () {
-            if (!win || win.isDestroyed()) return;
-            try {
-              if (win.contentView && Array.isArray(win.contentView.children)) {
-                win.contentView.children.forEach(function (child) {
-                  if (child && child.webContents) attachHudToWebContents(child.webContents, win);
-                });
-              }
-            } catch (_) {}
-            if (win.webContents) attachHudToWebContents(win.webContents, win);
-          };
-          scanViews();
-          const scanTimer = setInterval(scanViews, 600);
-          win.on("closed", function () { clearInterval(scanTimer); });
-          win.on("close", function () {
-            try {
-              if (win.contentView && Array.isArray(win.contentView.children)) {
-                win.contentView.children.forEach(function (child) {
-                  if (child && child.webContents && !child.webContents.isDestroyed()) {
-                    child.webContents.executeJavaScript("if (window.__graceCleanupPip) window.__graceCleanupPip();").catch(function () {});
-                  }
-                });
-              }
-            } catch (_) {}
-          });
-        }
-      }, 120);
-    });
-  } catch (_) {}
-})();
+require("./pip-engine");
