@@ -6,9 +6,10 @@ const HUD_PATH = path.join(__dirname, "pip-hud.js");
 const ISOLATION_CSS = [
   "html, body { background: #000000 !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; }",
   "html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }",
-  "body > *:not(#grace-pip-hud-host) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }",
-  "video, video[data-grace-pip-active=\"1\"], #grace-pip-hud-host, #grace-pip-hud-host * { visibility: visible !important; opacity: 1 !important; }",
-  "video { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: cover !important; background: #000000 !important; z-index: 2147483640 !important; display: block !important; }"
+  "body > *:not(#grace-pip-hud-host) { visibility: hidden !important; pointer-events: none !important; }",
+  "[data-grace-pip-ancestor=\"1\"] { transform: none !important; filter: none !important; perspective: none !important; contain: none !important; clip-path: none !important; overflow: visible !important; }",
+  "video[data-grace-pip-active=\"1\"], video.html5-main-video, #grace-pip-hud-host, #grace-pip-hud-host * { visibility: visible !important; opacity: 1 !important; }",
+  "video[data-grace-pip-active=\"1\"], video.html5-main-video { position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; max-height: none !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: cover !important; background: #000000 !important; z-index: 2147483640 !important; display: block !important; }"
 ].join("\n");
 
 const activeCssKeys = new Map();

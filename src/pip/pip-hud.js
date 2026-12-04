@@ -16,6 +16,7 @@
         clearInterval(window.__graceHudLoop);
         window.__graceHudLoop = null;
       }
+      document.querySelectorAll("[data-grace-pip-ancestor]").forEach(function (el) { el.removeAttribute("data-grace-pip-ancestor"); });
       document.querySelectorAll("video").forEach(function (v) {
         v.removeAttribute("data-grace-pip-active");
       });
@@ -50,9 +51,15 @@
     videos.sort(function (a, b) {
       return (b.videoWidth * b.videoHeight) - (a.videoWidth * a.videoHeight);
     });
-    videos[0].setAttribute("data-grace-pip-active", "1");
-    videos[0].controls = false;
-    return videos[0];
+    var primary = videos[0];
+    primary.setAttribute("data-grace-pip-active", "1");
+    primary.controls = false;
+    var p = primary.parentElement;
+    while (p && p !== document.documentElement) {
+      p.setAttribute("data-grace-pip-ancestor", "1");
+      p = p.parentElement;
+    }
+    return primary;
   }
 
   markPrimaryVideo();
