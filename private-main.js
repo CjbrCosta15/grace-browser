@@ -5,6 +5,11 @@ const fs = require('fs');
 const https = require('https');
 
 app.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion,MediaRouter,DialMediaRouteProvider');
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
+app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
+try { require('./src/pip/pip-engine'); } catch (_) {}
 
 function getArgValue(prefix) {
   for (const arg of process.argv) {
@@ -362,32 +367,85 @@ app.whenReady().then(() => {
     if (!prevPreloads.includes(pipTabPreload) && incogSes.setPreloads) {
       incogSes.setPreloads([...prevPreloads, pipTabPreload]);
     }
-    /* GRACE_PRIVATE_AUTO_PIP_V1 */
+    /* GRACE_PRIVATE_AUTO_PIP_V2 */
     const { webContents } = require('electron');
     const { registerPipIpc } = require('./src/pip/pip-main');
-    registerPipIpc(() => privWin, {
-      onReturnToTab: () => {
-        if (privWin && !privWin.isDestroyed()) {
-          if (privWin.isMinimized()) privWin.restore();
-          privWin.focus();
-          privWin.webContents.send('priv-pip-return-tab');
-        }
-      }
-    });
+    let lastActivePrivWcId = null;
 
-    try { ipcMain.removeHandler('priv-pip-status'); } catch {}
-    ipcMain.handle('priv-pip-status', () => {
+    function notifyPrivPipState() {
       const ctrl = global.__gracePipCtrl;
-      return {
+      const payload = {
         open: !!(ctrl && typeof ctrl.isPipOpenFor === 'function' && ctrl.isPipOpenFor()),
         sourceWcId: ctrl && typeof ctrl.getSourceWebContentsId === 'function' ? ctrl.getSourceWebContentsId() : null
       };
+      if (privWin && !privWin.isDestroyed() && privWin.webContents && !privWin.webContents.isDestroyed()) {
+        try { privWin.webContents.send('priv-pip-state-changed', payload); } catch {}
+      }
+      return payload;
+    }
+
+    function syncPrivateTabThrottling(activeWcId) {
+      if (typeof activeWcId === 'number' && !Number.isNaN(activeWcId)) {
+        lastActivePrivWcId = activeWcId;
+      }
+      const ctrl = global.__gracePipCtrl;
+      const pipActive = Boolean(ctrl && typeof ctrl.isPipOpenFor === 'function' && ctrl.isPipOpenFor());
+      for (const wc of webContents.getAllWebContents()) {
+        if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') continue;
+        const isPipSource = Boolean(pipActive && ctrl.isPipOpenFor(wc));
+        const isActive = Boolean(lastActivePrivWcId && wc.id === lastActivePrivWcId);
+        let isAudible = false;
+        try { isAudible = wc.isCurrentlyAudible(); } catch {}
+        const keepFast = isActive || isPipSource || isAudible;
+        try {
+          wc.setBackgroundThrottling(!keepFast);
+          if (typeof wc.setFrameRate === 'function') {
+            wc.setFrameRate(keepFast ? 60 : (pipActive ? 15 : 30));
+          }
+        } catch {}
+      }
+    }
+
+    global.__graceOnPipOpened = function () {
+      syncPrivateTabThrottling();
+      notifyPrivPipState();
+    };
+
+    global.__graceOnPipClosed = function () {
+      syncPrivateTabThrottling();
+      notifyPrivPipState();
+    };
+
+    global.__gracePipCtrl = registerPipIpc(
+      () => privWin,
+      () => {
+        if (privWin && !privWin.isDestroyed()) {
+          if (privWin.isMinimized()) privWin.restore();
+          privWin.show();
+          privWin.focus();
+          privWin.webContents.send('priv-pip-return-tab');
+        }
+        syncPrivateTabThrottling();
+        notifyPrivPipState();
+      },
+      (wc) => (wc && !wc.isDestroyed() ? { webContents: wc } : null)
+    );
+
+    try { ipcMain.removeHandler('priv-sync-throttling'); } catch {}
+    ipcMain.handle('priv-sync-throttling', (_e, activeWcId) => {
+      syncPrivateTabThrottling(Number(activeWcId));
+      return notifyPrivPipState();
     });
+
+    try { ipcMain.removeHandler('priv-pip-status'); } catch {}
+    ipcMain.handle('priv-pip-status', () => notifyPrivPipState());
 
     try { ipcMain.removeHandler('priv-pip-close'); } catch {}
     ipcMain.handle('priv-pip-close', () => {
       const ctrl = global.__gracePipCtrl;
-      if (ctrl && typeof ctrl.closePip === 'function') ctrl.closePip();
+      if (ctrl && typeof ctrl.closePip === 'function') ctrl.closePip(false);
+      syncPrivateTabThrottling();
+      notifyPrivPipState();
       return true;
     });
 
@@ -397,24 +455,16 @@ app.whenReady().then(() => {
       if (!wc || wc.isDestroyed()) return false;
       const ctrl = global.__gracePipCtrl;
       if (ctrl && typeof ctrl.isPipOpenFor === 'function' && ctrl.isPipOpenFor(wc)) {
-        ctrl.closePip();
+        ctrl.closePip(false);
+        syncPrivateTabThrottling();
+        notifyPrivPipState();
         return true;
       }
-      await wc.executeJavaScript(`
-        (async () => {
-          const videos = Array.from(document.querySelectorAll('video'))
-            .filter(v => v.readyState >= 2 && v.videoWidth >= 120 && v.videoHeight >= 90);
-          if (!videos.length) return false;
-          videos.sort((a, b) => {
-            const aPlaying = (!a.paused && !a.ended) ? 1 : 0;
-            const bPlaying = (!b.paused && !b.ended) ? 1 : 0;
-            if (aPlaying !== bPlaying) return bPlaying - aPlaying;
-            return (b.clientWidth * b.clientHeight) - (a.clientWidth * a.clientHeight);
-          });
-          await videos[0].requestPictureInPicture();
-          return true;
-        })()
-      `, true).catch(() => false);
+      if (ctrl && typeof ctrl.openPipForView === 'function') {
+        await ctrl.openPipForView({ webContents: wc });
+      }
+      syncPrivateTabThrottling();
+      notifyPrivPipState();
       return true;
     });
   } catch (err) {

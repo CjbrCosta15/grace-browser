@@ -39,7 +39,8 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents) 
     openPipForView,
     closePip,
     syncPipViewBounds,
-    isPipOpenFor: (wc) => pipEngine.isStreamPipOpenFor(wc)
+    isPipOpenFor: (wc) => pipEngine.isStreamPipOpenFor(wc),
+    getSourceWebContentsId: () => (typeof pipEngine.getSourceWebContentsId === "function" ? pipEngine.getSourceWebContentsId() : null)
   };
 
   return ctrlApi;

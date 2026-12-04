@@ -211,7 +211,8 @@
       border: 0;
       background: #0d0a14;
     }
-    webview.priv-wv.active { display: flex; }
+    webview.priv-wv.pip-keep-alive:not(.active) { display: flex; visibility: visible; opacity: 0.001; pointer-events: none; z-index: 0; }
+    webview.priv-wv.active { display: flex; visibility: visible; opacity: 1; pointer-events: auto; z-index: 2; }
     #priv-neuro-drawer {
       display: none;
       width: 320px;
@@ -417,15 +418,29 @@
       }
     });
 
+    function applyPipKeepAliveState(st) {
+      const open = Boolean(st && st.open && st.sourceWcId);
+      tabs.forEach(t => {
+        if (!t.wv) return;
+        const wcId = getWebviewIdSafe(t.wv);
+        t.wv.classList.toggle("pip-keep-alive", Boolean(open && wcId === st.sourceWcId));
+      });
+    }
+
+    if (api && api.onPipStateChanged) {
+      api.onPipStateChanged((st) => { applyPipKeepAliveState(st); });
+    }
+
     if (api && api.onPipReturnTab) {
       api.onPipReturnTab(async () => {
-        if (!api.getPipStatus) return;
-        const st = await api.getPipStatus();
-        if (st && st.sourceWcId) {
-          const target = tabs.find(t => getWebviewIdSafe(t.wv) === st.sourceWcId);
-          if (target && target.id !== activeId) switchTab(target.id);
+        if (api.getPipStatus) {
+          const st = await api.getPipStatus();
+          if (st && st.sourceWcId) {
+            const target = tabs.find(t => getWebviewIdSafe(t.wv) === st.sourceWcId);
+            if (target && target.id !== activeId) switchTab(target.id);
+          }
         }
-        if (api.closePip) await api.closePip();
+        applyPipKeepAliveState({ open: false, sourceWcId: null });
       });
     }
 
@@ -438,6 +453,12 @@
       });
       renderTabs();
       syncUrlBar();
+      const activeWcNow = nextTab ? getWebviewIdSafe(nextTab.wv) : null;
+      if (api && api.syncThrottling) {
+        api.syncThrottling(activeWcNow).then(applyPipKeepAliveState).catch(() => {});
+      } else if (api && api.getPipStatus) {
+        api.getPipStatus().then(applyPipKeepAliveState).catch(() => {});
+      }
 
       (async () => {
         try {

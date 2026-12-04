@@ -96,6 +96,9 @@ function setupChildPipWindow(childWin, sourceWc) {
   if (!childWin || childWin.isDestroyed()) return;
   activePipWindow = childWin;
   activeSourceWc = sourceWc;
+  if (typeof global.__graceOnPipOpened === "function") {
+    try { global.__graceOnPipOpened(sourceWc); } catch (_) {}
+  }
   try {
     childWin.setMenuBarVisibility(false);
     childWin.setMaximizable(false);
@@ -220,6 +223,12 @@ function closeStreamPip(focusTab, getMainWindow, onReturnToTab) {
   }
 }
 
+function getSourceWebContentsId() {
+  if (!activePipWindow || activePipWindow.isDestroyed()) return null;
+  if (!activeSourceWc || activeSourceWc.isDestroyed()) return null;
+  return activeSourceWc.id;
+}
+
 function isStreamPipOpenFor(wc) {
   if (!activePipWindow || activePipWindow.isDestroyed()) return false;
   if (!wc) return true;
@@ -230,5 +239,6 @@ module.exports = {
   launchStreamPip,
   closeStreamPip,
   isStreamPipOpenFor,
+  getSourceWebContentsId,
   attachOpenInterceptor
 };
