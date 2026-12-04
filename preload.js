@@ -289,11 +289,11 @@ contextBridge.exposeInMainWorld('ninja', {
           window.__gracePipMainWorldInstalled = true;
 
           let activeVideo = null;
-          let maskedVideo = null;
           let maskedHost = null;
           let peer = null;
           let pendingCandidates = [];
           let cleanupListeners = null;
+          let lastStateSentAt = 0;
 
           function sendToPreload(channel, payload) {
             window.postMessage({ __gracePipToken: TOKEN, channel, payload }, '*');
@@ -302,16 +302,6 @@ contextBridge.exposeInMainWorld('ninja', {
           function removePagePipOverlay() {
             const oldOverlay = document.getElementById('__grace_pip_stage_placeholder');
             if (oldOverlay) oldOverlay.remove();
-
-            if (maskedVideo) {
-              if (maskedVideo.dataset.gracePrevOpacity) {
-                maskedVideo.style.opacity = maskedVideo.dataset.gracePrevOpacity;
-              } else {
-                maskedVideo.style.removeProperty('opacity');
-              }
-              delete maskedVideo.dataset.gracePrevOpacity;
-              maskedVideo = null;
-            }
 
             if (maskedHost) {
               if (maskedHost.dataset.gracePrevPos !== undefined) {
@@ -333,12 +323,8 @@ contextBridge.exposeInMainWorld('ninja', {
             const host = video.closest('#movie_player, .html5-video-player') || video.parentElement;
             if (!host) return;
 
-            maskedVideo = video;
             maskedHost = host;
-
-            video.dataset.gracePrevOpacity = video.style.opacity || '';
-            video.style.setProperty('opacity', '0', 'important');
-
+            // Mantem o <video> pintado no compositor (sem opacity:0) coberto pelo overlay opaco
             const computedPos = window.getComputedStyle(host).position;
             if (computedPos === 'static') {
               host.dataset.gracePrevPos = host.style.position || '';
@@ -408,7 +394,7 @@ contextBridge.exposeInMainWorld('ninja', {
               'font-weight:500',
               'cursor:pointer'
             ].join(';');
-            restoreBtn.textContent = 'Voltar v\u00eddeo para a guia';
+            restoreBtn.textContent = 'Voltar v\\u00eddeo para a guia';
 
             overlay.appendChild(svg);
             overlay.appendChild(titleDiv);
@@ -436,6 +422,7 @@ contextBridge.exposeInMainWorld('ninja', {
             }
             pendingCandidates = [];
             activeVideo = null;
+            lastStateSentAt = 0;
           }
 
           async function waitForVideoReady(video) {
@@ -465,8 +452,8 @@ contextBridge.exposeInMainWorld('ninja', {
             await waitForVideoReady(video);
 
             const stream = typeof video.captureStream === 'function'
-              ? video.captureStream(30)
-              : (typeof video.mozCaptureStream === 'function' ? video.mozCaptureStream(30) : null);
+              ? video.captureStream(24)
+              : (typeof video.mozCaptureStream === 'function' ? video.mozCaptureStream(24) : null);
 
             if (!stream) {
               removePagePipOverlay();
@@ -481,8 +468,31 @@ contextBridge.exposeInMainWorld('ninja', {
               return;
             }
 
+            const track = videoTracks[0];
+            if (track && typeof track.applyConstraints === 'function') {
+              try {
+                await track.applyConstraints({
+                  width: { max: 640 },
+                  height: { max: 360 },
+                  frameRate: { max: 24 }
+                });
+              } catch (_) {}
+            }
+
             peer = new RTCPeerConnection({ iceServers: [] });
-            videoTracks.forEach((track) => peer.addTrack(track, stream));
+            videoTracks.forEach((t) => {
+              const sender = peer.addTrack(t, stream);
+              if (sender && typeof sender.getParameters === 'function' && typeof sender.setParameters === 'function') {
+                try {
+                  const params = sender.getParameters();
+                  if (params && Array.isArray(params.encodings) && params.encodings[0]) {
+                    params.encodings[0].maxBitrate = 700000;
+                    params.encodings[0].maxFramerate = 24;
+                    sender.setParameters(params).catch(() => {});
+                  }
+                } catch (_) {}
+              }
+            });
 
             peer.onicecandidate = (e) => {
               if (e.candidate) {
@@ -521,8 +531,12 @@ contextBridge.exposeInMainWorld('ninja', {
           }
 
           function bindVideoEvents(video) {
-            const pushState = () => {
+            const pushState = (evt) => {
               if (!activeVideo) return;
+              const now = Date.now();
+              const evtType = evt && evt.type ? evt.type : 'manual';
+              if (evtType === 'timeupdate' && (now - lastStateSentAt) < 320) return;
+              lastStateSentAt = now;
               sendToPreload('grace-pip:state', buildStatePayload(activeVideo));
             };
             const events = ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked', 'volumechange', 'ratechange'];

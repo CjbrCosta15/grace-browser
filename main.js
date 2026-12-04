@@ -4,6 +4,7 @@ if (process.argv.includes('--grace-private-only')) {
 } else {
 const { app: __graceApp } = require('electron');
 __graceApp.commandLine.appendSwitch('disable-blink-features', 'AutomationControlled');
+__graceApp.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
 const { app, BrowserWindow, WebContentsView, ipcMain, globalShortcut, session, dialog, Menu, MenuItem, clipboard, nativeImage, safeStorage, shell, nativeTheme } = require('electron');
 const __graceIsPrivateChild = process.argv.includes('--grace-private-only');
 const path = require('path');
@@ -539,6 +540,19 @@ function __graceGetContentRect() {
 function updateAllViewBounds() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const rect = __graceGetContentRect();
+  const pipCtrl = global.__gracePipCtrl;
+  const pipActive = Boolean(pipCtrl && typeof pipCtrl.isPipOpenFor === 'function' && pipCtrl.isPipOpenFor());
+  if (pipActive && typeof views !== 'undefined' && views) {
+    for (const [, pv] of views.entries()) {
+      if (pv && pv.webContents && !pv.webContents.isDestroyed() && pipCtrl.isPipOpenFor(pv.webContents)) {
+        const plb = pv._lastBounds;
+        if (!plb || plb.x !== rect.x || plb.y !== rect.y || plb.width !== rect.width || plb.height !== rect.height) {
+          pv._lastBounds = rect;
+          pv.setBounds(rect);
+        }
+      }
+    }
+  }
   if (splitViewActive) {
     const activeTab = state.tabs.find(t => t.active);
     const activeView = (activeTab && views.get(activeTab.id)) || global.__graceActiveView;
