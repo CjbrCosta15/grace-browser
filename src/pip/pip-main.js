@@ -16,6 +16,15 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
   if (initialized && ctrlApi) return ctrlApi;
   initialized = true;
 
+  
+  function notifyMainPipState(isActive) {
+    const mainWin = typeof getMainWindow === 'function' ? getMainWindow() : null;
+    if (!mainWin || mainWin.isDestroyed()) return;
+    try {
+      mainWin.webContents.executeJavaScript(`window.dispatchEvent(new CustomEvent('grace:pip-status', { detail: { active: ${Boolean(isActive)} } }));`).catch(() => {});
+    } catch (_) {}
+  }
+
   function syncPipViewBounds() {
     if (!pipWindow || pipWindow.isDestroyed() || !pipView || !pipView.webContents || pipView.webContents.isDestroyed()) {
       return;
@@ -80,7 +89,7 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
           st.textContent = [
             'html, body { overflow: hidden !important; background: #0E0D11 !important; margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; }',
             '[data-grace-pip-anc="1"] { transform: none !important; contain: none !important; filter: none !important; perspective: none !important; overflow: visible !important; }',
-            'video[data-grace-pip-active="1"] { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: contain !important; background: #0E0D11 !important; z-index: 2147483647 !important; display: block !important; opacity: 1 !important; visibility: visible !important; }',
+            'video[data-grace-pip-active="1"] { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: cover !important; background: #0E0D11 !important; z-index: 2147483647 !important; display: block !important; opacity: 1 !important; visibility: visible !important; }',
             '#masthead-container, ytd-masthead, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-bezel, .ytp-pause-overlay, .ytp-ce-element, .ytp-paid-content-overlay, .iv-branding, .annotation, .ytp-cards-button, .ytp-watermark { display: none !important; opacity: 0 !important; pointer-events: none !important; }'
           ].join(' ');
 
@@ -277,10 +286,12 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
     pollVideoState();
 
     pipWindow.on('resize', syncPipViewBounds);
+    notifyMainPipState(true);
     pipWindow.on('closed', () => {
       const shouldFocus = pendingFocusTab;
       pendingFocusTab = false;
       pipWindow = null;
+      notifyMainPipState(false);
       restoreViewToMain(shouldFocus);
     });
 
