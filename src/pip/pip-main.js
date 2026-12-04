@@ -60,6 +60,12 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
           });
           video.setAttribute('data-grace-pip-active', '1');
           video.controls = false;
+          document.querySelectorAll('[data-grace-pip-anc]').forEach(el => el.removeAttribute('data-grace-pip-anc'));
+          let anc = video.parentElement;
+          while (anc && anc !== document.body && anc !== document.documentElement) {
+            anc.setAttribute('data-grace-pip-anc', '1');
+            anc = anc.parentElement;
+          }
           let st = document.getElementById('__grace_pip_fill_style');
           if (!st) {
             st = document.createElement('style');
@@ -67,7 +73,8 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
             (document.head || document.documentElement).appendChild(st);
           }
           st.textContent = [
-            'html, body { overflow: hidden !important; background: #0E0D11 !important; margin: 0 !important; padding: 0 !important; }',
+            'html, body { overflow: hidden !important; background: #0E0D11 !important; margin: 0 !important; padding: 0 !important; width: 100vw !important; height: 100vh !important; }',
+            '[data-grace-pip-anc="1"] { transform: none !important; contain: none !important; filter: none !important; perspective: none !important; overflow: visible !important; }',
             'video[data-grace-pip-active="1"] { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: contain !important; background: #0E0D11 !important; z-index: 2147483647 !important; display: block !important; opacity: 1 !important; visibility: visible !important; }',
             '#masthead-container, ytd-masthead, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-bezel, .ytp-pause-overlay, .ytp-ce-element, .ytp-paid-content-overlay { display: none !important; opacity: 0 !important; pointer-events: none !important; }'
           ].join(' ');
@@ -77,6 +84,7 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
       : `(() => {
           const st = document.getElementById('__grace_pip_fill_style');
           if (st) st.remove();
+          document.querySelectorAll('[data-grace-pip-anc]').forEach(el => el.removeAttribute('data-grace-pip-anc'));
           document.querySelectorAll('video[data-grace-pip-saved="1"]').forEach(v => {
             const origStyle = v.dataset.gracePipStyle || '';
             if (origStyle) v.setAttribute('style', origStyle);

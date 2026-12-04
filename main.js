@@ -385,6 +385,10 @@ function __graceFindViewByWcId(wcId) {
 function __graceApplyHtmlFullscreenBounds(wcId) {
   const found = __graceFindViewByWcId(wcId);
   if (!found || !found.view || !found.win || found.win.isDestroyed()) return false;
+  if (global.__gracePipCtrl && typeof global.__gracePipCtrl.isPipOpenFor === 'function' && global.__gracePipCtrl.isPipOpenFor(found.view.webContents)) {
+    if (typeof global.__gracePipCtrl.syncPipViewBounds === 'function') global.__gracePipCtrl.syncPipViewBounds();
+    return true;
+  }
   const cb = found.win.getContentBounds();
   if (!cb || cb.width < 480 || cb.height < 250) return false;
   found.view.setBounds({ x: 0, y: 0, width: Math.round(cb.width), height: Math.round(cb.height) });
@@ -577,6 +581,10 @@ function updateAllViewBounds() {
   }
   const activeView = global.__graceActiveView;
   if (activeView && activeView.webContents && !activeView.webContents.isDestroyed()) {
+    if (pipActive && pipCtrl && pipCtrl.isPipOpenFor(activeView.webContents)) {
+      if (typeof pipCtrl.syncPipViewBounds === 'function') pipCtrl.syncPipViewBounds();
+      return;
+    }
     /* GRACE_PIP_ANTI_OCCLUSION_1PX */ const nb = (pipActive && pipCtrl && !pipCtrl.isPipOpenFor(activeView.webContents)) ? { x: rect.x, y: rect.y, width: Math.max(200, rect.width - 1), height: rect.height } : rect;
     const lb = activeView._lastBounds;
     if (!lb || lb.x !== nb.x || lb.y !== nb.y || lb.width !== nb.width || lb.height !== nb.height) {
