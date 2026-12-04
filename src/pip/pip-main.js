@@ -1,8 +1,8 @@
 const { BrowserWindow, ipcMain, screen } = require('electron');
 const path = require('path');
 
-const TOP_BAR_H = 32;
-const CONTROLS_H = 68;
+const TOP_BAR_H = 28;
+const CONTROLS_H = 0;
 
 let pipWindow = null;
 let pipView = null;
@@ -248,7 +248,7 @@ function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, 
 
     const wa = screen.getPrimaryDisplay().workArea;
     const winW = 460;
-    const winH = 359;
+    const winH = 287;
     const winX = Math.max(wa.x + 16, wa.x + wa.width - winW - 24);
     const winY = Math.max(wa.y + 16, wa.y + wa.height - winH - 24);
 

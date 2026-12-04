@@ -58,16 +58,18 @@
       min-height: 0;
     }
     .controls {
-      height: 68px;
-      background: #1D1B24;
-      border-top: 1px solid #2E2A3A;
-      padding: 7px 12px 9px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-      flex-shrink: 0;
-      -webkit-app-region: no-drag;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: linear-gradient(transparent, rgba(14, 13, 17, 0.88));
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      padding: 6px 10px;
+    }
+    body:hover .controls, body:focus-within .controls {
+      opacity: 1;
     }
     .scrubber-row {
       display: flex;
