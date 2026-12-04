@@ -1,137 +1,215 @@
-﻿const { BrowserWindow, ipcMain, screen } = require('electron');
+const { BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 
+const TOP_BAR_H = 32;
+const CONTROLS_H = 68;
+
 let pipWindow = null;
+let pipView = null;
 let sourceWebContents = null;
-let boundDestroyWc = null;
+let pollTimer = null;
+let pendingFocusTab = false;
 let initialized = false;
-let pipReady = false;
-let queuedSignals = [];
-let lastInitialState = null;
-let fallbackInterval = null;
-let fallbackBusy = false;
+let ctrlApi = null;
 
-function stopFallbackCapture() {
-  if (fallbackInterval) {
-    clearInterval(fallbackInterval);
-    fallbackInterval = null;
-  }
-  fallbackBusy = false;
-}
-
-function startFallbackCapture() {
-  stopFallbackCapture();
-  fallbackInterval = setInterval(async () => {
-    if (fallbackBusy) return;
-    if (!pipWindow || pipWindow.isDestroyed()) {
-      stopFallbackCapture();
-      return;
-    }
-    if (!sourceWebContents || sourceWebContents.isDestroyed()) {
-      stopFallbackCapture();
-      return;
-    }
-
-    fallbackBusy = true;
-    try {
-      const rect = await sourceWebContents.executeJavaScript(`
-        (() => {
-          const videos = Array.from(document.querySelectorAll('video'));
-          const v = videos.find(el => !el.paused && el.readyState >= 2 && el.videoWidth > 0)
-                 || videos.find(el => el.readyState >= 2 && el.videoWidth > 0)
-                 || videos[0];
-          if (!v) return null;
-          const r = v.getBoundingClientRect();
-          if (r.width < 20 || r.height < 20) return null;
-          const x = Math.max(0, Math.round(r.left));
-          const y = Math.max(0, Math.round(r.top));
-          const width = Math.min(window.innerWidth - x, Math.round(r.width));
-          const height = Math.min(window.innerHeight - y, Math.round(r.height));
-          if (width < 20 || height < 20) return null;
-          return { x, y, width, height };
-        })()
-      `);
-
-      if (rect && pipWindow && !pipWindow.isDestroyed() && sourceWebContents && !sourceWebContents.isDestroyed()) {
-        const image = await sourceWebContents.capturePage(rect);
-        if (!image.isEmpty() && pipWindow && !pipWindow.isDestroyed()) {
-          const dataUrl = 'data:image/jpeg;base64,' + image.toJPEG(62).toString('base64');
-          pipWindow.webContents.send('grace-pip:frame', dataUrl);
-        }
-      }
-    } catch (_) {
-      // Ignora frames transientes durante troca de pagina
-    } finally {
-      fallbackBusy = false;
-    }
-  }, 125);
-}
-
-function isPipOpenFor(wc) {
-  return Boolean(
-    pipWindow &&
-    !pipWindow.isDestroyed() &&
-    (!wc || sourceWebContents === wc)
-  );
-}
-
-function closePip() {
-  stopFallbackCapture();
-  if (pipWindow && !pipWindow.isDestroyed()) {
-    pipWindow.close();
-  }
-}
-
-function registerPipIpc(getMainWindow, onReturnToTab) {
-  if (initialized) {
-    return { isPipOpenFor,
-    getSourceWebContentsId: () => (sourceWebContents && !sourceWebContents.isDestroyed() ? sourceWebContents.id : null), closePip };
-  }
+function registerPipIpc(getMainWindow, onReturnToTab, resolveViewByWebContents, onRestoreView) {
+  if (initialized && ctrlApi) return ctrlApi;
   initialized = true;
 
-  ipcMain.on('grace-pip:open', (event, initialState) => {
-    sourceWebContents = event.sender;
-    if (sourceWebContents && !sourceWebContents.isDestroyed() && boundDestroyWc !== sourceWebContents) {
-      boundDestroyWc = sourceWebContents;
-      sourceWebContents.once('destroyed', () => {
-        if (sourceWebContents === boundDestroyWc) {
-          boundDestroyWc = null;
-          closePip();
-        }
-      });
-    }
-    lastInitialState = initialState || null;
-    queuedSignals = [];
-    stopFallbackCapture();
-    if (typeof global.__graceSyncTabThrottling === "function") global.__graceSyncTabThrottling();
-
-    if (pipWindow && !pipWindow.isDestroyed()) {
-      pipWindow.show();
-      pipWindow.focus();
-      if (lastInitialState) {
-        pipWindow.webContents.send('grace-pip:state', lastInitialState);
-      }
-      if (pipReady && sourceWebContents && !sourceWebContents.isDestroyed()) {
-        sourceWebContents.send('grace-pip:rtc-from-pip', { type: 'ready' });
-      }
+  function syncPipViewBounds() {
+    if (!pipWindow || pipWindow.isDestroyed() || !pipView || !pipView.webContents || pipView.webContents.isDestroyed()) {
       return;
     }
+    const [cw, ch] = pipWindow.getContentSize();
+    const bounds = {
+      x: 0,
+      y: TOP_BAR_H,
+      width: Math.max(200, cw),
+      height: Math.max(80, ch - TOP_BAR_H - CONTROLS_H)
+    };
+    pipView._lastBounds = bounds;
+    try {
+      pipView.setBounds(bounds);
+    } catch (_) {}
+  }
 
-    pipReady = false;
+  async function setVideoFillMode(wc, enable) {
+    if (!wc || wc.isDestroyed()) return;
+    const script = enable
+      ? `(() => {
+          const collectVideos = (root) => {
+            const list = Array.from(root.querySelectorAll('video'));
+            for (const el of root.querySelectorAll('*')) {
+              if (el.shadowRoot) list.push(...collectVideos(el.shadowRoot));
+            }
+            return list;
+          };
+          const videos = collectVideos(document);
+          const video = videos.find(v => !v.paused && v.readyState >= 2)
+            || videos.find(v => v.readyState >= 1 && v.videoWidth > 0)
+            || videos[0];
+          if (!video) return false;
+          const wasPaused = video.paused;
+          if (!video.dataset.gracePipSaved) {
+            video.dataset.gracePipSaved = '1';
+            video.dataset.gracePipStyle = video.getAttribute('style') || '';
+            video.dataset.gracePipControls = video.controls ? '1' : '0';
+          }
+          document.querySelectorAll('video[data-grace-pip-active]').forEach(v => {
+            if (v !== video) v.removeAttribute('data-grace-pip-active');
+          });
+          video.setAttribute('data-grace-pip-active', '1');
+          video.controls = false;
+          let st = document.getElementById('__grace_pip_fill_style');
+          if (!st) {
+            st = document.createElement('style');
+            st.id = '__grace_pip_fill_style';
+            (document.head || document.documentElement).appendChild(st);
+          }
+          st.textContent = [
+            'html, body { overflow: hidden !important; background: #0E0D11 !important; margin: 0 !important; padding: 0 !important; }',
+            'video[data-grace-pip-active="1"] { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100vh !important; max-width: 100vw !important; max-height: 100vh !important; margin: 0 !important; padding: 0 !important; transform: none !important; object-fit: contain !important; background: #0E0D11 !important; z-index: 2147483647 !important; display: block !important; opacity: 1 !important; visibility: visible !important; }',
+            '#masthead-container, ytd-masthead, .ytp-chrome-top, .ytp-chrome-bottom, .ytp-gradient-top, .ytp-gradient-bottom, .ytp-bezel, .ytp-pause-overlay, .ytp-ce-element, .ytp-paid-content-overlay { display: none !important; opacity: 0 !important; pointer-events: none !important; }'
+          ].join(' ');
+          if (!wasPaused && video.paused) video.play().catch(() => {});
+          return true;
+        })()`
+      : `(() => {
+          const st = document.getElementById('__grace_pip_fill_style');
+          if (st) st.remove();
+          document.querySelectorAll('video[data-grace-pip-saved="1"]').forEach(v => {
+            const origStyle = v.dataset.gracePipStyle || '';
+            if (origStyle) v.setAttribute('style', origStyle);
+            else v.removeAttribute('style');
+            v.controls = v.dataset.gracePipControls === '1';
+            v.removeAttribute('data-grace-pip-saved');
+            v.removeAttribute('data-grace-pip-active');
+            delete v.dataset.gracePipStyle;
+            delete v.dataset.gracePipControls;
+          });
+          window.dispatchEvent(new Event('resize'));
+          return true;
+        })()`;
+    try {
+      await wc.executeJavaScript(script, true);
+    } catch (_) {}
+  }
 
-    const wa = screen.getPrimaryDisplay().workArea;
-    const pipW = 460;
-    const pipH = 292;
+  async function pollVideoState() {
+    if (!pipWindow || pipWindow.isDestroyed() || !sourceWebContents || sourceWebContents.isDestroyed()) return;
+    try {
+      const state = await sourceWebContents.executeJavaScript(`(() => {
+        const v = document.querySelector('video[data-grace-pip-active="1"]') || document.querySelector('video');
+        if (!v) return null;
+        return {
+          title: document.title || 'Grace Picture-in-Picture',
+          paused: Boolean(v.paused),
+          currentTime: Number(v.currentTime) || 0,
+          duration: Number.isFinite(v.duration) ? v.duration : 0,
+          muted: Boolean(v.muted),
+          playbackRate: Number(v.playbackRate) || 1
+        };
+      })()`);
+      if (state && pipWindow && !pipWindow.isDestroyed()) {
+        pipWindow.webContents.send('grace-pip:state', state);
+      }
+    } catch (_) {}
+  }
+
+  function restoreViewToMain(focusTab) {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    const viewToRestore = pipView;
+    const wcToRestore = sourceWebContents;
+    pipView = null;
+    sourceWebContents = null;
+
+    if (pipWindow && !pipWindow.isDestroyed() && viewToRestore) {
+      try { pipWindow.contentView.removeChildView(viewToRestore); } catch (_) {}
+    }
+
+    if (wcToRestore && !wcToRestore.isDestroyed()) {
+      setVideoFillMode(wcToRestore, false);
+    }
+
+    if (viewToRestore && viewToRestore.webContents && !viewToRestore.webContents.isDestroyed()) {
+      viewToRestore._lastBounds = null;
+      if (typeof onRestoreView === 'function') {
+        try { onRestoreView(viewToRestore, focusTab); } catch (_) {}
+      }
+    }
+
+    if (focusTab) {
+      const mainWin = typeof getMainWindow === 'function' ? getMainWindow() : null;
+      if (mainWin && !mainWin.isDestroyed()) {
+        if (mainWin.isMinimized()) mainWin.restore();
+        mainWin.show();
+        mainWin.focus();
+      }
+      if (typeof onReturnToTab === 'function' && wcToRestore && !wcToRestore.isDestroyed()) {
+        try { onReturnToTab(wcToRestore); } catch (_) {}
+      }
+      if (wcToRestore && !wcToRestore.isDestroyed()) {
+        try { wcToRestore.focus(); } catch (_) {}
+      }
+    }
+  }
+
+  async function openPipForView(targetView) {
+    if (!targetView || !targetView.webContents || targetView.webContents.isDestroyed()) {
+      return { ok: false, reason: 'no-view' };
+    }
+
+    const wc = targetView.webContents;
+    if (pipWindow && !pipWindow.isDestroyed() && pipView === targetView) {
+      pipWindow.show();
+      pipWindow.focus();
+      syncPipViewBounds();
+      return { ok: true, mode: 'focused' };
+    }
+
+    let hasVideo = false;
+    try {
+      hasVideo = await wc.executeJavaScript(`(() => {
+        const collect = (r) => {
+          const a = Array.from(r.querySelectorAll('video'));
+          for (const el of r.querySelectorAll('*')) if (el.shadowRoot) a.push(...collect(el.shadowRoot));
+          return a;
+        };
+        return collect(document).length > 0;
+      })()`);
+    } catch (_) {}
+
+    if (!hasVideo) {
+      return { ok: false, reason: 'no-video' };
+    }
+
+    if (pipWindow && !pipWindow.isDestroyed()) {
+      pendingFocusTab = false;
+      try { pipWindow.close(); } catch (_) {}
+    }
+
+    const mainWin = typeof getMainWindow === 'function' ? getMainWindow() : null;
+    if (mainWin && !mainWin.isDestroyed()) {
+      try { mainWin.contentView.removeChildView(targetView); } catch (_) {}
+    }
+
+    pipView = targetView;
+    sourceWebContents = wc;
+    pendingFocusTab = false;
+
+    try { wc.setBackgroundThrottling(false); } catch (_) {}
+
     pipWindow = new BrowserWindow({
-      x: Math.max(wa.x, wa.x + wa.width - pipW - 24),
-      y: Math.max(wa.y, wa.y + wa.height - pipH - 24),
       width: 460,
-      height: 292,
-      minWidth: 320,
-      minHeight: 210,
+      height: 324,
+      minWidth: 340,
+      minHeight: 230,
       frame: false,
       alwaysOnTop: true,
-      skipTaskbar: true,
+      skipTaskbar: false,
       resizable: true,
       maximizable: false,
       fullscreenable: false,
@@ -140,110 +218,105 @@ function registerPipIpc(getMainWindow, onReturnToTab) {
         preload: path.join(__dirname, 'pip-preload.js'),
         contextIsolation: true,
         nodeIntegration: false,
-        sandbox: false,
-        backgroundThrottling: false
+        sandbox: false
       }
     });
 
     pipWindow.setAlwaysOnTop(true, 'floating');
     pipWindow.loadFile(path.join(__dirname, 'pip.html'));
 
-    pipWindow.on('closed', () => {
-      stopFallbackCapture();
-      pipReady = false;
-      queuedSignals = [];
-      if (sourceWebContents && !sourceWebContents.isDestroyed()) {
-        sourceWebContents.send('grace-pip:command', { action: 'cleanup' });
-      }
-      pipWindow = null;
-      sourceWebContents = null;
-      if (typeof global.__graceSyncTabThrottling === "function") global.__graceSyncTabThrottling();
+    pipWindow.contentView.addChildView(targetView);
+    syncPipViewBounds();
+    await setVideoFillMode(wc, true);
+
+    pipWindow.webContents.once('did-finish-load', () => {
+      syncPipViewBounds();
+      pollVideoState();
     });
-  });
 
-  ipcMain.on('grace-pip:pip-ready', () => {
-    pipReady = true;
-    if (pipWindow && !pipWindow.isDestroyed() && lastInitialState) {
-      pipWindow.webContents.send('grace-pip:state', lastInitialState);
-    }
-    if (pipWindow && !pipWindow.isDestroyed() && queuedSignals.length > 0) {
-      for (const sig of queuedSignals) {
-        pipWindow.webContents.send('grace-pip:rtc-from-source', sig);
-      }
-      queuedSignals = [];
-    }
-    if (sourceWebContents && !sourceWebContents.isDestroyed()) {
-      sourceWebContents.send('grace-pip:rtc-from-pip', { type: 'ready' });
-    }
-  });
+    pipWindow.on('resize', syncPipViewBounds);
+    pipWindow.on('closed', () => {
+      const shouldFocus = pendingFocusTab;
+      pendingFocusTab = false;
+      pipWindow = null;
+      restoreViewToMain(shouldFocus);
+    });
 
-  ipcMain.on('grace-pip:close-request', () => {
-    closePip();
-  });
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = setInterval(pollVideoState, 250);
+    setTimeout(pollVideoState, 120);
 
-  ipcMain.on('grace-pip:need-fallback', () => {
-    if (sourceWebContents && !sourceWebContents.isDestroyed()) {
-      sourceWebContents.send('grace-pip:command', { action: 'fallback-active' });
-    }
-    startFallbackCapture();
-  });
+    return { ok: true, mode: 'entered' };
+  }
 
-  ipcMain.on('grace-pip:rtc-connected', () => {
-    stopFallbackCapture();
-  });
-
-  ipcMain.on('grace-pip:state', (_event, state) => {
-    lastInitialState = state;
+  function closePip(focusTab = false) {
     if (pipWindow && !pipWindow.isDestroyed()) {
-      pipWindow.webContents.send('grace-pip:state', state);
-    }
-  });
-
-  ipcMain.on('grace-pip:frame', (_event, dataUrl) => {
-    if (pipWindow && !pipWindow.isDestroyed()) {
-      pipWindow.webContents.send('grace-pip:frame', dataUrl);
-    }
-  });
-
-  ipcMain.on('grace-pip:control', (_event, payload) => {
-    if (payload && payload.action === 'return-to-tab') {
-      const mainWin = typeof getMainWindow === 'function' ? getMainWindow() : null;
-      if (mainWin && !mainWin.isDestroyed()) {
-        if (mainWin.isMinimized()) mainWin.restore();
-        mainWin.show();
-        mainWin.focus();
-      }
-      if (typeof onReturnToTab === 'function' && sourceWebContents && !sourceWebContents.isDestroyed()) {
-        try { onReturnToTab(sourceWebContents); } catch (_) {}
-      }
-      if (sourceWebContents && !sourceWebContents.isDestroyed()) {
-        sourceWebContents.focus();
-      }
-      closePip();
+      pendingFocusTab = Boolean(focusTab);
+      pipWindow.close();
       return;
     }
+    restoreViewToMain(Boolean(focusTab));
+  }
 
-    if (sourceWebContents && !sourceWebContents.isDestroyed()) {
-      sourceWebContents.send('grace-pip:command', payload);
+  ipcMain.on('grace-pip:request-open', async (event) => {
+    if (typeof resolveViewByWebContents === 'function') {
+      const v = resolveViewByWebContents(event.sender);
+      if (v) await openPipForView(v);
     }
   });
 
-  ipcMain.on('grace-pip:rtc-to-pip', (_event, signal) => {
-    if (!pipWindow || pipWindow.isDestroyed()) return;
-    if (pipReady) {
-      pipWindow.webContents.send('grace-pip:rtc-from-source', signal);
-    } else if (queuedSignals.length < 60) {
-      queuedSignals.push(signal);
-    }
+  ipcMain.on('grace-pip:request-close', () => {
+    closePip(false);
   });
 
-  ipcMain.on('grace-pip:rtc-to-source', (_event, signal) => {
-    if (sourceWebContents && !sourceWebContents.isDestroyed()) {
-      sourceWebContents.send('grace-pip:rtc-from-pip', signal);
+  ipcMain.on('grace-pip:control', async (_event, payload) => {
+    if (!payload || !payload.action) return;
+    if (payload.action === 'return-to-tab') {
+      closePip(true);
+      return;
     }
+    if (!sourceWebContents || sourceWebContents.isDestroyed()) return;
+
+    const action = payload.action;
+    const val = Number(payload.value || 0);
+    try {
+      await sourceWebContents.executeJavaScript(`(() => {
+        const v = document.querySelector('video[data-grace-pip-active="1"]') || document.querySelector('video');
+        if (!v) return;
+        const act = ${JSON.stringify(action)};
+        const num = ${JSON.stringify(val)};
+        if (act === 'toggle-play') {
+          if (v.paused) v.play().catch(() => {});
+          else v.pause();
+        } else if (act === 'seek') {
+          if (Number.isFinite(num)) v.currentTime = Math.max(0, num);
+        } else if (act === 'skip') {
+          const dur = Number.isFinite(v.duration) ? v.duration : ((v.currentTime || 0) + num);
+          v.currentTime = Math.max(0, Math.min(dur, (v.currentTime || 0) + num));
+        } else if (act === 'toggle-mute') {
+          v.muted = !v.muted;
+        } else if (act === 'cycle-rate') {
+          const rates = [1, 1.25, 1.5, 2, 0.75];
+          const idx = rates.indexOf(v.playbackRate);
+          v.playbackRate = rates[(idx + 1) % rates.length];
+        }
+      })()`, true);
+      pollVideoState();
+    } catch (_) {}
   });
 
-  return { isPipOpenFor, getSourceWebContentsId: () => (sourceWebContents && !sourceWebContents.isDestroyed() ? sourceWebContents.id : null), closePip };
+  ctrlApi = {
+    openPipForView,
+    closePip,
+    syncPipViewBounds,
+    isPipOpenFor: (wc) => {
+      if (!pipWindow || pipWindow.isDestroyed() || !sourceWebContents || sourceWebContents.isDestroyed()) return false;
+      if (!wc) return true;
+      return sourceWebContents === wc;
+    }
+  };
+
+  return ctrlApi;
 }
 
-module.exports = { registerPipIpc, isPipOpenFor, closePip };
+module.exports = { registerPipIpc };

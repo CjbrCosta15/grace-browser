@@ -545,10 +545,8 @@ function updateAllViewBounds() {
   if (pipActive && typeof views !== 'undefined' && views) {
     for (const [, pv] of views.entries()) {
       if (pv && pv.webContents && !pv.webContents.isDestroyed() && pipCtrl.isPipOpenFor(pv.webContents)) {
-        const plb = pv._lastBounds;
-        if (!plb || plb.x !== rect.x || plb.y !== rect.y || plb.width !== rect.width || plb.height !== rect.height) {
-          pv._lastBounds = rect;
-          pv.setBounds(rect);
+        if (typeof pipCtrl.syncPipViewBounds === 'function') {
+          pipCtrl.syncPipViewBounds();
         }
       }
     }
@@ -773,33 +771,29 @@ function createTabView(id, url, isActive) {
 
   // === FUNÇÃƒO INFALÍVEL DE PICTURE-IN-PICTURE (userGesture=true) ===
   async function togglePictureInPicture(targetView) {
-      try {
-        if (global.__gracePipCtrl && typeof global.__gracePipCtrl.isPipOpenFor === 'function' && global.__gracePipCtrl.isPipOpenFor(targetView.webContents)) {
-          global.__gracePipCtrl.closePip();
+    try {
+      if (!targetView || !targetView.webContents || targetView.webContents.isDestroyed()) {
+        return { ok: false, reason: 'no-view' };
+      }
+      if (global.__gracePipCtrl) {
+        if (typeof global.__gracePipCtrl.isPipOpenFor === 'function' && global.__gracePipCtrl.isPipOpenFor(targetView.webContents)) {
+          global.__gracePipCtrl.closePip(false);
           return { ok: true, mode: 'exited' };
         }
-        const result = await targetView.webContents.executeJavaScript(`
-          (async () => {
-            if (window.documentPictureInPicture && window.documentPictureInPicture.window) {
-              window.documentPictureInPicture.window.close();
-              return { ok: true, mode: 'exited' };
-            }
-            const videos = Array.from(document.querySelectorAll('video'));
-            const video = videos.find(v => !v.paused && v.readyState >= 2) || videos.find(v => v.readyState >= 1) || videos[0];
-            if (!video) return { ok: false, reason: 'no-video' };
-            video.removeAttribute('disablePictureInPicture');
-            video.disablePictureInPicture = false;
-            await video.requestPictureInPicture();
-            return { ok: true, mode: 'entered' };
-          })()
-        `, true);
-        return result;
-      } catch (err) {
-        return { ok: false, reason: err.message };
+        if (typeof global.__gracePipCtrl.openPipForView === 'function') {
+          const res = await global.__gracePipCtrl.openPipForView(targetView);
+          if (typeof syncTabThrottling === 'function') syncTabThrottling();
+          if (typeof updateAllViewBounds === 'function') updateAllViewBounds();
+          return res;
+        }
       }
+      return { ok: false, reason: 'pip-ctrl-unavailable' };
+    } catch (err) {
+      return { ok: false, reason: err.message };
     }
+  }
 
-    // === MENU DE CONTEXTO COMPLETO (botão direito) — ASYNC para detectar vídeo sob overlay ===
+  // === MENU DE CONTEXTO COMPLETO (botão direito) — ASYNC para detectar vídeo sob overlay ===
   view.webContents.on('context-menu', async (_event, params) => {
     const template = [];
     const wc = view.webContents;
@@ -1019,7 +1013,8 @@ function switchToTab(id) {
       try { mainWindow.contentView.removeChildView(v); } catch {}
     }
   }
-  if (!children.includes(view)) {
+  const isInPip = Boolean(global.__gracePipCtrl && typeof global.__gracePipCtrl.isPipOpenFor === 'function' && global.__gracePipCtrl.isPipOpenFor(view.webContents));
+  if (!isInPip && !children.includes(view)) {
     mainWindow.contentView.addChildView(view);
   }
   global.__graceActiveView = view;
@@ -1078,7 +1073,10 @@ ipcMain.handle('close-tab', (e, id) => {
 
   const view = views.get(id);
   if (view) {
-    mainWindow.contentView.removeChildView(view);
+    if (global.__gracePipCtrl && typeof global.__gracePipCtrl.isPipOpenFor === 'function' && global.__gracePipCtrl.isPipOpenFor(view.webContents)) {
+      global.__gracePipCtrl.closePip(false);
+    }
+    try { mainWindow.contentView.removeChildView(view); } catch {}
     view.webContents.destroy();
     views.delete(id);
   }
@@ -2395,21 +2393,6 @@ app.whenReady().then(() => {
  registerShortcuts();
 
 // === GRACE_CUSTOM_PIP_MAIN_V1 ===
-ipcMain.on('grace-pip:focus-sender-tab', (event) => {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.show();
-    mainWindow.focus();
-  }
-  if (typeof views !== 'undefined' && views && typeof views.entries === 'function') {
-    for (const [tabId, view] of views.entries()) {
-      if (view && view.webContents === event.sender) {
-        if (typeof switchToTab === 'function') switchToTab(tabId);
-        break;
-      }
-    }
-  }
-});
 try {
   const { registerPipIpc } = require('./src/pip/pip-main');
   global.__gracePipCtrl = registerPipIpc(
@@ -2423,6 +2406,28 @@ try {
           }
         }
       }
+    },
+    (wc) => {
+      if (typeof views !== 'undefined' && views && typeof views.values === 'function') {
+        for (const view of views.values()) {
+          if (view && view.webContents === wc) return view;
+        }
+      }
+      return null;
+    },
+    (restoredView, focusTab) => {
+      if (!mainWindow || mainWindow.isDestroyed() || !restoredView || !restoredView.webContents || restoredView.webContents.isDestroyed()) return;
+      const activeTab = state.tabs.find(t => t.active);
+      const isCurrentActive = Boolean(activeTab && views.get(activeTab.id) === restoredView);
+      if (isCurrentActive || focusTab) {
+        const children = mainWindow.contentView.children || [];
+        if (!children.includes(restoredView)) {
+          mainWindow.contentView.addChildView(restoredView);
+        }
+        restoredView._lastBounds = null;
+        if (typeof updateAllViewBounds === 'function') updateAllViewBounds();
+      }
+      if (typeof syncTabThrottling === 'function') syncTabThrottling();
     }
   );
 } catch (err) {
