@@ -62,13 +62,18 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 68px;
-      z-index: 30;
-      background: #17161A;
-      border-top: 1px solid #2B2836;
-      opacity: 1;
-      padding: 6px 10px;
+      z-index: 40;
+      background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      padding: 8px 10px;
       box-sizing: border-box;
+    }
+    body:hover .controls, body:focus-within .controls {
+      opacity: 1;
+    }
+    body:hover .controls, body:focus-within .controls {
+      opacity: 1;
     }
     body:hover .controls, body:focus-within .controls {
       opacity: 1;
