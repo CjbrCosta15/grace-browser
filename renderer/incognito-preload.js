@@ -4,6 +4,8 @@ contextBridge.exposeInMainWorld('gracePrivateAPI', {
   getConfig: () => ipcRenderer.invoke('priv-get-config'),
   suggest: (q) => ipcRenderer.invoke('priv-omnibox-suggest', q),
   closeWindow: () => ipcRenderer.invoke('priv-close-window'),
+  cycleAudioBoost: () => ipcRenderer.invoke('priv-cycle-audio-boost'),
+  getAudioBoost: () => ipcRenderer.invoke('priv-get-audio-boost'),
   getPipStatus: () => ipcRenderer.invoke('priv-pip-status'),
   closePip: () => ipcRenderer.invoke('priv-pip-close'),
   togglePipForWc: (wcId) => ipcRenderer.invoke('priv-pip-toggle-wc', wcId),

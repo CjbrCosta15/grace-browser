@@ -307,6 +307,58 @@ app.on('web-contents-created', (_ev, wc) => {
         if (privWin && !privWin.isDestroyed()) menu.popup({ window: privWin });
       });
     }
+    if (!wc.__gracePrivOAuthBound) {
+      wc.__gracePrivOAuthBound = true;
+      wc.setWindowOpenHandler(({ url, frameName, disposition, features }) => {
+        const lowerUrl = String(url || '').toLowerCase();
+        if (frameName === 'GracePiPWindow' || lowerUrl.includes('#grace-pip')) {
+          return { action: 'deny' };
+        }
+        if (disposition === 'other' && (lowerUrl === '' || lowerUrl === 'about:blank')) {
+          return { action: 'allow' };
+        }
+        const isOAuthUrl =
+          lowerUrl.includes('accounts.google.com') ||
+          lowerUrl.includes('login.microsoftonline.com') ||
+          lowerUrl.includes('login.live.com') ||
+          lowerUrl.includes('github.com/login') ||
+          lowerUrl.includes('appleid.apple.com') ||
+          lowerUrl.includes('accounts.sap.com') ||
+          lowerUrl.includes('hana.ondemand.com') ||
+          lowerUrl.includes('/saml2') ||
+          lowerUrl.includes('saml') ||
+          lowerUrl.includes('/sso') ||
+          lowerUrl.includes('login') ||
+          lowerUrl.includes('oauth') ||
+          lowerUrl.includes('signin') ||
+          lowerUrl.includes('auth');
+        const hasPopupFeatures = Boolean(features && (features.includes('width') || features.includes('height') || features.includes('popup')));
+        const isPopupDisposition = disposition === 'new-window';
+        if (isOAuthUrl || hasPopupFeatures || isPopupDisposition) {
+          return {
+            action: 'allow',
+            overrideBrowserWindowOptions: {
+              width: 520,
+              height: 660,
+              center: true,
+              autoHideMenuBar: true,
+              title: 'Fazer Login (Privado) - Grace Browser',
+              webPreferences: {
+                partition: 'grace-incognito',
+                nodeIntegration: false,
+                contextIsolation: true,
+                sandbox: true,
+                webSecurity: true
+              }
+            }
+          };
+        }
+        if (url && (url.startsWith('http://') || url.startsWith('https://')) && privWin && !privWin.isDestroyed()) {
+          privWin.webContents.send('priv-open-tab-url', url);
+        }
+        return { action: 'deny' };
+      });
+    }
     wc.setWindowOpenHandler(({ url }) => {
       if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
         if (privWin && !privWin.isDestroyed()) privWin.webContents.send('priv-open-tab-url', url);
@@ -440,6 +492,67 @@ app.whenReady().then(() => {
     if (!prevPreloads.includes(pipTabPreload) && incogSes.setPreloads) {
       incogSes.setPreloads([...prevPreloads, pipTabPreload]);
     }
+    /* GRACE_PRIVATE_AUDIO_BOOST_V1 */
+    let privAudioBoostLevel = 0;
+    const PRIV_AUDIO_GAINS = [1.0, 1.5, 2.0, 2.5];
+    function getPrivAudioBoostScript(gainValue) {
+      return `(function(){
+        var GAIN=${gainValue};
+        window.__graceAudioBoostLevel=GAIN;
+        var els=document.querySelectorAll('video,audio');
+        for(var i=0;i<els.length;i++){
+          var el=els[i];
+          if(el._graceGainNode){
+            el._graceGainNode.gain.value=GAIN;
+            el.dataset.graceBoosted=GAIN>1?'1':'0';
+            continue;
+          }
+          try{
+            el.volume=1.0;el.muted=false;
+            if(GAIN<=1.0){el.dataset.graceBoosted='0';continue;}
+            var ctx=window.__graceAudioCtx||(window.__graceAudioCtx=new(window.AudioContext||window.webkitAudioContext)());
+            if(ctx.state==='suspended')ctx.resume();
+            var src=ctx.createMediaElementSource(el);
+            var gain=ctx.createGain();
+            gain.gain.value=GAIN;
+            gain.channelCount=2;
+            src.connect(gain);
+            gain.connect(ctx.destination);
+            el._graceGainNode=gain;
+            el.dataset.graceBoosted='1';
+          }catch(e){
+            try{el.volume=Math.min(GAIN,1.0);}catch(e2){}
+          }
+        }
+      })()`;
+    }
+    function applyPrivAudioBoostToAll() {
+      const gain = PRIV_AUDIO_GAINS[privAudioBoostLevel];
+      const script = getPrivAudioBoostScript(gain);
+      for (const wc of webContents.getAllWebContents()) {
+        if (!wc || wc.isDestroyed() || wc.getType() !== 'webview') continue;
+        try { wc.executeJavaScript(script, true).catch(() => {}); } catch {}
+      }
+    }
+    try { ipcMain.removeHandler('priv-cycle-audio-boost'); } catch {}
+    ipcMain.handle('priv-cycle-audio-boost', () => {
+      privAudioBoostLevel = (privAudioBoostLevel + 1) % 4;
+      applyPrivAudioBoostToAll();
+      return { level: privAudioBoostLevel, gain: PRIV_AUDIO_GAINS[privAudioBoostLevel] };
+    });
+    try { ipcMain.removeHandler('priv-get-audio-boost'); } catch {}
+    ipcMain.handle('priv-get-audio-boost', () => ({
+      level: privAudioBoostLevel,
+      gain: PRIV_AUDIO_GAINS[privAudioBoostLevel]
+    }));
+    app.on('web-contents-created', (_ev, createdWc) => {
+      if (createdWc && createdWc.getType && createdWc.getType() === 'webview') {
+        createdWc.on('did-finish-load', () => {
+          if (privAudioBoostLevel > 0) applyPrivAudioBoostToAll();
+        });
+      }
+    });
+
     /* GRACE_PRIVATE_AUTO_PIP_V2 */
     const { webContents } = require('electron');
     const { registerPipIpc } = require('./src/pip/pip-main');

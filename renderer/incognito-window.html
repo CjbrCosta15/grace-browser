@@ -317,6 +317,12 @@
         <div class="pdr-row" data-pneuro="calmTypography"><div>Tipografia Calma<small>TEA/TDAH: leitura mais leve</small></div><span class="pdr-sw"></span></div>
         <div class="pdr-row" data-pneuro="muteByDefault"><div>Abas Silenciosas<small>TEA: bloqueia susto de autoplay</small></div><span class="pdr-sw"></span></div>
       </div>
+      <div class="pdr-card" style="margin-top:8px;">
+        <div class="pdr-row" id="priv-audio-boost-row" style="cursor:pointer;">
+          <div>Amplificador de ?udio<small>Ganho est?reo limpo (at? 250%)</small></div>
+          <span class="pdr-pill" id="priv-audio-boost-pill" style="background:rgba(168,85,247,0.22);color:#e9d5ff;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;">100%</span>
+        </div>
+      </div>
       <div class="pdr-note">🔒 Modo Privado ativo: nenhum histórico, cookie ou rascunho desta janela é salvo em disco. Os ajustes visuais acima são independentes da janela normal e valem apenas para esta sessão privada.</div>
     </aside>
   </div>
@@ -379,7 +385,22 @@
           const [moved] = tabs.splice(fromIdx, 1);
           tabs.splice(toIdx, 0, moved);
           draggedTabId = null;
-          renderTabs();
+          const privAudioRow = document.getElementById("priv-audio-boost-row");
+    const privAudioPill = document.getElementById("priv-audio-boost-pill");
+    function updatePrivAudioPill(st) {
+      if (!privAudioPill || !st) return;
+      const pct = Math.round((st.gain || 1.0) * 100);
+      privAudioPill.textContent = pct + "%";
+      privAudioPill.style.background = pct > 100 ? "rgba(168, 85, 247, 0.55)" : "rgba(168, 85, 247, 0.22)";
+    }
+    if (privAudioRow && api && api.cycleAudioBoost) {
+      privAudioRow.addEventListener("click", async () => {
+        const st = await api.cycleAudioBoost();
+        updatePrivAudioPill(st);
+      });
+      if (api.getAudioBoost) api.getAudioBoost().then(updatePrivAudioPill).catch(() => {});
+    }
+    renderTabs();
         };
         const titleEl = document.createElement("span");
         titleEl.className = "priv-tab-title";
