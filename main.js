@@ -780,6 +780,10 @@ function createTabView(id, url, isActive) {
         }
         const result = await targetView.webContents.executeJavaScript(`
           (async () => {
+            if (window.documentPictureInPicture && window.documentPictureInPicture.window) {
+              window.documentPictureInPicture.window.close();
+              return { ok: true, mode: 'exited' };
+            }
             const videos = Array.from(document.querySelectorAll('video'));
             const video = videos.find(v => !v.paused && v.readyState >= 2) || videos.find(v => v.readyState >= 1) || videos[0];
             if (!video) return { ok: false, reason: 'no-video' };
@@ -2391,6 +2395,21 @@ app.whenReady().then(() => {
  registerShortcuts();
 
 // === GRACE_CUSTOM_PIP_MAIN_V1 ===
+ipcMain.on('grace-pip:focus-sender-tab', (event) => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.show();
+    mainWindow.focus();
+  }
+  if (typeof views !== 'undefined' && views && typeof views.entries === 'function') {
+    for (const [tabId, view] of views.entries()) {
+      if (view && view.webContents === event.sender) {
+        if (typeof switchToTab === 'function') switchToTab(tabId);
+        break;
+      }
+    }
+  }
+});
 try {
   const { registerPipIpc } = require('./src/pip/pip-main');
   global.__gracePipCtrl = registerPipIpc(
@@ -2921,6 +2940,10 @@ app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) creat
         const hasPopupFeatures = Boolean(features && (features.includes('width') || features.includes('height') || features.includes('popup')));
         const isPopupDisposition = disposition === 'new-window';
 
+        /* GRACE_DOC_PIP_WINDOW_ALLOW */
+        if (disposition === 'other' && (lowerUrl === '' || lowerUrl === 'about:blank')) {
+          return { action: 'allow' };
+        }
         if (isOAuthUrl || hasPopupFeatures || isPopupDisposition) {
           return {
             action: 'allow',
