@@ -29,6 +29,8 @@
       height: 100%;
       object-fit: contain;
       background: #0E0D11;
+      will-change: transform;
+      transform: translateZ(0);
     }
     img.fallback-frame { display: none; }
     .status-badge {
@@ -213,8 +215,11 @@
       return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
     }
 
+    let lastPaintedPct = -1;
     function paintProgress(val, max) {
-      const pct = max > 0 ? Math.min(100, Math.max(0, (val / max) * 100)) : 0;
+      const pct = max > 0 ? Math.min(100, Math.max(0, Math.round((val / max) * 200) / 2)) : 0;
+      if (pct === lastPaintedPct) return;
+      lastPaintedPct = pct;
       scrubber.style.background = `linear-gradient(to right, #8B5CF6 ${pct}%, #3A3548 ${pct}%)`;
     }
 
@@ -365,7 +370,7 @@
       if (!hasWebRtcVideo) {
         window.gracePipWindow.requestFallback();
       }
-    }, 1400);
+    }, 4000);
 
     window.gracePipWindow.notifyReady();
   </script>

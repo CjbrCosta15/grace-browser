@@ -8,6 +8,7 @@ function initGracePipHook() {
   let peer = null;
   let pendingCandidates = [];
   let cleanupListeners = null;
+  let lastStateSentAt = 0;
 
   function cleanupSession() {
     if (typeof cleanupListeners === 'function') {
@@ -20,6 +21,7 @@ function initGracePipHook() {
     }
     pendingCandidates = [];
     activeVideo = null;
+    lastStateSentAt = 0;
   }
 
   async function startWebRtcStream(video) {
@@ -30,16 +32,39 @@ function initGracePipHook() {
     pendingCandidates = [];
 
     const stream = typeof video.captureStream === 'function'
-      ? video.captureStream(30)
-      : video.mozCaptureStream(30);
+      ? video.captureStream(24)
+      : video.mozCaptureStream(24);
 
     const videoTracks = stream.getVideoTracks();
     if (!videoTracks.length) {
       throw new Error('Nenhuma faixa de video disponivel');
     }
 
+    const track = videoTracks[0];
+    if (track && typeof track.applyConstraints === 'function') {
+      try {
+        await track.applyConstraints({
+          width: { max: 854 },
+          height: { max: 480 },
+          frameRate: { max: 24 }
+        });
+      } catch (_) {}
+    }
+
     peer = new RTCPeerConnection({ iceServers: [] });
-    videoTracks.forEach((track) => peer.addTrack(track, stream));
+    videoTracks.forEach((t) => {
+      const sender = peer.addTrack(t, stream);
+      if (sender && typeof sender.getParameters === 'function' && typeof sender.setParameters === 'function') {
+        try {
+          const params = sender.getParameters();
+          if (params && Array.isArray(params.encodings) && params.encodings[0]) {
+            params.encodings[0].maxBitrate = 950000;
+            params.encodings[0].maxFramerate = 24;
+            sender.setParameters(params).catch(() => {});
+          }
+        } catch (_) {}
+      }
+    });
 
     peer.onicecandidate = (e) => {
       if (e.candidate) {
@@ -59,17 +84,24 @@ function initGracePipHook() {
   }
 
   function bindVideoEvents(video) {
-    const pushState = () => {
+    const pushState = (evt) => {
       if (!activeVideo) return;
+      const now = Date.now();
+      const evtType = evt && evt.type ? evt.type : 'manual';
+      if (evtType === 'timeupdate' && (now - lastStateSentAt) < 250) return;
+      lastStateSentAt = now;
+
       ipcRenderer.send('grace-pip:state', {
         title: document.title || 'Grace Picture-in-Picture',
         currentTime: activeVideo.currentTime || 0,
         duration: activeVideo.duration || 0,
-        paused: activeVideo.paused
+        paused: activeVideo.paused,
+        muted: activeVideo.muted,
+        playbackRate: activeVideo.playbackRate || 1
       });
     };
 
-    const events = ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked'];
+    const events = ['timeupdate', 'play', 'pause', 'loadedmetadata', 'seeked', 'ratechange', 'volumechange'];
     events.forEach((evt) => video.addEventListener(evt, pushState));
     pushState();
 
@@ -89,7 +121,9 @@ function initGracePipHook() {
         title: document.title || 'Grace Picture-in-Picture',
         currentTime: this.currentTime || 0,
         duration: this.duration || 0,
-        paused: this.paused
+        paused: this.paused,
+        muted: this.muted,
+        playbackRate: this.playbackRate || 1
       });
 
       cleanupListeners = bindVideoEvents(this);
@@ -144,6 +178,10 @@ function initGracePipHook() {
     } else if (payload.action === 'skip' && Number.isFinite(payload.value)) {
       const target = (activeVideo.currentTime || 0) + payload.value;
       activeVideo.currentTime = Math.max(0, Math.min(target, activeVideo.duration || target));
+    } else if (payload.action === 'toggle-mute') {
+      activeVideo.muted = !activeVideo.muted;
+    } else if (payload.action === 'set-rate' && Number.isFinite(payload.value) && payload.value > 0) {
+      activeVideo.playbackRate = payload.value;
     }
   });
 }

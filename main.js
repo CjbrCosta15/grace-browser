@@ -973,6 +973,24 @@ function createTabView(id, url, isActive) {
   return view;
 }
 
+/* GRACE_PIP_TAB_THROTTLE_V1 */
+function syncTabThrottling() {
+  if (typeof views === 'undefined' || !views) return;
+  const pipCtrl = global.__gracePipCtrl;
+  const pipActive = Boolean(pipCtrl && typeof pipCtrl.isPipOpenFor === 'function' && pipCtrl.isPipOpenFor());
+  for (const [tabId, v] of views.entries()) {
+    if (!v || !v.webContents || v.webContents.isDestroyed()) continue;
+    const tab = state.tabs.find(t => t.id === tabId);
+    const isActive = Boolean(tab && tab.active);
+    const isPipSource = Boolean(pipActive && pipCtrl.isPipOpenFor(v.webContents));
+    let isAudible = false;
+    try { isAudible = v.webContents.isCurrentlyAudible(); } catch {}
+    const keepFast = isActive || isPipSource || isAudible;
+    try { v.webContents.setBackgroundThrottling(!keepFast); } catch {}
+  }
+}
+global.__graceSyncTabThrottling = syncTabThrottling;
+
 function switchToTab(id) {
   const view = views.get(id);
   if (!view || !mainWindow || mainWindow.isDestroyed()) return;
@@ -989,6 +1007,7 @@ function switchToTab(id) {
   global.__graceActiveView = view;
   view._lastBounds = null;
   updateAllViewBounds();
+  syncTabThrottling();
   saveState(state);
   broadcastState();
 }
@@ -2366,7 +2385,7 @@ try {
       if (typeof views !== 'undefined' && views && typeof views.entries === 'function') {
         for (const [tabId, view] of views.entries()) {
           if (view && view.webContents === wc) {
-            if (typeof switchTab === 'function') switchTab(tabId);
+            if (typeof switchToTab === 'function') switchToTab(tabId);
             break;
           }
         }

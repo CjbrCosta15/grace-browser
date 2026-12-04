@@ -55,7 +55,7 @@ function startFallbackCapture() {
       if (rect && pipWindow && !pipWindow.isDestroyed() && sourceWebContents && !sourceWebContents.isDestroyed()) {
         const image = await sourceWebContents.capturePage(rect);
         if (!image.isEmpty() && pipWindow && !pipWindow.isDestroyed()) {
-          const dataUrl = 'data:image/jpeg;base64,' + image.toJPEG(78).toString('base64');
+          const dataUrl = 'data:image/jpeg;base64,' + image.toJPEG(62).toString('base64');
           pipWindow.webContents.send('grace-pip:frame', dataUrl);
         }
       }
@@ -64,7 +64,7 @@ function startFallbackCapture() {
     } finally {
       fallbackBusy = false;
     }
-  }, 55);
+  }, 125);
 }
 
 function isPipOpenFor(wc) {
@@ -103,6 +103,7 @@ function registerPipIpc(getMainWindow, onReturnToTab) {
     lastInitialState = initialState || null;
     queuedSignals = [];
     stopFallbackCapture();
+    if (typeof global.__graceSyncTabThrottling === "function") global.__graceSyncTabThrottling();
 
     if (pipWindow && !pipWindow.isDestroyed()) {
       pipWindow.show();
@@ -139,7 +140,8 @@ function registerPipIpc(getMainWindow, onReturnToTab) {
         preload: path.join(__dirname, 'pip-preload.js'),
         contextIsolation: true,
         nodeIntegration: false,
-        sandbox: false
+        sandbox: false,
+        backgroundThrottling: false
       }
     });
 
@@ -155,6 +157,7 @@ function registerPipIpc(getMainWindow, onReturnToTab) {
       }
       pipWindow = null;
       sourceWebContents = null;
+      if (typeof global.__graceSyncTabThrottling === "function") global.__graceSyncTabThrottling();
     });
   });
 
@@ -240,7 +243,7 @@ function registerPipIpc(getMainWindow, onReturnToTab) {
     }
   });
 
-  return { isPipOpenFor, closePip };
+  return { isPipOpenFor, getSourceWebContentsId: () => (sourceWebContents && !sourceWebContents.isDestroyed() ? sourceWebContents.id : null), closePip };
 }
 
 module.exports = { registerPipIpc, isPipOpenFor, closePip };
