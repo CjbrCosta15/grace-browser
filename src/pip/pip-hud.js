@@ -92,7 +92,7 @@
 
     var backBtn = targetDoc.createElement("button");
     backBtn.className = "icon-btn";
-    backBtn.title = "Voltar a guia";
+    backBtn.title = "Voltar \u00e0 guia";
     backBtn.appendChild(makeSvg(15, 15, "0 0 24 24", [
       { d: "M14 4h6v6", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" },
       { d: "M20 4L11 13", stroke: "#fff", "stroke-width": 2, "stroke-linecap": "round" },
@@ -134,7 +134,7 @@
 
     var fwd10Btn = targetDoc.createElement("button");
     fwd10Btn.className = "circle-btn";
-    fwd10Btn.title = "Avancar 10s";
+    fwd10Btn.title = "Avan\u00e7ar 10s";
     fwd10Btn.appendChild(makeSvg(20, 20, "0 0 24 24", [
       { d: "M12 5V2l5 4-5 4V7c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6h2c0 4.42-3.58 8-8 8s-8-3.58-8-8 3.58-8 8-8z", fill: "#fff" },
       { tag: "text", x: "12", y: "15.5", "text-anchor": "middle", fill: "#fff", "font-size": "6.5", "font-weight": "700", text: "10" }

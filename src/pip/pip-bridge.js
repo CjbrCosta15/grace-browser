@@ -53,28 +53,60 @@
     if (!box) {
       box = document.createElement("div");
       box.id = OVERLAY_ID;
-      box.style.cssText = "position:absolute;inset:0;z-index:55;background:#0a0a0c;display:flex;flex-direction:column;justify-content:space-between;padding:22px 26px;font-family:'YouTube Sans',Roboto,-apple-system,sans-serif;color:#e4e4e7;";
+      box.style.cssText = "position:absolute;inset:0;z-index:55;background:radial-gradient(circle at center, #141418 0%, #09090b 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;font-family:'YouTube Sans',Roboto,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#f4f4f5;";
 
-      var topLabel = document.createElement("div");
-      topLabel.textContent = "V?deo no modo picture-in-picture";
-      topLabel.style.cssText = "font-size:18px;font-weight:400;color:#b8b8be;letter-spacing:-0.1px;";
+      var svgNS = "http://www.w3.org/2000/svg";
+      var badgeIcon = document.createElementNS(svgNS, "svg");
+      badgeIcon.setAttribute("width", "36");
+      badgeIcon.setAttribute("height", "36");
+      badgeIcon.setAttribute("viewBox", "0 0 24 24");
+      badgeIcon.setAttribute("fill", "none");
+      badgeIcon.style.opacity = "0.85";
+      var p1 = document.createElementNS(svgNS, "path");
+      p1.setAttribute("d", "M19 11h-8v6h8v-6zm4 8V4.98C23 3.88 22.1 3 21 3H3c-1.1 0-2 .88-2 1.98V19c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 .02H3V4.97h18v14.05z");
+      p1.setAttribute("fill", "#a1a1aa");
+      badgeIcon.appendChild(p1);
 
-      var centerWrap = document.createElement("div");
-      centerWrap.style.cssText = "align-self:center;margin:auto;";
+      var titleEl = document.createElement("div");
+      titleEl.textContent = "V\u00eddeo em reprodu\u00e7\u00e3o no modo Picture-in-Picture";
+      titleEl.style.cssText = "font-size:17px;font-weight:500;color:#f4f4f5;letter-spacing:-0.2px;";
+
+      var subEl = document.createElement("div");
+      subEl.textContent = "Navegue normalmente pela p\u00e1gina enquanto o v\u00eddeo flutua na tela";
+      subEl.style.cssText = "font-size:13px;font-weight:400;color:#a1a1aa;max-width:380px;line-height:1.4;margin-top:-6px;";
 
       var returnBtn = document.createElement("button");
-      returnBtn.textContent = "Trazer v?deo de volta para esta guia";
-      returnBtn.style.cssText = "border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#f4f4f5;padding:9px 18px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;transition:background 0.15s ease;";
-      returnBtn.onmouseenter = function () { returnBtn.style.background = "rgba(255,255,255,0.16)"; };
-      returnBtn.onmouseleave = function () { returnBtn.style.background = "rgba(255,255,255,0.08)"; };
+      returnBtn.style.cssText = "margin-top:4px;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,0.16);background:rgba(255,255,255,0.08);color:#ffffff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:500;cursor:pointer;transition:background 0.16s ease, border-color 0.16s ease, transform 0.1s ease;";
+      var retSvg = document.createElementNS(svgNS, "svg");
+      retSvg.setAttribute("width", "15");
+      retSvg.setAttribute("height", "15");
+      retSvg.setAttribute("viewBox", "0 0 24 24");
+      retSvg.setAttribute("fill", "none");
+      var rp1 = document.createElementNS(svgNS, "path");
+      rp1.setAttribute("d", "M14 4h6v6M20 4L11 13M19 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4");
+      rp1.setAttribute("stroke", "#ffffff");
+      rp1.setAttribute("stroke-width", "2");
+      rp1.setAttribute("stroke-linecap", "round");
+      rp1.setAttribute("stroke-linejoin", "round");
+      retSvg.appendChild(rp1);
+      var btnLabel = document.createElement("span");
+      btnLabel.textContent = "Trazer v\u00eddeo de volta para esta guia";
+      returnBtn.append(retSvg, btnLabel);
+
+      returnBtn.onmouseenter = function () {
+        returnBtn.style.background = "rgba(255,255,255,0.16)";
+        returnBtn.style.borderColor = "rgba(255,255,255,0.28)";
+      };
+      returnBtn.onmouseleave = function () {
+        returnBtn.style.background = "rgba(255,255,255,0.08)";
+        returnBtn.style.borderColor = "rgba(255,255,255,0.16)";
+      };
       returnBtn.onclick = function (e) {
         e.stopPropagation();
         window.__gracePipCleanup();
       };
 
-      var spacer = document.createElement("div");
-      centerWrap.appendChild(returnBtn);
-      box.append(topLabel, centerWrap, spacer);
+      box.append(badgeIcon, titleEl, subEl, returnBtn);
       container.appendChild(box);
     } else if (box.parentElement !== container) {
       container.appendChild(box);
