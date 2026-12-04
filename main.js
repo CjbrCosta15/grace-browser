@@ -987,7 +987,7 @@ function createTabView(id, url, isActive) {
   if (isActive) {
     // Remover todas as outras views antes de adicionar a ativa
     for (const [tabId, v] of views) {
-      if (tabId !== id) mainWindow.contentView.removeChildView(v);
+      if (tabId !== id && !(typeof isViewKeepingAliveForPip === 'function' && isViewKeepingAliveForPip(v))) mainWindow.contentView.removeChildView(v);
     }
     mainWindow.contentView.addChildView(view);
   }
@@ -1008,7 +1008,12 @@ function syncTabThrottling() {
     let isAudible = false;
     try { isAudible = v.webContents.isCurrentlyAudible(); } catch {}
     const keepFast = isActive || isPipSource || isAudible;
-    try { v.webContents.setBackgroundThrottling(!keepFast); } catch {}
+    try {
+      v.webContents.setBackgroundThrottling(!keepFast);
+      if (typeof v.webContents.setFrameRate === 'function') {
+        v.webContents.setFrameRate(keepFast ? 60 : (pipActive ? 15 : 30));
+      }
+    } catch {}
   }
 }
 global.__graceSyncTabThrottling = syncTabThrottling;

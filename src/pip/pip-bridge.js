@@ -129,7 +129,7 @@
 
     var stream = null;
     try {
-      stream = captureFn.call(video);
+      stream = captureFn.call(video, 60);
     } catch (err) {
       return { ok: false, reason: "capture-blocked" };
     }
@@ -217,7 +217,7 @@
         lastSrc = curSrc;
         force1080p();
         try {
-          var nextStream = (curVid.captureStream || curVid.mozCaptureStream).call(curVid);
+          var nextStream = (curVid.captureStream || curVid.mozCaptureStream).call(curVid, 60);
           pipVideo.srcObject = nextStream;
           pipVideo.play().catch(function () {});
         } catch (_) {}

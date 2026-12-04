@@ -102,6 +102,7 @@ function setupChildPipWindow(childWin, sourceWc) {
     childWin.setAspectRatio(16 / 9);
     if (childWin.webContents && !childWin.webContents.isDestroyed()) {
       childWin.webContents.setBackgroundThrottling(false);
+      if (typeof childWin.webContents.setFrameRate === "function") childWin.webContents.setFrameRate(60);
     }
   } catch (_) {}
 
@@ -164,7 +165,7 @@ async function launchStreamPip(targetView, getMainWindow, onReturnToTab) {
   const wc = targetView.webContents;
   attachOpenInterceptor(wc);
   bindSourceCommands(wc, getMainWindow, onReturnToTab);
-  try { wc.setBackgroundThrottling(false); } catch (_) {}
+  try { wc.setBackgroundThrottling(false); if (typeof wc.setFrameRate === "function") wc.setFrameRate(60); } catch (_) {}
 
   if (activeSourceWc && activeSourceWc !== wc && !activeSourceWc.isDestroyed()) {
     try {
